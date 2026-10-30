@@ -1,0 +1,70 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+
+import '../core/moodesk_controller.dart';
+import '../widgets/moodesk_widgets.dart';
+import 'check_in_screen.dart';
+
+class SplashScreen extends StatefulWidget {
+  const SplashScreen({super.key, required this.controller});
+
+  final MoodeskController controller;
+
+  @override
+  State<SplashScreen> createState() => _SplashScreenState();
+}
+
+class _SplashScreenState extends State<SplashScreen> {
+  @override
+  void initState() {
+    super.initState();
+    Timer(const Duration(milliseconds: 1300), () {
+      if (!mounted) return;
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute(
+          builder: (_) => CheckInScreen(controller: widget.controller, isInitial: true),
+        ),
+      );
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: Container(
+        width: double.infinity,
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            colors: [Color(0xFF477FF0), Color(0xFF6B78E8)],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              width: 92,
+              height: 92,
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(29),
+                boxShadow: [
+                  BoxShadow(color: Colors.black.withOpacity(0.12), blurRadius: 24, offset: const Offset(0, 10)),
+                ],
+              ),
+              child: const Icon(Icons.bolt_rounded, color: AppColors.primary, size: 58),
+            ),
+            const SizedBox(height: 22),
+            const Text('Moodesk', style: TextStyle(color: Colors.white, fontSize: 29, fontWeight: FontWeight.w900, letterSpacing: -0.7)),
+            const SizedBox(height: 7),
+            Text('Smart Task Planner for Students', style: TextStyle(color: Colors.white.withOpacity(0.86), fontSize: 12, fontWeight: FontWeight.w500)),
+            const SizedBox(height: 42),
+            SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white.withOpacity(0.9))),
+          ],
+        ),
+      ),
+    );
+  }
+}
