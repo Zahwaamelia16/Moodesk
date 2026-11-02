@@ -3,14 +3,20 @@ import 'package:flutter/material.dart';
 import '../models/task.dart';
 
 class AppColors {
-  static const primary = Color(0xFF326FEA);
-  static const primaryDark = Color(0xFF2457C5);
-  static const purple = Color(0xFF8178E8);
-  static const background = Color(0xFFF4F6FC);
-  static const ink = Color(0xFF202B45);
-  static const muted = Color(0xFF7D879B);
-  static const border = Color(0xFFE8ECF5);
-  static const blueSoft = Color(0xFFEAF1FF);
+  // Palet biru Moodesk, disamakan dengan rancangan UI/UX Check-in.
+  static const primary = Color(0xFF255CDC);
+  static const primaryDark = Color(0xFF1F4FC0);
+  static const purple = Color(0xFF5D78DD);
+  static const background = Color(0xFFF4F5FC);
+  static const ink = Color(0xFF0F1729);
+  static const muted = Color(0xFF8792A5);
+  static const border = Color(0xFFDFE6F1);
+  static const blueSoft = Color(0xFFEFF6FF);
+  static const buttonStart = Color(0xFF387AED);
+  static const buttonDisabled = Color(0xFFB6CBF4);
+  static const disabledText = Color(0xFF6F83AE);
+  static const radioBorder = Color(0xFFC9D4E3);
+  static const energyInactive = Color(0xFFCBD5E1);
   static const purpleSoft = Color(0xFFF0EEFF);
   static const green = Color(0xFF22A06B);
   static const greenSoft = Color(0xFFE8F8F0);
@@ -28,21 +34,12 @@ class MoodeskMark extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return Image.asset(
+      'assets/images/mood_happy.png',
       width: size,
       height: size,
-      decoration: BoxDecoration(
-        color: AppColors.primary,
-        borderRadius: BorderRadius.circular(size * 0.3),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.primary.withOpacity(0.18),
-            blurRadius: 12,
-            offset: const Offset(0, 5),
-          ),
-        ],
-      ),
-      child: Icon(Icons.bolt_rounded, color: Colors.white, size: size * 0.65),
+      fit: BoxFit.contain,
+      semanticLabel: 'Maskot Moodesk',
     );
   }
 }
@@ -172,9 +169,10 @@ class PrimaryButton extends StatelessWidget {
       style: FilledButton.styleFrom(
         backgroundColor: AppColors.primary,
         foregroundColor: Colors.white,
-        disabledBackgroundColor: AppColors.primary.withOpacity(0.35),
-        minimumSize: const Size(0, 52),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+        disabledBackgroundColor: AppColors.buttonDisabled,
+        disabledForegroundColor: AppColors.disabledText,
+        minimumSize: const Size(0, 53),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         elevation: 0,
       ),
     );

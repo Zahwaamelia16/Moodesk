@@ -1,5 +1,4 @@
 import 'package:flutter/foundation.dart';
-
 import '../data/mock_tasks.dart';
 import '../models/check_in.dart';
 import '../models/task.dart';

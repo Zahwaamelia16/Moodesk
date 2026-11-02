@@ -1,7 +1,5 @@
 import 'dart:async';
-
 import 'package:flutter/material.dart';
-
 import '../core/moodesk_controller.dart';
 import '../widgets/moodesk_widgets.dart';
 import 'check_in_screen.dart';
@@ -36,7 +34,7 @@ class _SplashScreenState extends State<SplashScreen> {
         width: double.infinity,
         decoration: const BoxDecoration(
           gradient: LinearGradient(
-            colors: [Color(0xFF477FF0), Color(0xFF6B78E8)],
+            colors: [AppColors.buttonStart, AppColors.primary],
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
           ),
@@ -54,7 +52,13 @@ class _SplashScreenState extends State<SplashScreen> {
                   BoxShadow(color: Colors.black.withOpacity(0.12), blurRadius: 24, offset: const Offset(0, 10)),
                 ],
               ),
-              child: const Icon(Icons.bolt_rounded, color: AppColors.primary, size: 58),
+              child: Padding(
+                padding: const EdgeInsets.all(7),
+                child: Image.asset(
+                  'assets/images/mood_happy.png',
+                  fit: BoxFit.contain,
+                ),
+              ),
             ),
             const SizedBox(height: 22),
             const Text('Moodesk', style: TextStyle(color: Colors.white, fontSize: 29, fontWeight: FontWeight.w900, letterSpacing: -0.7)),
