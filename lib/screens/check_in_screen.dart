@@ -144,7 +144,7 @@ class _CheckInScreenState extends State<CheckInScreen> {
               ),
               const SizedBox(height: 13),
               Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   for (var index = 0; index < _moods.length; index++) ...[
                     Expanded(
@@ -285,6 +285,13 @@ class _MoodChoiceCard extends StatelessWidget {
                       width: 67,
                       height: 67,
                       fit: BoxFit.contain,
+                      errorBuilder: (context, error, stackTrace) {
+                        return const Icon(
+                          Icons.sentiment_satisfied_alt_rounded,
+                          color: AppColors.primary,
+                          size: 55,
+                        );
+                      },
                     ),
                   ),
                   const SizedBox(height: 2),

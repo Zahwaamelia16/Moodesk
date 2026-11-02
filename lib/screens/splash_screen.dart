@@ -55,9 +55,16 @@ class _SplashScreenState extends State<SplashScreen> {
               child: Padding(
                 padding: const EdgeInsets.all(7),
                 child: Image.asset(
-                  'assets/images/mood_happy.png',
-                  fit: BoxFit.contain,
-                ),
+                'assets/images/mood_happy.png',
+                fit: BoxFit.contain,
+                errorBuilder: (context, error, stackTrace) {
+                  return const Icon(
+                    Icons.bolt_rounded,
+                    color: AppColors.primary,
+                    size: 55,
+                  );
+                },
+              ),
               ),
             ),
             const SizedBox(height: 22),

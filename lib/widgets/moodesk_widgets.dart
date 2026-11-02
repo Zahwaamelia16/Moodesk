@@ -40,6 +40,20 @@ class MoodeskMark extends StatelessWidget {
       height: size,
       fit: BoxFit.contain,
       semanticLabel: 'Maskot Moodesk',
+      errorBuilder: (context, error, stackTrace) {
+        return Container(
+          width: size,
+          height: size,
+          decoration: BoxDecoration(
+            color: AppColors.primary,
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: const Icon(
+            Icons.bolt_rounded,
+            color: Colors.white,
+          ),
+        );
+      },
     );
   }
 }
