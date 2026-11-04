@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 
 import '../core/moodesk_controller.dart';
+import '../widgets/moodesk_widgets.dart';
 import 'check_in_screen.dart';
 
 class LoginRegisterScreen extends StatefulWidget {
@@ -28,13 +29,7 @@ class _LoginRegisterScreenState extends State<LoginRegisterScreen> {
   bool _rememberMe = false;
   bool _agreeTerms = false;
 
-  static const Color primary = Color(0xFF2859DC);
-  static const Color blue = Color(0xFF3979EA);
-  static const Color ink = Color(0xFF303B4D);
-  static const Color muted = Color(0xFF98A3B2);
-  static const Color border = Color(0xFFE7EBF1);
-
-  // Akun demo disimpan sementara selama aplikasi berjalan.
+  // Akun demo hanya tersimpan selama aplikasi berjalan.
   static final Map<String, _DemoAccount> _accounts = {};
 
   @override
@@ -45,13 +40,23 @@ class _LoginRegisterScreenState extends State<LoginRegisterScreen> {
     super.dispose();
   }
 
+  // =========================
+  // VALIDASI FORM
+  // =========================
+
   void _changeMode(bool login) {
+    if (_isLogin == login) return;
+
     setState(() {
       _isLogin = login;
       _obscurePassword = true;
+      _agreeTerms = false;
     });
 
     _formKey.currentState?.reset();
+    _nameController.clear();
+    _emailController.clear();
+    _passwordController.clear();
   }
 
   String? _validateName(String? value) {
@@ -91,9 +96,17 @@ class _LoginRegisterScreenState extends State<LoginRegisterScreen> {
       SnackBar(
         content: Text(message),
         behavior: SnackBarBehavior.floating,
+        backgroundColor: AppColors.ink,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+        ),
       ),
     );
   }
+
+  // =========================
+  // PROSES LOGIN & REGISTER
+  // =========================
 
   void _submit() {
     FocusScope.of(context).unfocus();
@@ -164,6 +177,10 @@ class _LoginRegisterScreenState extends State<LoginRegisterScreen> {
     );
   }
 
+  // =========================
+  // INPUT FIELD
+  // =========================
+
   Widget _buildField({
     required String label,
     required String hint,
@@ -181,7 +198,7 @@ class _LoginRegisterScreenState extends State<LoginRegisterScreen> {
           style: const TextStyle(
             fontSize: 12,
             fontWeight: FontWeight.w800,
-            color: ink,
+            color: AppColors.ink,
           ),
         ),
         const SizedBox(height: 9),
@@ -192,16 +209,21 @@ class _LoginRegisterScreenState extends State<LoginRegisterScreen> {
           validator: validator,
           autocorrect: false,
           textCapitalization: TextCapitalization.none,
+          style: const TextStyle(
+            color: AppColors.ink,
+            fontSize: 13,
+            fontWeight: FontWeight.w500,
+          ),
           decoration: InputDecoration(
             hintText: hint,
             hintStyle: const TextStyle(
               fontSize: 12,
-              color: muted,
+              color: AppColors.muted,
             ),
             prefixIcon: Icon(
               icon,
-              size: 18,
-              color: muted,
+              size: 19,
+              color: AppColors.muted,
             ),
             suffixIcon: isPassword
                 ? IconButton(
@@ -215,34 +237,41 @@ class _LoginRegisterScreenState extends State<LoginRegisterScreen> {
                           ? Icons.visibility_outlined
                           : Icons.visibility_off_outlined,
                       size: 19,
-                      color: muted,
+                      color: AppColors.muted,
                     ),
                   )
                 : null,
             filled: true,
             fillColor: const Color(0xFFFAFBFD),
             contentPadding: const EdgeInsets.symmetric(
-              horizontal: 14,
-              vertical: 16,
+              horizontal: 16,
+              vertical: 19,
             ),
             enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(color: border),
+              borderRadius: BorderRadius.circular(17),
+              borderSide: const BorderSide(
+                color: AppColors.border,
+              ),
             ),
             focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(17),
               borderSide: const BorderSide(
-                color: primary,
-                width: 1.4,
+                color: AppColors.primary,
+                width: 1.5,
               ),
             ),
             errorBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(color: Colors.redAccent),
+              borderRadius: BorderRadius.circular(17),
+              borderSide: const BorderSide(
+                color: AppColors.red,
+              ),
             ),
             focusedErrorBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(color: Colors.redAccent),
+              borderRadius: BorderRadius.circular(17),
+              borderSide: const BorderSide(
+                color: AppColors.red,
+                width: 1.3,
+              ),
             ),
             errorStyle: const TextStyle(fontSize: 10),
           ),
@@ -251,13 +280,17 @@ class _LoginRegisterScreenState extends State<LoginRegisterScreen> {
     );
   }
 
+  // =========================
+  // TAB MASUK & DAFTAR
+  // =========================
+
   Widget _buildTabs() {
     return Container(
-      height: 44,
-      padding: const EdgeInsets.all(4),
+      height: 53,
+      padding: const EdgeInsets.all(5),
       decoration: BoxDecoration(
         color: const Color(0xFFF0F3F8),
-        borderRadius: BorderRadius.circular(13),
+        borderRadius: BorderRadius.circular(17),
       ),
       child: Row(
         children: [
@@ -275,36 +308,45 @@ class _LoginRegisterScreenState extends State<LoginRegisterScreen> {
       child: GestureDetector(
         onTap: () => _changeMode(login),
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
+          duration: const Duration(milliseconds: 220),
+          curve: Curves.easeOutCubic,
           alignment: Alignment.center,
           decoration: BoxDecoration(
             color: selected ? Colors.white : Colors.transparent,
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(13),
             boxShadow: selected
                 ? [
                     BoxShadow(
-                      color: Colors.black.withOpacity(0.06),
-                      blurRadius: 8,
-                      offset: const Offset(0, 2),
+                      color: AppColors.primary.withOpacity(0.08),
+                      blurRadius: 9,
+                      offset: const Offset(0, 3),
                     ),
                   ]
-                : [],
+                : null,
           ),
-          child: Text(
-            title,
+          child: AnimatedDefaultTextStyle(
+            duration: const Duration(milliseconds: 200),
             style: TextStyle(
-              fontSize: 12,
+              fontSize: 13,
               fontWeight: FontWeight.w800,
-              color: selected ? primary : muted,
+              color: selected
+                  ? AppColors.primary
+                  : AppColors.muted,
             ),
+            child: Text(title),
           ),
         ),
       ),
     );
   }
 
+  // =========================
+  // FORM LOGIN
+  // =========================
+
   Widget _buildLoginForm() {
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _buildField(
           label: 'Email',
@@ -314,7 +356,7 @@ class _LoginRegisterScreenState extends State<LoginRegisterScreen> {
           keyboardType: TextInputType.emailAddress,
           validator: _validateEmail,
         ),
-        const SizedBox(height: 17),
+        const SizedBox(height: 23),
         _buildField(
           label: 'Kata sandi',
           hint: 'Masukkan kata sandi',
@@ -323,27 +365,35 @@ class _LoginRegisterScreenState extends State<LoginRegisterScreen> {
           validator: _validatePassword,
           isPassword: true,
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 12),
         Row(
           children: [
             Expanded(
               child: Row(
                 children: [
-                  Checkbox(
-                    value: _rememberMe,
-                    activeColor: primary,
-                    visualDensity: VisualDensity.compact,
-                    onChanged: (value) {
-                      setState(() {
-                        _rememberMe = value ?? false;
-                      });
-                    },
+                  SizedBox(
+                    width: 28,
+                    height: 30,
+                    child: Checkbox(
+                      value: _rememberMe,
+                      activeColor: AppColors.primary,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(5),
+                      ),
+                      visualDensity: VisualDensity.compact,
+                      onChanged: (value) {
+                        setState(() {
+                          _rememberMe = value ?? false;
+                        });
+                      },
+                    ),
                   ),
+                  const SizedBox(width: 7),
                   const Text(
                     'Ingat saya',
                     style: TextStyle(
-                      fontSize: 10,
-                      color: muted,
+                      fontSize: 11,
+                      color: AppColors.muted,
                     ),
                   ),
                 ],
@@ -355,28 +405,31 @@ class _LoginRegisterScreenState extends State<LoginRegisterScreen> {
                   'Fitur lupa kata sandi belum tersedia.',
                 );
               },
+              style: TextButton.styleFrom(
+                padding: const EdgeInsets.symmetric(horizontal: 5),
+              ),
               child: const Text(
                 'Lupa kata sandi?',
                 style: TextStyle(
-                  fontSize: 10,
-                  color: primary,
+                  fontSize: 11,
+                  color: AppColors.primary,
                   fontWeight: FontWeight.w800,
                 ),
               ),
             ),
           ],
         ),
-        const SizedBox(height: 13),
-        _buildSubmitButton(),
         const SizedBox(height: 20),
+        _buildSubmitButton(),
+        const SizedBox(height: 25),
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             const Text(
               'Belum punya akun? ',
               style: TextStyle(
-                fontSize: 11,
-                color: muted,
+                fontSize: 12,
+                color: AppColors.muted,
               ),
             ),
             GestureDetector(
@@ -384,8 +437,8 @@ class _LoginRegisterScreenState extends State<LoginRegisterScreen> {
               child: const Text(
                 'Daftar gratis',
                 style: TextStyle(
-                  fontSize: 11,
-                  color: primary,
+                  fontSize: 12,
+                  color: AppColors.primary,
                   fontWeight: FontWeight.w800,
                 ),
               ),
@@ -396,8 +449,13 @@ class _LoginRegisterScreenState extends State<LoginRegisterScreen> {
     );
   }
 
+  // =========================
+  // FORM REGISTER
+  // =========================
+
   Widget _buildRegisterForm() {
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _buildField(
           label: 'Nama lengkap',
@@ -406,7 +464,7 @@ class _LoginRegisterScreenState extends State<LoginRegisterScreen> {
           controller: _nameController,
           validator: _validateName,
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 19),
         _buildField(
           label: 'Email',
           hint: 'nama@email.com',
@@ -415,7 +473,7 @@ class _LoginRegisterScreenState extends State<LoginRegisterScreen> {
           keyboardType: TextInputType.emailAddress,
           validator: _validateEmail,
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 19),
         _buildField(
           label: 'Kata sandi',
           hint: 'Minimal 8 karakter',
@@ -424,25 +482,34 @@ class _LoginRegisterScreenState extends State<LoginRegisterScreen> {
           validator: _validatePassword,
           isPassword: true,
         ),
-        const SizedBox(height: 11),
+        const SizedBox(height: 14),
         Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            Checkbox(
-              value: _agreeTerms,
-              activeColor: primary,
-              visualDensity: VisualDensity.compact,
-              onChanged: (value) {
-                setState(() {
-                  _agreeTerms = value ?? false;
-                });
-              },
+            SizedBox(
+              width: 30,
+              height: 30,
+              child: Checkbox(
+                value: _agreeTerms,
+                activeColor: AppColors.primary,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(5),
+                ),
+                visualDensity: VisualDensity.compact,
+                onChanged: (value) {
+                  setState(() {
+                    _agreeTerms = value ?? false;
+                  });
+                },
+              ),
             ),
+            const SizedBox(width: 7),
             const Expanded(
               child: Text.rich(
                 TextSpan(
                   style: TextStyle(
-                    fontSize: 10,
-                    color: muted,
+                    fontSize: 11,
+                    color: AppColors.muted,
                     height: 1.5,
                   ),
                   children: [
@@ -450,7 +517,7 @@ class _LoginRegisterScreenState extends State<LoginRegisterScreen> {
                     TextSpan(
                       text: 'Syarat & Ketentuan',
                       style: TextStyle(
-                        color: primary,
+                        color: AppColors.primary,
                         fontWeight: FontWeight.w800,
                       ),
                     ),
@@ -458,7 +525,7 @@ class _LoginRegisterScreenState extends State<LoginRegisterScreen> {
                     TextSpan(
                       text: 'Kebijakan Privasi.',
                       style: TextStyle(
-                        color: primary,
+                        color: AppColors.primary,
                         fontWeight: FontWeight.w800,
                       ),
                     ),
@@ -468,17 +535,17 @@ class _LoginRegisterScreenState extends State<LoginRegisterScreen> {
             ),
           ],
         ),
-        const SizedBox(height: 13),
+        const SizedBox(height: 20),
         _buildSubmitButton(),
-        const SizedBox(height: 21),
+        const SizedBox(height: 24),
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             const Text(
               'Sudah punya akun? ',
               style: TextStyle(
-                fontSize: 11,
-                color: muted,
+                fontSize: 12,
+                color: AppColors.muted,
               ),
             ),
             GestureDetector(
@@ -486,8 +553,8 @@ class _LoginRegisterScreenState extends State<LoginRegisterScreen> {
               child: const Text(
                 'Masuk di sini',
                 style: TextStyle(
-                  fontSize: 11,
-                  color: primary,
+                  fontSize: 12,
+                  color: AppColors.primary,
                   fontWeight: FontWeight.w800,
                 ),
               ),
@@ -498,21 +565,28 @@ class _LoginRegisterScreenState extends State<LoginRegisterScreen> {
     );
   }
 
+  // =========================
+  // TOMBOL SUBMIT
+  // =========================
+
   Widget _buildSubmitButton() {
     return SizedBox(
       width: double.infinity,
-      height: 50,
+      height: 55,
       child: DecoratedBox(
         decoration: BoxDecoration(
           gradient: const LinearGradient(
-            colors: [primary, blue],
+            colors: [
+              AppColors.buttonStart,
+              AppColors.primary,
+            ],
             begin: Alignment.centerLeft,
             end: Alignment.centerRight,
           ),
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(17),
           boxShadow: [
             BoxShadow(
-              color: primary.withOpacity(0.20),
+              color: AppColors.primary.withOpacity(0.20),
               blurRadius: 15,
               offset: const Offset(0, 6),
             ),
@@ -521,7 +595,7 @@ class _LoginRegisterScreenState extends State<LoginRegisterScreen> {
         child: Material(
           color: Colors.transparent,
           child: InkWell(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(17),
             onTap: _submit,
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -530,15 +604,15 @@ class _LoginRegisterScreenState extends State<LoginRegisterScreen> {
                   _isLogin ? 'Masuk' : 'Buat akun',
                   style: const TextStyle(
                     color: Colors.white,
-                    fontSize: 13,
+                    fontSize: 14,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
-                const SizedBox(width: 10),
+                const SizedBox(width: 11),
                 const Icon(
                   Icons.arrow_forward_rounded,
                   color: Colors.white,
-                  size: 19,
+                  size: 21,
                 ),
               ],
             ),
@@ -548,198 +622,268 @@ class _LoginRegisterScreenState extends State<LoginRegisterScreen> {
     );
   }
 
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.white,
-      body: SafeArea(
-        child: SingleChildScrollView(
-          physics: const BouncingScrollPhysics(),
-          child: Column(
-            children: [
-              _AuthHeader(isLogin: _isLogin),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(24, 23, 24, 25),
-                child: Column(
-                  children: [
-                    _buildTabs(),
-                    const SizedBox(height: 25),
-                    Form(
-                      key: _formKey,
-                      child: _isLogin
-                          ? _buildLoginForm()
-                          : _buildRegisterForm(),
+  // =========================
+  // BUILD HALAMAN UTAMA
+  // =========================
+
+    @override
+    Widget build(BuildContext context) {
+      return Scaffold(
+        backgroundColor: Colors.white,
+        resizeToAvoidBottomInset: true,
+        body: SafeArea(
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final headerHeight =
+                  (constraints.maxHeight * 0.42)
+                      .clamp(280.0, 330.0)
+                      .toDouble();
+
+              final panelTop = headerHeight - 30;
+
+              return Stack(
+                children: [
+                  // 1. HEADER BIRU
+                  Positioned(
+                    top: 0,
+                    left: 0,
+                    right: 0,
+                    height: headerHeight,
+                    child: _AuthHeader(isLogin: _isLogin),
+                  ),
+
+                  // 2. ILUSTRASI MOODESK DI TENGAH
+                  // Diletakkan sebelum panel putih agar
+                  // bagian bawah gambar tertutup panel.
+                  Positioned(
+                    top: headerHeight - 195,
+                    left: 0,
+                    right: 0,
+                    height: 195,
+                    child: IgnorePointer(
+                      child: Center(
+                        child: Image.asset(
+                          'assets/images/icon.png',
+                          width: constraints.maxWidth * 0.94,
+                          height: 195,
+                          fit: BoxFit.contain,
+                          errorBuilder: (context, error, stackTrace) {
+                            return const SizedBox.shrink();
+                          },
+                        ),
+                      ),
                     ),
-                  ],
-                ),
-              ),
-            ],
+                  ),
+
+                  // 3. PANEL PUTIH DI DEPAN ILUSTRASI
+                  Positioned(
+                    top: panelTop,
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    child: Container(
+                      decoration: const BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.only(
+                          topLeft: Radius.circular(32),
+                          topRight: Radius.circular(32),
+                        ),
+                      ),
+
+                      // Hanya isi panel yang bisa scroll.
+                      // Header dan ilustrasi tetap diam.
+                      child: SingleChildScrollView(
+                        physics: const BouncingScrollPhysics(
+                          parent: AlwaysScrollableScrollPhysics(),
+                        ),
+                        keyboardDismissBehavior:
+                            ScrollViewKeyboardDismissBehavior.onDrag,
+                        padding: const EdgeInsets.fromLTRB(
+                          24, 27, 24, 32,
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            _buildTabs(),
+                            const SizedBox(height: 27),
+
+                            Form(
+                              key: _formKey,
+                              child: AnimatedSwitcher(
+                                duration: const Duration(
+                                  milliseconds: 220,
+                                ),
+                                child: _isLogin
+                                    ? KeyedSubtree(
+                                        key: const ValueKey('login'),
+                                        child: _buildLoginForm(),
+                                      )
+                                    : KeyedSubtree(
+                                        key: const ValueKey('register'),
+                                        child: _buildRegisterForm(),
+                                      ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              );
+            },
           ),
         ),
-      ),
-    );
-  }
+      );
+    }
 }
 
+// ==================================================
+// HERO HEADER MOODESK
+// ==================================================
+
+
 class _AuthHeader extends StatelessWidget {
-  const _AuthHeader({required this.isLogin});
+  const _AuthHeader({
+    required this.isLogin,
+  });
 
   final bool isLogin;
 
   @override
   Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: const BorderRadius.only(
-        bottomLeft: Radius.circular(32),
-        bottomRight: Radius.circular(32),
-      ),
-      child: SizedBox(
-        height: 268,
-        width: double.infinity,
-        child: Stack(
-          clipBehavior: Clip.hardEdge,
-          children: [
-            Container(
-              decoration: const BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [
-                    Color(0xFF2859DC),
-                    Color(0xFF3979EA),
-                  ],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
-              ),
-            ),
-            Positioned(
-              top: -110,
-              right: -45,
-              child: Container(
-                width: 205,
-                height: 205,
-                decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.06),
-                  shape: BoxShape.circle,
-                ),
-              ),
-            ),
-            Positioned(
-              bottom: -110,
-              right: 75,
-              child: Container(
-                width: 190,
-                height: 190,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                    color: Colors.white.withOpacity(0.06),
-                    width: 18,
-                  ),
-                ),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(26, 28, 26, 20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Container(
-                        width: 40,
-                        height: 40,
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: const Icon(
-                          Icons.smart_toy_rounded,
-                          color: Color(0xFF2859DC),
-                          size: 25,
-                        ),
-                      ),
-                      const SizedBox(width: 9),
-                      const Text(
-                        'Moodesk',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 17,
-                          fontWeight: FontWeight.w900,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 28),
-                  Text(
-                    isLogin
-                        ? 'SELAMAT DATANG'
-                        : 'MULAI PERJALANANMU',
-                    style: const TextStyle(
-                      color: Color(0xFFD3DFFF),
-                      fontSize: 9,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 1.5,
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  Text(
-                    isLogin ? 'Halo, kembali lagi!' : 'Buat akunmu',
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 27,
-                      fontWeight: FontWeight.w400,
-                      letterSpacing: -0.7,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  SizedBox(
-                    width: 260,
-                    child: Text(
-                      isLogin
-                          ? 'Masuk untuk melanjutkan progres dan rencana harianmu.'
-                          : 'Daftar dan mulai atur harimu dengan lebih tenang.',
-                      style: const TextStyle(
-                        color: Color(0xFFD5E1FF),
-                        fontSize: 11,
-                        height: 1.55,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            Positioned(
-              right: 23,
-              bottom: 23,
-              child: Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  const Icon(
-                    Icons.smart_toy_rounded,
-                    color: Colors.white,
-                    size: 69,
-                  ),
-                  Positioned(
-                    top: -14,
-                    right: 12,
-                    child: Transform.rotate(
-                      angle: 0.3,
-                      child: const Icon(
-                        Icons.bolt_rounded,
-                        color: Colors.white,
-                        size: 24,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
+    return Container(
+      width: double.infinity,
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          colors: [
+            AppColors.primary,
+            AppColors.buttonStart,
           ],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
         ),
+      ),
+      child: Stack(
+        clipBehavior: Clip.hardEdge,
+        children: [
+          // DEKORASI LINGKARAN KANAN ATAS
+          Positioned(
+            top: -95,
+            right: -45,
+            child: Container(
+              width: 205,
+              height: 205,
+              decoration: BoxDecoration(
+                color: Colors.white.withOpacity(0.07),
+                shape: BoxShape.circle,
+              ),
+            ),
+          ),
+
+          // DEKORASI LINGKARAN BAGIAN BAWAH
+          Positioned(
+            bottom: -125,
+            right: 65,
+            child: Container(
+              width: 205,
+              height: 205,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color: Colors.white.withOpacity(0.07),
+                  width: 19,
+                ),
+              ),
+            ),
+          ),
+
+          // INFORMASI MOODESK
+          Padding(
+            padding: const EdgeInsets.fromLTRB(25, 23, 25, 15),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      width: 43,
+                      height: 43,
+                      padding: const EdgeInsets.all(4),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child: const MoodeskMark(size: 35),
+                    ),
+                    const SizedBox(width: 11),
+                    const Text(
+                      'Moodesk',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 19,
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
+                  ],
+                ),
+
+                const SizedBox(height: 28),
+
+                Text(
+                  isLogin
+                      ? 'SELAMAT DATANG'
+                      : 'MULAI PERJALANANMU',
+                  style: const TextStyle(
+                    color: Color(0xFFDCE7FF),
+                    fontSize: 10,
+                    fontWeight: FontWeight.w900,
+                    letterSpacing: 1.7,
+                  ),
+                ),
+
+                const SizedBox(height: 11),
+
+                Text(
+                  isLogin
+                      ? 'Halo, kembali lagi!'
+                      : 'Buat akunmu.',
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 27,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: -0.8,
+                  ),
+                ),
+
+                const SizedBox(height: 9),
+
+                SizedBox(
+                  width: 255,
+                  child: Text(
+                    isLogin
+                        ? 'Masuk untuk melanjutkan progres dan rencana harianmu.'
+                        : 'Daftar dan mulai atur harimu dengan lebih terarah.',
+                    style: const TextStyle(
+                      color: Color(0xFFDCE7FF),
+                      fontSize: 12,
+                      height: 1.55,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
 }
+
+
+// ==================================================
+// DATA AKUN DEMO
+// ==================================================
 
 class _DemoAccount {
   const _DemoAccount({
