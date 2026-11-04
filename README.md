@@ -1,4 +1,4 @@
-# Moodesk - Frontend Prototype
+# Moodesk
 
 Moodesk adalah aplikasi mobile untuk membantu mahasiswa mengelola tugas, menentukan prioritas menggunakan Eisenhower Matrix, melakukan mood & energy check-in, dan melihat progres penyelesaian tugas.
 
