@@ -1,9 +1,24 @@
-
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../core/moodesk_controller.dart';
 import '../widgets/moodesk_widgets.dart';
 import 'check_in_screen.dart';
+
+// Ukuran tulisan mengikuti HomeScreen Moodesk.
+class _MoodeskTypography {
+  static const double brand = 19;
+  static const double greeting = 13;
+  static const double pageTitle = 28;
+  static const double sectionTitle = 17;
+  static const double body = 14;
+  static const double secondary = 12;
+  static const double caption = 11;
+  static const double fieldLabel = 12;
+  static const double fieldInput = 13;
+  static const double tab = 13;
+  static const double button = 14;
+}
 
 class LoginRegisterScreen extends StatefulWidget {
   const LoginRegisterScreen({
@@ -18,7 +33,8 @@ class LoginRegisterScreen extends StatefulWidget {
       _LoginRegisterScreenState();
 }
 
-class _LoginRegisterScreenState extends State<LoginRegisterScreen> {
+class _LoginRegisterScreenState extends State<LoginRegisterScreen>
+    with TickerProviderStateMixin {
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
   final _emailController = TextEditingController();
@@ -29,11 +45,41 @@ class _LoginRegisterScreenState extends State<LoginRegisterScreen> {
   bool _rememberMe = false;
   bool _agreeTerms = false;
 
+  late final AnimationController _entryController;
+  late final AnimationController _floatController;
+  late final Listenable _heroAnimation;
+
   // Akun demo hanya tersimpan selama aplikasi berjalan.
   static final Map<String, _DemoAccount> _accounts = {};
 
   @override
+  void initState() {
+    super.initState();
+
+    _entryController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 900),
+    );
+
+    _floatController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 2200),
+    );
+
+    _heroAnimation = Listenable.merge([
+      _entryController,
+      _floatController,
+    ]);
+
+    _entryController.forward();
+    _floatController.repeat();
+  }
+
+  @override
   void dispose() {
+    _entryController.dispose();
+    _floatController.dispose();
+
     _nameController.dispose();
     _emailController.dispose();
     _passwordController.dispose();
@@ -196,7 +242,7 @@ class _LoginRegisterScreenState extends State<LoginRegisterScreen> {
         Text(
           label,
           style: const TextStyle(
-            fontSize: 12,
+            fontSize: _MoodeskTypography.fieldLabel,
             fontWeight: FontWeight.w800,
             color: AppColors.ink,
           ),
@@ -211,13 +257,13 @@ class _LoginRegisterScreenState extends State<LoginRegisterScreen> {
           textCapitalization: TextCapitalization.none,
           style: const TextStyle(
             color: AppColors.ink,
-            fontSize: 13,
+            fontSize: _MoodeskTypography.fieldInput,
             fontWeight: FontWeight.w500,
           ),
           decoration: InputDecoration(
             hintText: hint,
             hintStyle: const TextStyle(
-              fontSize: 12,
+              fontSize: _MoodeskTypography.secondary,
               color: AppColors.muted,
             ),
             prefixIcon: Icon(
@@ -242,7 +288,7 @@ class _LoginRegisterScreenState extends State<LoginRegisterScreen> {
                   )
                 : null,
             filled: true,
-            fillColor: const Color(0xFFFAFBFD),
+            fillColor: Colors.white,
             contentPadding: const EdgeInsets.symmetric(
               horizontal: 16,
               vertical: 19,
@@ -273,7 +319,9 @@ class _LoginRegisterScreenState extends State<LoginRegisterScreen> {
                 width: 1.3,
               ),
             ),
-            errorStyle: const TextStyle(fontSize: 10),
+            errorStyle: const TextStyle(
+              fontSize: _MoodeskTypography.caption,
+            ),
           ),
         ),
       ],
@@ -327,7 +375,7 @@ class _LoginRegisterScreenState extends State<LoginRegisterScreen> {
           child: AnimatedDefaultTextStyle(
             duration: const Duration(milliseconds: 200),
             style: TextStyle(
-              fontSize: 13,
+              fontSize: _MoodeskTypography.tab,
               fontWeight: FontWeight.w800,
               color: selected
                   ? AppColors.primary
@@ -392,7 +440,7 @@ class _LoginRegisterScreenState extends State<LoginRegisterScreen> {
                   const Text(
                     'Ingat saya',
                     style: TextStyle(
-                      fontSize: 11,
+                      fontSize: _MoodeskTypography.caption,
                       color: AppColors.muted,
                     ),
                   ),
@@ -411,7 +459,7 @@ class _LoginRegisterScreenState extends State<LoginRegisterScreen> {
               child: const Text(
                 'Lupa kata sandi?',
                 style: TextStyle(
-                  fontSize: 11,
+                  fontSize: _MoodeskTypography.caption,
                   color: AppColors.primary,
                   fontWeight: FontWeight.w800,
                 ),
@@ -428,7 +476,7 @@ class _LoginRegisterScreenState extends State<LoginRegisterScreen> {
             const Text(
               'Belum punya akun? ',
               style: TextStyle(
-                fontSize: 12,
+                fontSize: _MoodeskTypography.secondary,
                 color: AppColors.muted,
               ),
             ),
@@ -437,7 +485,7 @@ class _LoginRegisterScreenState extends State<LoginRegisterScreen> {
               child: const Text(
                 'Daftar gratis',
                 style: TextStyle(
-                  fontSize: 12,
+                  fontSize: _MoodeskTypography.secondary,
                   color: AppColors.primary,
                   fontWeight: FontWeight.w800,
                 ),
@@ -508,7 +556,7 @@ class _LoginRegisterScreenState extends State<LoginRegisterScreen> {
               child: Text.rich(
                 TextSpan(
                   style: TextStyle(
-                    fontSize: 11,
+                    fontSize: _MoodeskTypography.caption,
                     color: AppColors.muted,
                     height: 1.5,
                   ),
@@ -544,7 +592,7 @@ class _LoginRegisterScreenState extends State<LoginRegisterScreen> {
             const Text(
               'Sudah punya akun? ',
               style: TextStyle(
-                fontSize: 12,
+                fontSize: _MoodeskTypography.secondary,
                 color: AppColors.muted,
               ),
             ),
@@ -553,7 +601,7 @@ class _LoginRegisterScreenState extends State<LoginRegisterScreen> {
               child: const Text(
                 'Masuk di sini',
                 style: TextStyle(
-                  fontSize: 12,
+                  fontSize: _MoodeskTypography.secondary,
                   color: AppColors.primary,
                   fontWeight: FontWeight.w800,
                 ),
@@ -604,7 +652,7 @@ class _LoginRegisterScreenState extends State<LoginRegisterScreen> {
                   _isLogin ? 'Masuk' : 'Buat akun',
                   style: const TextStyle(
                     color: Colors.white,
-                    fontSize: 14,
+                    fontSize: _MoodeskTypography.button,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
@@ -626,42 +674,42 @@ class _LoginRegisterScreenState extends State<LoginRegisterScreen> {
   // BUILD HALAMAN UTAMA
   // =========================
 
-    @override
-    Widget build(BuildContext context) {
-      return Scaffold(
-        backgroundColor: Colors.white,
-        resizeToAvoidBottomInset: true,
-        body: SafeArea(
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              final headerHeight =
-                  (constraints.maxHeight * 0.42)
-                      .clamp(280.0, 330.0)
-                      .toDouble();
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      resizeToAvoidBottomInset: true,
+      body: SafeArea(
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final headerHeight =
+                (constraints.maxHeight * 0.42)
+                    .clamp(280.0, 330.0)
+                    .toDouble();
 
-              final panelTop = headerHeight - 30;
+            final panelTop = headerHeight - 30;
 
-              return Stack(
-                children: [
-                  // 1. HEADER BIRU
-                  Positioned(
-                    top: 0,
-                    left: 0,
-                    right: 0,
-                    height: headerHeight,
-                    child: _AuthHeader(isLogin: _isLogin),
-                  ),
+            return Stack(
+              children: [
+                // HEADER BIRU
+                Positioned(
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  height: headerHeight,
+                  child: _AuthHeader(isLogin: _isLogin),
+                ),
 
-                  // 2. ILUSTRASI MOODESK DI TENGAH
-                  // Diletakkan sebelum panel putih agar
-                  // bagian bawah gambar tertutup panel.
-                  Positioned(
-                    top: headerHeight - 195,
-                    left: 0,
-                    right: 0,
-                    height: 195,
-                    child: IgnorePointer(
-                      child: Center(
+                // ILUSTRASI MOODESK DENGAN ANIMASI
+                Positioned(
+                  top: headerHeight - 195,
+                  left: 0,
+                  right: 0,
+                  height: 195,
+                  child: IgnorePointer(
+                    child: Center(
+                      child: AnimatedBuilder(
+                        animation: _heroAnimation,
                         child: Image.asset(
                           'assets/images/icon.png',
                           width: constraints.maxWidth * 0.94,
@@ -671,77 +719,99 @@ class _LoginRegisterScreenState extends State<LoginRegisterScreen> {
                             return const SizedBox.shrink();
                           },
                         ),
-                      ),
-                    ),
-                  ),
+                        builder: (context, child) {
+                          final entry = Curves.easeOutCubic.transform(
+                            _entryController.value,
+                          );
 
-                  // 3. PANEL PUTIH DI DEPAN ILUSTRASI
-                  Positioned(
-                    top: panelTop,
-                    left: 0,
-                    right: 0,
-                    bottom: 0,
-                    child: Container(
-                      decoration: const BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.only(
-                          topLeft: Radius.circular(32),
-                          topRight: Radius.circular(32),
-                        ),
-                      ),
+                          final sway = math.sin(
+                            _floatController.value * math.pi * 2,
+                          );
 
-                      // Hanya isi panel yang bisa scroll.
-                      // Header dan ilustrasi tetap diam.
-                      child: SingleChildScrollView(
-                        physics: const BouncingScrollPhysics(
-                          parent: AlwaysScrollableScrollPhysics(),
-                        ),
-                        keyboardDismissBehavior:
-                            ScrollViewKeyboardDismissBehavior.onDrag,
-                        padding: const EdgeInsets.fromLTRB(
-                          24, 27, 24, 32,
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            _buildTabs(),
-                            const SizedBox(height: 27),
-
-                            Form(
-                              key: _formKey,
-                              child: AnimatedSwitcher(
-                                duration: const Duration(
-                                  milliseconds: 220,
+                          return Opacity(
+                            opacity: _entryController.value,
+                            child: Transform.translate(
+                              offset: Offset(
+                                sway * 9 * entry,
+                                (1 - entry) * 145,
+                              ),
+                              child: Transform.rotate(
+                                angle: sway * 0.035 * entry,
+                                child: Transform.scale(
+                                  scale: 0.94 + entry * 0.06,
+                                  child: child,
                                 ),
-                                child: _isLogin
-                                    ? KeyedSubtree(
-                                        key: const ValueKey('login'),
-                                        child: _buildLoginForm(),
-                                      )
-                                    : KeyedSubtree(
-                                        key: const ValueKey('register'),
-                                        child: _buildRegisterForm(),
-                                      ),
                               ),
                             ),
-                          ],
-                        ),
+                          );
+                        },
                       ),
                     ),
                   ),
-                ],
-              );
-            },
-          ),
+                ),
+
+                // PANEL PUTIH
+                Positioned(
+                  top: panelTop,
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                  child: Container(
+                    decoration: const BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.only(
+                        topLeft: Radius.circular(32),
+                        topRight: Radius.circular(32),
+                      ),
+                    ),
+                    child: SingleChildScrollView(
+                      physics: const BouncingScrollPhysics(
+                        parent: AlwaysScrollableScrollPhysics(),
+                      ),
+                      keyboardDismissBehavior:
+                          ScrollViewKeyboardDismissBehavior.onDrag,
+                      padding: const EdgeInsets.fromLTRB(
+                        24, 27, 24, 32,
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          _buildTabs(),
+                          const SizedBox(height: 27),
+                          Form(
+                            key: _formKey,
+                            child: AnimatedSwitcher(
+                              duration: const Duration(
+                                milliseconds: 220,
+                              ),
+                              child: _isLogin
+                                  ? KeyedSubtree(
+                                      key: const ValueKey('login'),
+                                      child: _buildLoginForm(),
+                                    )
+                                  : KeyedSubtree(
+                                      key: const ValueKey('register'),
+                                      child: _buildRegisterForm(),
+                                    ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            );
+          },
         ),
-      );
-    }
+      ),
+    );
+  }
 }
 
-// ==================================================
+// =========================
 // HERO HEADER MOODESK
-// ==================================================
-
+// =========================
 
 class _AuthHeader extends StatelessWidget {
   const _AuthHeader({
@@ -757,6 +827,7 @@ class _AuthHeader extends StatelessWidget {
       decoration: const BoxDecoration(
         gradient: LinearGradient(
           colors: [
+            AppColors.primaryDark,
             AppColors.primary,
             AppColors.buttonStart,
           ],
@@ -821,7 +892,7 @@ class _AuthHeader extends StatelessWidget {
                       'Moodesk',
                       style: TextStyle(
                         color: Colors.white,
-                        fontSize: 19,
+                        fontSize: _MoodeskTypography.brand,
                         fontWeight: FontWeight.w900,
                       ),
                     ),
@@ -836,7 +907,7 @@ class _AuthHeader extends StatelessWidget {
                       : 'MULAI PERJALANANMU',
                   style: const TextStyle(
                     color: Color(0xFFDCE7FF),
-                    fontSize: 10,
+                    fontSize: _MoodeskTypography.caption,
                     fontWeight: FontWeight.w900,
                     letterSpacing: 1.7,
                   ),
@@ -850,7 +921,7 @@ class _AuthHeader extends StatelessWidget {
                       : 'Buat akunmu.',
                   style: const TextStyle(
                     color: Colors.white,
-                    fontSize: 27,
+                    fontSize: _MoodeskTypography.pageTitle,
                     fontWeight: FontWeight.w700,
                     letterSpacing: -0.8,
                   ),
@@ -866,7 +937,7 @@ class _AuthHeader extends StatelessWidget {
                         : 'Daftar dan mulai atur harimu dengan lebih terarah.',
                     style: const TextStyle(
                       color: Color(0xFFDCE7FF),
-                      fontSize: 12,
+                      fontSize: _MoodeskTypography.secondary,
                       height: 1.55,
                     ),
                   ),
@@ -880,10 +951,9 @@ class _AuthHeader extends StatelessWidget {
   }
 }
 
-
-// ==================================================
+// =========================
 // DATA AKUN DEMO
-// ==================================================
+// =========================
 
 class _DemoAccount {
   const _DemoAccount({
