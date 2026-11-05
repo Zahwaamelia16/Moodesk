@@ -342,7 +342,21 @@ class TaskListTile extends StatelessWidget {
                   spacing: 6,
                   runSpacing: 6,
                   children: [
-                    InfoPill(label: deadlineLabel(task.deadline), color: task.isOverdue ? AppColors.red : AppColors.primary, background: task.isOverdue ? AppColors.redSoft : AppColors.blueSoft, icon: Icons.schedule_rounded),
+                    InfoPill(
+                      label: 'Deadline ${deadlineLabel(task.deadline)}',
+                      color: Colors.white,
+                      background: task.isOverdue
+                          ? AppColors.red
+                          : AppColors.primary,
+                      icon: Icons.calendar_today_rounded,
+                    ),
+
+                    InfoPill(
+                      label: 'Kompleksitas ${task.complexity}',
+                      color: Colors.white,
+                      background: AppColors.purple,
+                      icon: Icons.layers_rounded,
+                    ),
                     InfoPill(label: task.complexity, color: AppColors.green, background: AppColors.greenSoft),
                     InfoPill(label: priorityLabel(task.priorityCategory), color: priorityColor(task.priorityCategory), background: priorityBackground(task.priorityCategory)),
                     if (task.isDone)

@@ -28,24 +28,24 @@ class RecommendationService {
 
     String reason;
     if (selected.isOverdue) {
-      reason = 'Tugas ini sudah melewati deadline dan perlu segera diperiksa.';
+      reason = 'Tugas ini sudah melewati deadline dan perlu segera diperiksa';
     } else if (selected.priorityCategory == PriorityCategory.doFirst) {
-      reason = 'Tugas ini penting dan memiliki deadline yang dekat.';
+      reason = 'Tugas ini penting dan memiliki deadline yang dekat';
     } else if (selected.priorityCategory == PriorityCategory.schedule) {
-      reason = 'Tugas ini penting, jadi sebaiknya mulai dijadwalkan dari sekarang.';
+      reason = 'Tugas ini penting, jadi sebaiknya mulai dijadwalkan dari sekarang';
     } else {
-      reason = 'Tugas ini bisa menjadi pilihan untuk mengisi waktu luang.';
+      reason = 'Tugas ini bisa menjadi pilihan untuk mengisi waktu luang';
     }
 
     String tip;
     if (energy == 'Rendah' || mood == 'Kesal') {
-      tip = 'Mulai dari bagian paling sederhana. Kerjakan sedikit demi sedikit dan beri jeda istirahat.';
+      tip = 'Mulai dari bagian paling sederhana. Kerjakan sedikit demi sedikit dan beri jeda istirahat';
     } else if (selected.complexity == 'Tinggi') {
-      tip = 'Bagi tugas menjadi beberapa langkah kecil agar lebih mudah diselesaikan.';
+      tip = 'Bagi tugas menjadi beberapa langkah kecil agar lebih mudah diselesaikan';
     } else if (energy == 'Tinggi' && mood == 'Semangat') {
-      tip = 'Manfaatkan energi positifmu untuk menyelesaikan bagian yang paling membutuhkan fokus.';
+      tip = 'Manfaatkan energi positifmu untuk menyelesaikan bagian yang paling membutuhkan fokus';
     } else {
-      tip = 'Fokus pada satu bagian terlebih dahulu, lalu periksa kembali hasilnya.';
+      tip = 'Fokus pada satu bagian terlebih dahulu, lalu periksa kembali hasilnya';
     }
 
     return TaskRecommendation(task: selected, reason: reason, tip: tip);
