@@ -67,7 +67,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
                       ),
                     ),
                     const SizedBox(width: 15),
-                    Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('RITME KERJAMU · $_period', style: const TextStyle(fontSize: 9, letterSpacing: 0.7, fontWeight: FontWeight.w900, color: AppColors.muted)), const SizedBox(height: 7), Text('$completed dari $total tugas selesai.', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w900, color: AppColors.ink)), const SizedBox(height: 5), const Text('Setiap langkah kecil tetap berarti. Terus jaga ritmemu!', style: TextStyle(fontSize: 10, height: 1.4, color: AppColors.muted))])),
+                    Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('mood KERJAMU · $_period', style: const TextStyle(fontSize: 9, letterSpacing: 0.7, fontWeight: FontWeight.w900, color: AppColors.muted)), const SizedBox(height: 7), Text('$completed dari $total tugas selesai.', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w900, color: AppColors.ink)), const SizedBox(height: 5), const Text('Setiap langkah kecil tetap berarti. Terus jaga moodmu!', style: TextStyle(fontSize: 10, height: 1.4, color: AppColors.muted))])),
                   ],
                 ),
               ),

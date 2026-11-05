@@ -1,11 +1,38 @@
+
 import 'package:flutter/material.dart';
 
 import '../core/moodesk_controller.dart';
 import '../widgets/moodesk_widgets.dart';
 import 'main_shell.dart';
 
+// =====================================================
+// MOODESK TYPOGRAPHY
+// Acuan ukuran font untuk halaman Check-in
+// =====================================================
+
+class _MoodeskTypography {
+  static const double brand = 19;
+  static const double pageTitle = 29;
+  static const double body = 14;
+  static const double sectionTitle = 17;
+  static const double moodTitle = 13;
+  static const double moodDescription = 10;
+  static const double energyTitle = 14;
+  static const double energyDescription = 12;
+  static const double button = 15;
+  static const double caption = 11;
+}
+
+// =====================================================
+// CHECK-IN SCREEN
+// =====================================================
+
 class CheckInScreen extends StatefulWidget {
-  const CheckInScreen({super.key, required this.controller, this.isInitial = false});
+  const CheckInScreen({
+    super.key,
+    required this.controller,
+    this.isInitial = false,
+  });
 
   final MoodeskController controller;
   final bool isInitial;
@@ -22,48 +49,54 @@ class _CheckInScreenState extends State<CheckInScreen> {
     _MoodOption(
       label: 'Semangat',
       assetPath: 'assets/images/mood_happy.png',
-      description: 'Senang dengarnya. Jaga ritmemu!',
+      description: 'Senang dengarnya. Jaga moodmu!',
     ),
     _MoodOption(
       label: 'Biasa aja',
       assetPath: 'assets/images/mood_neutral.png',
-      description: 'Jalani dengan ritmemu sendiri.',
+      description: 'Jalani dengan moodmu sendiri',
     ),
     _MoodOption(
       label: 'Kesal',
       assetPath: 'assets/images/mood_frustrated.png',
-      description: 'Pelan-pelan juga nggak apa-apa.',
+      description: 'Pelan-pelan juga nggak apa-apa',
     ),
   ];
 
   static const List<_EnergyOption> _energies = [
     _EnergyOption(
       label: 'Rendah',
-      description: 'Pilih tugas yang lebih ringan.',
+      description: 'Pilih tugas yang lebih ringan',
       level: 1,
     ),
     _EnergyOption(
       label: 'Sedang',
-      description: 'Cukup untuk beberapa tugas.',
+      description: 'Cukup untuk beberapa tugas',
       level: 2,
     ),
     _EnergyOption(
       label: 'Tinggi',
-      description: 'Siap untuk tugas menantang.',
+      description: 'Siap untuk tugas menantang',
       level: 3,
     ),
   ];
 
   void _selectMood(String mood) {
-    setState(() => _selectedMood = mood);
+    setState(() {
+      _selectedMood = mood;
+    });
   }
 
   void _selectEnergy(String energy) {
-    setState(() => _selectedEnergy = energy);
+    setState(() {
+      _selectedEnergy = energy;
+    });
   }
 
   void _continue() {
-    if (_selectedMood == null || _selectedEnergy == null) return;
+    if (_selectedMood == null || _selectedEnergy == null) {
+      return;
+    }
 
     widget.controller.saveCheckIn(
       mood: _selectedMood!,
@@ -73,7 +106,9 @@ class _CheckInScreenState extends State<CheckInScreen> {
     if (widget.isInitial) {
       Navigator.of(context).pushReplacement(
         MaterialPageRoute(
-          builder: (_) => MainShell(controller: widget.controller),
+          builder: (_) => MainShell(
+            controller: widget.controller,
+          ),
         ),
       );
     } else {
@@ -81,118 +116,184 @@ class _CheckInScreenState extends State<CheckInScreen> {
     }
   }
 
+  // ===================================================
+  // MAIN BUILD
+  // ===================================================
+
   @override
   Widget build(BuildContext context) {
-    final canContinue = _selectedMood != null && _selectedEnergy != null;
+    final canContinue =
+        _selectedMood != null && _selectedEnergy != null;
 
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
         child: SingleChildScrollView(
           physics: const BouncingScrollPhysics(),
-          padding: const EdgeInsets.fromLTRB(22, 20, 22, 28),
+          padding: const EdgeInsets.fromLTRB(21, 18, 21, 30),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              // BRAND HEADER
               Row(
-                children: const [
-                  MoodeskMark(size: 40),
-                  SizedBox(width: 9),
-                  Text(
+                children: [
+                  const MoodeskMark(size: 43),
+                  const SizedBox(width: 5),
+                  const Text(
                     'Moodesk',
                     style: TextStyle(
                       color: AppColors.ink,
-                      fontSize: 18,
+                      fontSize: _MoodeskTypography.brand,
                       fontWeight: FontWeight.w800,
-                      letterSpacing: -0.35,
+                      letterSpacing: -0.5,
+                    ),
+                  ),
+                  const Spacer(),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 11,
+                      vertical: 7,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColors.blueSoft,
+                      borderRadius: BorderRadius.circular(30),
+                    ),
+                    child: const Text(
+                      'Daily Check-in',
+                      style: TextStyle(
+                        color: AppColors.primary,
+                        fontSize: 10,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 26),
+
+              const SizedBox(height: 31),
+
+              // MAIN HEADING
               const Text(
                 'Gimana keadaanmu\nhari ini?',
                 style: TextStyle(
                   color: AppColors.ink,
-                  fontSize: 25,
-                  height: 1.16,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: -0.65,
+                  fontSize: _MoodeskTypography.pageTitle,
+                  height: 1.17,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: -0.9,
                 ),
               ),
-              const SizedBox(height: 9),
+
+              const SizedBox(height: 10),
+
               const Text(
                 'Yuk, kenali kondisi dirimu sebelum menentukan tugas.',
                 style: TextStyle(
                   color: AppColors.muted,
-                  fontSize: 13,
-                  height: 1.45,
-                  letterSpacing: 0.05,
+                  fontSize: _MoodeskTypography.body,
+                  height: 1.55,
+                  letterSpacing: -0.15,
                 ),
               ),
-              const SizedBox(height: 31),
-              const _StepLabel(number: '01', title: 'MOOD CHECK-IN'),
-              const SizedBox(height: 11),
+
+              const SizedBox(height: 22),
+
+              // MOOD SECTION
+              const _StepLabel(
+                title: 'Mood check-in',
+                icon: Icons.mood_rounded,
+              ),
+
+              const SizedBox(height: 16),
+
               const Text(
                 'Lagi ngerasa gimana?',
                 style: TextStyle(
                   color: AppColors.ink,
-                  fontSize: 16,
+                  fontSize: _MoodeskTypography.sectionTitle,
                   fontWeight: FontWeight.w700,
-                  letterSpacing: -0.2,
+                  letterSpacing: -0.35,
                 ),
               ),
-              const SizedBox(height: 13),
+
+              const SizedBox(height: 15),
+
+              // MOOD CARDS
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  for (var index = 0; index < _moods.length; index++) ...[
+                  for (var index = 0;
+                      index < _moods.length;
+                      index++) ...[
                     Expanded(
                       child: _MoodChoiceCard(
                         option: _moods[index],
-                        selected: _selectedMood == _moods[index].label,
-                        onTap: () => _selectMood(_moods[index].label),
+                        selected:
+                            _selectedMood == _moods[index].label,
+                        onTap: () {
+                          _selectMood(_moods[index].label);
+                        },
                       ),
                     ),
-                    if (index != _moods.length - 1) const SizedBox(width: 8),
+                    if (index != _moods.length - 1)
+                      const SizedBox(width: 9),
                   ],
                 ],
               ),
-              const SizedBox(height: 27),
-              const _StepLabel(number: '02', title: 'ENERGY CHECK-IN'),
-              const SizedBox(height: 11),
+
+              const SizedBox(height: 32),
+
+              // ENERGY SECTION
+              const _StepLabel(
+                title: 'Energy check-in',
+                icon: Icons.battery_charging_full_rounded,
+              ),
+
+              const SizedBox(height: 16),
+
               const Text(
                 'Seberapa banyak energimu?',
                 style: TextStyle(
                   color: AppColors.ink,
-                  fontSize: 16,
+                  fontSize: _MoodeskTypography.sectionTitle,
                   fontWeight: FontWeight.w700,
-                  letterSpacing: -0.2,
+                  letterSpacing: -0.35,
                 ),
               ),
-              const SizedBox(height: 13),
+
+              const SizedBox(height: 15),
+
+              // ENERGY CARDS
               for (final energy in _energies) ...[
                 _EnergyChoiceCard(
                   option: energy,
                   selected: _selectedEnergy == energy.label,
-                  onTap: () => _selectEnergy(energy.label),
+                  onTap: () {
+                    _selectEnergy(energy.label);
+                  },
                 ),
-                const SizedBox(height: 9),
+                const SizedBox(height: 11),
               ],
-              const SizedBox(height: 13),
+
+              const SizedBox(height: 16),
+
+              // RECOMMENDATION BUTTON
               _CheckInButton(
                 enabled: canContinue,
                 onTap: canContinue ? _continue : null,
               ),
-              const SizedBox(height: 12),
+
+              const SizedBox(height: 17),
+
               const Center(
                 child: Text(
-                  'Jawabanmu digunakan untuk menyesuaikan saran tugas hari ini.',
+                  'Jawabanmu digunakan untuk menyesuaikan\n'
+                  'saran tugas berdasarkan kondisi hari ini',
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     color: AppColors.muted,
-                    fontSize: 10,
-                    height: 1.4,
+                    fontSize: _MoodeskTypography.caption,
+                    height: 1.55,
                   ),
                 ),
               ),
@@ -203,6 +304,10 @@ class _CheckInScreenState extends State<CheckInScreen> {
     );
   }
 }
+
+// =====================================================
+// MOOD OPTION MODEL
+// =====================================================
 
 class _MoodOption {
   const _MoodOption({
@@ -216,6 +321,10 @@ class _MoodOption {
   final String description;
 }
 
+// =====================================================
+// ENERGY OPTION MODEL
+// =====================================================
+
 class _EnergyOption {
   const _EnergyOption({
     required this.label,
@@ -227,6 +336,10 @@ class _EnergyOption {
   final String description;
   final int level;
 }
+
+// =====================================================
+// MOOD CHOICE CARD
+// =====================================================
 
 class _MoodChoiceCard extends StatelessWidget {
   const _MoodChoiceCard({
@@ -248,53 +361,70 @@ class _MoodChoiceCard extends StatelessWidget {
       child: GestureDetector(
         onTap: onTap,
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 230),
+          duration: const Duration(milliseconds: 240),
           curve: Curves.easeOutCubic,
-          height: 145,
-          padding: const EdgeInsets.fromLTRB(7, 10, 7, 9),
+          height: 174,
+          padding: const EdgeInsets.fromLTRB(6, 10, 6, 10),
           decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(21),
+            color: selected
+                ? const Color(0xFFF2F7FF)
+                : Colors.white,
+            borderRadius: BorderRadius.circular(23),
             border: Border.all(
-              color: selected ? AppColors.primary : AppColors.border,
-              width: selected ? 1.5 : 1,
+              color: selected
+                  ? AppColors.primary
+                  : AppColors.border,
+              width: selected ? 1.7 : 1,
             ),
             boxShadow: selected
                 ? [
                     BoxShadow(
-                      color: AppColors.primary.withOpacity(0.10),
-                      blurRadius: 16,
-                      offset: const Offset(0, 6),
+                      color: AppColors.primary.withOpacity(0.09),
+                      blurRadius: 15,
+                      offset: const Offset(0, 5),
                     ),
                   ]
-                : null,
+                : [
+                    BoxShadow(
+                      color: AppColors.ink.withOpacity(0.025),
+                      blurRadius: 7,
+                      offset: const Offset(0, 2),
+                    ),
+                  ],
           ),
           child: Stack(
-            clipBehavior: Clip.none,
             children: [
               Column(
-                mainAxisAlignment: MainAxisAlignment.start,
                 children: [
                   const SizedBox(height: 2),
+
+                  // ANIMATED MOOD ILLUSTRATION
                   AnimatedScale(
-                    scale: selected ? 1.08 : 0.96,
-                    duration: const Duration(milliseconds: 280),
-                    curve: Curves.elasticOut,
+                    scale: selected ? 1.10 : 0.96,
+                    duration: const Duration(milliseconds: 300),
+                    curve: Curves.easeOutBack,
                     child: Image.asset(
                       option.assetPath,
-                      width: 67,
-                      height: 67,
+                      width: 66,
+                      height: 66,
                       fit: BoxFit.contain,
                       errorBuilder: (context, error, stackTrace) {
-                        return const Icon(
-                          Icons.sentiment_satisfied_alt_rounded,
-                          color: AppColors.primary,
-                          size: 55,
+                        return const SizedBox(
+                          width: 66,
+                          height: 66,
+                          child: Icon(
+                            Icons.sentiment_satisfied_alt_rounded,
+                            color: AppColors.primary,
+                            size: 48,
+                          ),
                         );
                       },
                     ),
                   ),
-                  const SizedBox(height: 2),
+
+                  const SizedBox(height: 7),
+
+                  // MOOD NAME
                   Text(
                     option.label,
                     maxLines: 1,
@@ -302,11 +432,17 @@ class _MoodChoiceCard extends StatelessWidget {
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       color: AppColors.ink,
-                      fontSize: 11.5,
-                      fontWeight: selected ? FontWeight.w800 : FontWeight.w700,
+                      fontSize: _MoodeskTypography.moodTitle,
+                      fontWeight: selected
+                          ? FontWeight.w800
+                          : FontWeight.w700,
+                      letterSpacing: -0.2,
                     ),
                   ),
-                  const SizedBox(height: 5),
+
+                  const SizedBox(height: 6),
+
+                  // MOOD DESCRIPTION
                   Expanded(
                     child: Center(
                       child: Text(
@@ -316,24 +452,28 @@ class _MoodChoiceCard extends StatelessWidget {
                         textAlign: TextAlign.center,
                         style: const TextStyle(
                           color: AppColors.muted,
-                          fontSize: 8.2,
-                          height: 1.3,
+                          fontSize:
+                              _MoodeskTypography.moodDescription,
+                          height: 1.35,
+                          letterSpacing: -0.1,
                         ),
                       ),
                     ),
                   ),
                 ],
               ),
+
+              // ANIMATED CHECK MARK
               Positioned(
                 top: 0,
                 right: 0,
                 child: AnimatedScale(
                   scale: selected ? 1 : 0,
-                  duration: const Duration(milliseconds: 190),
+                  duration: const Duration(milliseconds: 200),
                   curve: Curves.easeOutBack,
                   child: Container(
-                    width: 19,
-                    height: 19,
+                    width: 21,
+                    height: 21,
                     decoration: const BoxDecoration(
                       color: AppColors.primary,
                       shape: BoxShape.circle,
@@ -341,7 +481,7 @@ class _MoodChoiceCard extends StatelessWidget {
                     child: const Icon(
                       Icons.check_rounded,
                       color: Colors.white,
-                      size: 12,
+                      size: 13,
                     ),
                   ),
                 ),
@@ -353,6 +493,10 @@ class _MoodChoiceCard extends StatelessWidget {
     );
   }
 }
+
+// =====================================================
+// ENERGY CHOICE CARD
+// =====================================================
 
 class _EnergyChoiceCard extends StatelessWidget {
   const _EnergyChoiceCard({
@@ -374,16 +518,23 @@ class _EnergyChoiceCard extends StatelessWidget {
       child: GestureDetector(
         onTap: onTap,
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 210),
+          duration: const Duration(milliseconds: 230),
           curve: Curves.easeOutCubic,
-          height: 66,
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+          height: 78,
+          padding: const EdgeInsets.symmetric(
+            horizontal: 13,
+            vertical: 10,
+          ),
           decoration: BoxDecoration(
-            color: selected ? AppColors.blueSoft : Colors.white,
-            borderRadius: BorderRadius.circular(18),
+            color: selected
+                ? const Color(0xFFF2F7FF)
+                : Colors.white,
+            borderRadius: BorderRadius.circular(20),
             border: Border.all(
-              color: selected ? AppColors.primary : AppColors.border,
-              width: selected ? 1.4 : 1,
+              color: selected
+                  ? AppColors.primary
+                  : AppColors.border,
+              width: selected ? 1.6 : 1,
             ),
             boxShadow: selected
                 ? [
@@ -397,16 +548,20 @@ class _EnergyChoiceCard extends StatelessWidget {
           ),
           child: Row(
             children: [
+              // ENERGY ICON
               AnimatedScale(
-                scale: selected ? 1.06 : 1,
-                duration: const Duration(milliseconds: 220),
+                scale: selected ? 1.07 : 1,
+                duration: const Duration(milliseconds: 230),
                 curve: Curves.easeOutBack,
                 child: _EnergyBarsIcon(
                   level: option.level,
                   selected: selected,
                 ),
               ),
-              const SizedBox(width: 12),
+
+              const SizedBox(width: 14),
+
+              // ENERGY DESCRIPTION
               Expanded(
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -416,44 +571,55 @@ class _EnergyChoiceCard extends StatelessWidget {
                       option.label,
                       style: const TextStyle(
                         color: AppColors.ink,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w800,
+                        fontSize:
+                            _MoodeskTypography.energyTitle,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: -0.2,
                       ),
                     ),
-                    const SizedBox(height: 3),
+
+                    const SizedBox(height: 4),
+
                     Text(
                       option.description,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
                         color: AppColors.muted,
-                        fontSize: 9.5,
+                        fontSize:
+                            _MoodeskTypography.energyDescription,
+                        height: 1.3,
                       ),
                     ),
                   ],
                 ),
               ),
+
               const SizedBox(width: 8),
+
+              // RADIO INDICATOR
               AnimatedContainer(
-                duration: const Duration(milliseconds: 180),
-                width: 20,
-                height: 20,
+                duration: const Duration(milliseconds: 200),
+                width: 22,
+                height: 22,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   border: Border.all(
-                    color: selected ? AppColors.primary : AppColors.radioBorder,
-                    width: selected ? 1.8 : 1.7,
+                    color: selected
+                        ? AppColors.primary
+                        : AppColors.radioBorder,
+                    width: selected ? 2 : 1.6,
                   ),
                   color: Colors.white,
                 ),
                 child: Center(
                   child: AnimatedScale(
                     scale: selected ? 1 : 0,
-                    duration: const Duration(milliseconds: 170),
+                    duration: const Duration(milliseconds: 180),
                     curve: Curves.easeOutBack,
                     child: Container(
-                      width: 9,
-                      height: 9,
+                      width: 11,
+                      height: 11,
                       decoration: const BoxDecoration(
                         color: AppColors.primary,
                         shape: BoxShape.circle,
@@ -470,41 +636,58 @@ class _EnergyChoiceCard extends StatelessWidget {
   }
 }
 
+// =====================================================
+// ENERGY BARS ICON
+// =====================================================
+
+
 class _EnergyBarsIcon extends StatelessWidget {
-  const _EnergyBarsIcon({required this.level, required this.selected});
+  const _EnergyBarsIcon({
+    required this.level,
+    required this.selected,
+  });
 
   final int level;
   final bool selected;
 
   @override
   Widget build(BuildContext context) {
-    const heights = [8.0, 13.0, 18.0];
-    return Container(
-      width: 38,
-      height: 38,
+    const heights = [10.0, 17.0, 24.0];
+
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 200),
+      width: 43,
+      height: 43,
       decoration: BoxDecoration(
-        color: selected ? const Color(0xFFE4EEFF) : const Color(0xFFF0F3F8),
-        borderRadius: BorderRadius.circular(11),
+        color: selected
+            ? const Color(0xFFE4EEFF)
+            : const Color(0xFFF0F3F8),
+        borderRadius: BorderRadius.circular(13),
       ),
       child: Center(
         child: Row(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
-            for (var index = 0; index < heights.length; index++) ...[
+            for (var index = 0;
+                index < heights.length;
+                index++) ...[
               AnimatedContainer(
-                duration: Duration(milliseconds: 170 + (index * 45)),
+                duration: Duration(
+                  milliseconds: 170 + (index * 45),
+                ),
                 curve: Curves.easeOutCubic,
-                width: 5,
+                width: 6,
                 height: heights[index],
                 decoration: BoxDecoration(
                   color: index < level
                       ? AppColors.primary
                       : AppColors.energyInactive,
-                  borderRadius: BorderRadius.circular(2.5),
+                  borderRadius: BorderRadius.circular(4),
                 ),
               ),
-              if (index != heights.length - 1) const SizedBox(width: 3),
+              if (index != heights.length - 1)
+                const SizedBox(width: 3),
             ],
           ],
         ),
@@ -513,8 +696,17 @@ class _EnergyBarsIcon extends StatelessWidget {
   }
 }
 
+
+
+// =====================================================
+// CONTINUE BUTTON
+// =====================================================
+
 class _CheckInButton extends StatelessWidget {
-  const _CheckInButton({required this.enabled, required this.onTap});
+  const _CheckInButton({
+    required this.enabled,
+    required this.onTap,
+  });
 
   final bool enabled;
   final VoidCallback? onTap;
@@ -522,26 +714,29 @@ class _CheckInButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AnimatedContainer(
-      duration: const Duration(milliseconds: 220),
+      duration: const Duration(milliseconds: 230),
       curve: Curves.easeOutCubic,
-      height: 53,
+      height: 58,
       width: double.infinity,
       decoration: BoxDecoration(
         gradient: enabled
             ? const LinearGradient(
-                colors: [AppColors.buttonStart, AppColors.primary],
+                colors: [
+                  AppColors.buttonStart,
+                  AppColors.primary,
+                ],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               )
             : null,
         color: enabled ? null : AppColors.buttonDisabled,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(18),
         boxShadow: enabled
             ? [
                 BoxShadow(
-                  color: AppColors.primary.withOpacity(0.20),
-                  blurRadius: 15,
-                  offset: const Offset(0, 7),
+                  color: AppColors.primary.withOpacity(0.19),
+                  blurRadius: 16,
+                  offset: const Offset(0, 6),
                 ),
               ]
             : null,
@@ -550,23 +745,28 @@ class _CheckInButton extends StatelessWidget {
         color: Colors.transparent,
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(18),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(
-                Icons.arrow_forward_rounded,
-                size: 18,
-                color: enabled ? Colors.white : AppColors.disabledText,
-              ),
-              const SizedBox(width: 10),
-              Text(
+                            Text(
                 'Lihat Rekomendasi',
                 style: TextStyle(
-                  color: enabled ? Colors.white : AppColors.disabledText,
-                  fontSize: 13,
+                  color: enabled
+                      ? Colors.white
+                      : AppColors.disabledText,
+                  fontSize: _MoodeskTypography.button,
                   fontWeight: FontWeight.w700,
+                  letterSpacing: -0.1,
                 ),
+              ),
+              const SizedBox(width: 11),
+              Icon(
+                Icons.arrow_forward_rounded,
+                size: 20,
+                color: enabled
+                    ? Colors.white
+                    : AppColors.disabledText,
               ),
             ],
           ),
@@ -576,44 +776,78 @@ class _CheckInButton extends StatelessWidget {
   }
 }
 
-class _StepLabel extends StatelessWidget {
-  const _StepLabel({required this.number, required this.title});
+// =====================================================
+// STEP LABEL
+// =====================================================
 
-  final String number;
+
+class _StepLabel extends StatelessWidget {
+  const _StepLabel({
+    required this.title,
+    required this.icon,
+  });
+
   final String title;
+  final IconData icon;
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Container(
-          width: 25,
-          height: 22,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: AppColors.blueSoft,
-            borderRadius: BorderRadius.circular(7),
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(
+        horizontal: 14,
+        vertical: 13,
+      ),
+      decoration: BoxDecoration(
+        color: AppColors.primaryDark,
+        borderRadius: BorderRadius.circular(14),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.primaryDark.withOpacity(0.15),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
           ),
-          child: Text(
-            number,
-            style: const TextStyle(
-              color: AppColors.primary,
-              fontSize: 9,
-              fontWeight: FontWeight.w900,
+        ],
+      ),
+      child: Row(
+        children: [
+          // GARIS AKSEN
+          Container(
+            width: 4,
+            height: 23,
+            decoration: BoxDecoration(
+              color: Colors.white.withOpacity(0.85),
+              borderRadius: BorderRadius.circular(5),
             ),
           ),
-        ),
-        const SizedBox(width: 9),
-        Text(
-          title,
-          style: const TextStyle(
-            color: AppColors.muted,
-            letterSpacing: 1.35,
-            fontSize: 8.5,
-            fontWeight: FontWeight.w900,
+
+          const SizedBox(width: 11),
+
+          // ICON
+          Icon(
+            icon,
+            size: 20,
+            color: Colors.white,
           ),
-        ),
-      ],
+
+          const SizedBox(width: 10),
+
+          // JUDUL
+          Expanded(
+            child: Text(
+              title,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
+                letterSpacing: -0.1,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
+
+

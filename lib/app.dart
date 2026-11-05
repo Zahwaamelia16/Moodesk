@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'core/moodesk_controller.dart';
 import 'screens/splash_screen.dart';
 import 'widgets/moodesk_widgets.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 class MoodeskApp extends StatelessWidget {
   const MoodeskApp({super.key, required this.controller});
@@ -15,6 +16,7 @@ class MoodeskApp extends StatelessWidget {
       title: 'Moodesk',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
+        fontFamily: GoogleFonts.poppins().fontFamily,
         useMaterial3: true,
         scaffoldBackgroundColor: AppColors.background,
         colorScheme: ColorScheme.fromSeed(
@@ -57,22 +59,28 @@ class MoodeskApp extends StatelessWidget {
             borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
           ),
         ),
-        textTheme: const TextTheme(
-          headlineSmall: TextStyle(
-            color: AppColors.ink,
-            fontWeight: FontWeight.w800,
-            letterSpacing: -0.4,
+        textTheme: GoogleFonts.poppinsTextTheme(
+          const TextTheme(
+            headlineSmall: TextStyle(
+              color: AppColors.ink,
+              fontWeight: FontWeight.w800,
+              letterSpacing: -0.5,
+            ),
+            titleLarge: TextStyle(
+              color: AppColors.ink,
+              fontWeight: FontWeight.w800,
+            ),
+            titleMedium: TextStyle(
+              color: AppColors.ink,
+              fontWeight: FontWeight.w700,
+            ),
+            bodyMedium: TextStyle(
+              color: AppColors.ink,
+            ),
+            bodySmall: TextStyle(
+              color: AppColors.muted,
+            ),
           ),
-          titleLarge: TextStyle(
-            color: AppColors.ink,
-            fontWeight: FontWeight.w800,
-          ),
-          titleMedium: TextStyle(
-            color: AppColors.ink,
-            fontWeight: FontWeight.w700,
-          ),
-          bodyMedium: TextStyle(color: AppColors.ink),
-          bodySmall: TextStyle(color: AppColors.muted),
         ),
       ),
       home: SplashScreen(controller: controller),
