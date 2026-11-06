@@ -144,11 +144,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
           ),
           const SizedBox(height: 16),
-          Container(
-            padding: const EdgeInsets.all(13),
-            decoration: BoxDecoration(color: AppColors.redSoft, borderRadius: BorderRadius.circular(15)),
-            child: const Row(children: [Icon(Icons.info_outline_rounded, color: AppColors.red, size: 17), SizedBox(width: 9), Expanded(child: Text('Profil dan pengaturan pada versi ini hanya contoh tampilan, belum disimpan ke server.', style: TextStyle(fontSize: 10, color: AppColors.ink, height: 1.4))) ]),
-          ),
         ],
       ),
     );

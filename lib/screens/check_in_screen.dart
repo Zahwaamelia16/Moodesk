@@ -155,13 +155,13 @@ class _CheckInScreenState extends State<CheckInScreen> {
                       vertical: 7,
                     ),
                     decoration: BoxDecoration(
-                      color: AppColors.blueSoft,
+                      color: AppColors.primaryDark,
                       borderRadius: BorderRadius.circular(30),
                     ),
                     child: const Text(
                       'Daily Check-in',
                       style: TextStyle(
-                        color: AppColors.primary,
+                        color: AppColors.background,
                         fontSize: 10,
                         fontWeight: FontWeight.w700,
                       ),

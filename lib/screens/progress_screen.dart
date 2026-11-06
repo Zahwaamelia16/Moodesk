@@ -76,7 +76,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
               // Judul menggunakan komponen yang sama dengan Profil.
               const PageHeading(
                 title: 'Progres',
-                subtitle: 'Lihat perkembangan produktivitasmu.',
+                subtitle: 'Lihat perkembangan produktivitasmu',
               ),
               const SizedBox(height: 20),
               _PeriodSelector(
@@ -145,7 +145,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
               const SizedBox(height: 26),
               _SectionHeading(
                 title: 'Baru diselesaikan',
-                subtitle: 'Tugas yang sudah berhasil kamu kerjakan.',
+                subtitle: 'Tugas yang sudah berhasil kamu kerjakan',
                 trailing: '${completedTasks.length} tugas',
               ),
               const SizedBox(height: 13),
@@ -154,7 +154,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
                   child: EmptyState(
                     title: 'Belum ada tugas selesai',
                     description:
-                        'Tandai tugas yang sudah selesai untuk melihat riwayatnya.',
+                        'Tandai tugas yang sudah selesai untuk melihat riwayatnya',
                     icon: Icons.task_alt_rounded,
                   ),
                 )
@@ -344,7 +344,7 @@ class _ProgressSummary extends StatelessWidget {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  '$completed dari $total tugas selesai.',
+                  '$completed dari $total tugas selesai',
                   style: const TextStyle(
                     color: AppColors.ink,
                     fontSize: _ProgressTypography.body,
@@ -353,7 +353,7 @@ class _ProgressSummary extends StatelessWidget {
                 ),
                 const SizedBox(height: 5),
                 const Text(
-                  'Bagus! Setiap tugas selesai membawamu selangkah lebih dekat.',
+                  'Bagus! Setiap tugas selesai membawamu selangkah lebih dekat',
                   style: TextStyle(
                     color: AppColors.muted,
                     fontSize: _ProgressTypography.caption,

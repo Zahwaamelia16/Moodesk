@@ -172,13 +172,13 @@ class _LoginRegisterScreenState extends State<LoginRegisterScreen>
   void _register(String email, String password) {
     if (!_agreeTerms) {
       _showMessage(
-        'Silakan setujui Syarat & Ketentuan terlebih dahulu.',
+        'Silakan setujui Syarat & Ketentuan terlebih dahulu',
       );
       return;
     }
 
     if (_accounts.containsKey(email)) {
-      _showMessage('Email sudah terdaftar. Silakan masuk.');
+      _showMessage('Email sudah terdaftar, Silakan masuk');
       return;
     }
 
@@ -195,7 +195,7 @@ class _LoginRegisterScreenState extends State<LoginRegisterScreen>
       _passwordController.clear();
     });
 
-    _showMessage('Pendaftaran berhasil. Silakan masuk.');
+    _showMessage('Pendaftaran berhasil, Silakan masuk');
   }
 
   void _login(String email, String password) {
@@ -203,13 +203,13 @@ class _LoginRegisterScreenState extends State<LoginRegisterScreen>
 
     if (account == null) {
       _showMessage(
-        'Akun belum terdaftar. Silakan daftar terlebih dahulu.',
+        'Akun belum terdaftar, Silakan daftar terlebih dahulu',
       );
       return;
     }
 
     if (account.password != password) {
-      _showMessage('Kata sandi yang kamu masukkan salah.');
+      _showMessage('Kata sandi yang kamu masukkan salah');
       return;
     }
 
@@ -918,7 +918,7 @@ class _AuthHeader extends StatelessWidget {
                 Text(
                   isLogin
                       ? 'Halo, kembali lagi!'
-                      : 'Buat akunmu.',
+                      : 'Buat akunmu!',
                   style: const TextStyle(
                     color: Colors.white,
                     fontSize: _MoodeskTypography.pageTitle,
@@ -933,8 +933,8 @@ class _AuthHeader extends StatelessWidget {
                   width: 255,
                   child: Text(
                     isLogin
-                        ? 'Masuk untuk melanjutkan progres dan rencana harianmu.'
-                        : 'Daftar dan mulai atur harimu dengan lebih terarah.',
+                        ? 'Masuk untuk melanjutkan progres dan rencana harianmu'
+                        : 'Daftar dan mulai atur harimu dengan lebih terarah',
                     style: const TextStyle(
                       color: Color(0xFFDCE7FF),
                       fontSize: _MoodeskTypography.secondary,
