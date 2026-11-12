@@ -8,10 +8,7 @@ import 'check_in_screen.dart';
 // Ukuran tulisan mengikuti HomeScreen Moodesk.
 class _MoodeskTypography {
   static const double brand = 19;
-  static const double greeting = 13;
   static const double pageTitle = 28;
-  static const double sectionTitle = 17;
-  static const double body = 14;
   static const double secondary = 12;
   static const double caption = 11;
   static const double fieldLabel = 12;

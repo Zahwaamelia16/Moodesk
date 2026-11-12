@@ -134,41 +134,65 @@ class _CheckInScreenState extends State<CheckInScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // BRAND HEADER
-              Row(
-                children: [
-                  const MoodeskMark(size: 43),
-                  const SizedBox(width: 5),
-                  const Text(
-                    'Moodesk',
-                    style: TextStyle(
+          // BRAND HEADER
+          Row(
+            children: [
+              // TOMBOL KEMBALI
+              if (!widget.isInitial) ...[
+                SizedBox(
+                  width: 40,
+                  height: 40,
+                  child: IconButton(
+                    onPressed: () {
+                      Navigator.of(context).pop();
+                    },
+                    icon: const Icon(
+                      Icons.arrow_back_ios_new_rounded,
+                      size: 19,
                       color: AppColors.ink,
-                      fontSize: _MoodeskTypography.brand,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: -0.5,
                     ),
+                    tooltip: 'Kembali',
+                    padding: EdgeInsets.zero,
                   ),
-                  const Spacer(),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 11,
-                      vertical: 7,
-                    ),
-                    decoration: BoxDecoration(
-                      color: AppColors.primaryDark,
-                      borderRadius: BorderRadius.circular(30),
-                    ),
-                    child: const Text(
-                      'Daily Check-in',
-                      style: TextStyle(
-                        color: AppColors.background,
-                        fontSize: 10,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
-                ],
+                ),
+                const SizedBox(width: 5),
+              ],
+
+              const MoodeskMark(size: 43),
+              const SizedBox(width: 5),
+
+              const Text(
+                'Moodesk',
+                style: TextStyle(
+                  color: AppColors.ink,
+                  fontSize: _MoodeskTypography.brand,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: -0.5,
+                ),
               ),
+
+              const Spacer(),
+
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 11,
+                  vertical: 7,
+                ),
+                decoration: BoxDecoration(
+                  color: AppColors.primaryDark,
+                  borderRadius: BorderRadius.circular(30),
+                ),
+                child: const Text(
+                  'Daily Check-in',
+                  style: TextStyle(
+                    color: AppColors.background,
+                    fontSize: 10,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ],
+          ),
 
               const SizedBox(height: 31),
 
