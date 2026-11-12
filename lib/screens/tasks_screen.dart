@@ -1,12 +1,18 @@
+
 import 'package:flutter/material.dart';
 
 import '../core/moodesk_controller.dart';
 import '../models/task.dart';
 import '../widgets/moodesk_widgets.dart';
 import 'task_form_screen.dart';
+import 'task_detail_screen.dart';
 
 class TasksScreen extends StatefulWidget {
-  const TasksScreen({super.key, required this.controller});
+  const TasksScreen({
+    super.key,
+    required this.controller,
+  });
+
   final MoodeskController controller;
 
   @override
@@ -14,9 +20,18 @@ class TasksScreen extends StatefulWidget {
 }
 
 class _TasksScreenState extends State<TasksScreen> {
-  final TextEditingController _searchController = TextEditingController();
+  final TextEditingController _searchController =
+      TextEditingController();
+
   String _filter = 'Semua';
   String _keyword = '';
+
+  static const List<String> _filters = [
+    'Semua',
+    'Belum Selesai',
+    'Selesai',
+    'Terlewat',
+  ];
 
   @override
   void dispose() {
@@ -24,118 +39,372 @@ class _TasksScreenState extends State<TasksScreen> {
     super.dispose();
   }
 
+  // =========================================
+  // OPEN TASK FORM
+  // =========================================
+
   Future<void> _openForm([Task? task]) async {
     await Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => TaskFormScreen(controller: widget.controller, task: task)),
+      MaterialPageRoute(
+        builder: (_) => TaskFormScreen(
+          controller: widget.controller,
+          task: task,
+        ),
+      ),
     );
   }
+
+  // =========================================
+  // DELETE TASK
+  // =========================================
 
   Future<void> _confirmDelete(Task task) async {
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Hapus tugas?'),
-        content: Text('Tugas "${task.title}" akan dihapus dari daftar demo.'),
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: Colors.white,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(24),
+        ),
+        title: const Text(
+          'Hapus tugas?',
+          style: TextStyle(
+            fontSize: 18,
+            fontWeight: FontWeight.w800,
+            color: AppColors.ink,
+          ),
+        ),
+        content: Text(
+          'Tugas "${task.title}" akan dihapus dari daftar demo.',
+          style: const TextStyle(
+            fontSize: 13,
+            color: AppColors.muted,
+            height: 1.5,
+          ),
+        ),
+        actionsPadding: const EdgeInsets.fromLTRB(20, 0, 20, 18),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Batal')),
-          FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Hapus')),
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text(
+              'Batal',
+              style: TextStyle(
+                color: AppColors.muted,
+              ),
+            ),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            style: FilledButton.styleFrom(
+              backgroundColor: AppColors.red,
+              foregroundColor: Colors.white,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+            ),
+            child: const Text('Hapus'),
+          ),
         ],
       ),
     );
-    if (confirmed == true) widget.controller.deleteTask(task.id);
+
+    if (confirmed == true) {
+      widget.controller.deleteTask(task.id);
+    }
   }
+
+  // =========================================
+  // FILTER TASKS
+  // =========================================
 
   List<Task> _filteredTasks(List<Task> tasks) {
     return tasks.where((task) {
-      final matchesKeyword = task.title.toLowerCase().contains(_keyword) || task.subject.toLowerCase().contains(_keyword);
+      final matchesKeyword =
+          task.title.toLowerCase().contains(_keyword) ||
+          task.subject.toLowerCase().contains(_keyword);
+
       final matchesFilter = switch (_filter) {
         'Belum Selesai' => !task.isDone && !task.isOverdue,
         'Selesai' => task.isDone,
         'Terlewat' => task.isOverdue,
         _ => true,
       };
+
       return matchesKeyword && matchesFilter;
     }).toList();
   }
+
+  // =========================================
+  // CLEAR SEARCH
+  // =========================================
+
+  void _clearSearch() {
+    _searchController.clear();
+
+    setState(() {
+      _keyword = '';
+    });
+  }
+
+  // =========================================
+  // MAIN BUILD
+  // =========================================
 
   @override
   Widget build(BuildContext context) {
     return AnimatedBuilder(
       animation: widget.controller,
       builder: (context, _) {
-        final visibleTasks = _filteredTasks(widget.controller.tasks);
+        final visibleTasks = _filteredTasks(
+          widget.controller.tasks,
+        );
+
         return SafeArea(
-          child: Column(
+          child: ListView(
+            physics: const BouncingScrollPhysics(),
+            padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
             children: [
-              Expanded(
-                child: ListView(
-                  padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
-                  children: [
-                    const PageHeading(title: 'Tugasmu', subtitle: 'Semua yang perlu kamu selesaikan, ada di sini.'),
-                    const SizedBox(height: 18),
-                    TextField(
-                      controller: _searchController,
-                      onChanged: (value) => setState(() => _keyword = value.trim().toLowerCase()),
-                      decoration: const InputDecoration(
-                        hintText: 'Cari nama tugas...',
-                        hintStyle: TextStyle(color: AppColors.muted, fontSize: 12),
-                        prefixIcon: Icon(Icons.search_rounded, color: AppColors.muted),
-                        suffixIcon: Icon(Icons.tune_rounded, color: AppColors.muted, size: 19),
+              // PAGE HEADING
+              const PageHeading(
+                title: 'Daftar Tugas',
+                subtitle:
+                    'Atur dan pantau semua tugas yang perlu kamu selesaikan.',
+              ),
+
+              const SizedBox(height: 23),
+
+              TextField(
+                controller: _searchController,
+                onChanged: (value) {
+                  setState(() {
+                    _keyword = value.trim().toLowerCase();
+                  });
+                },
+                textInputAction: TextInputAction.search,
+                decoration: InputDecoration(
+                  hintText: 'Cari nama atau mata kuliah...',
+                  hintStyle: const TextStyle(
+                    color: AppColors.muted,
+                    fontSize: 12,
+                  ),
+                  prefixIcon: const Icon(
+                    Icons.search_rounded,
+                    color: AppColors.primary,
+                    size: 21,
+                  ),
+                  suffixIcon: _keyword.isNotEmpty
+                      ? IconButton(
+                          onPressed: _clearSearch,
+                          icon: const Icon(
+                            Icons.close_rounded,
+                            color: AppColors.muted,
+                            size: 19,
+                          ),
+                        )
+                      : null,
+                  filled: true,
+                  fillColor: Colors.white,
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 15,
+                  ),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(16),
+                    borderSide: BorderSide.none,
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(16),
+                    borderSide: const BorderSide(
+                      color: AppColors.border,
+                    ),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(16),
+                    borderSide: const BorderSide(
+                      color: AppColors.primary,
+                      width: 1.3,
+                    ),
+                  ),
+                ),
+              ),
+
+              const SizedBox(height: 21),
+
+              // FILTER SECTION
+              const _SmallSectionLabel(
+                title: 'Status tugas',
+                icon: Icons.filter_list_rounded,
+              ),
+
+              const SizedBox(height: 11),
+
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                physics: const BouncingScrollPhysics(),
+                child: Row(
+                  children: _filters.map((filter) {
+                    final selected = _filter == filter;
+
+                    return Padding(
+                      padding: const EdgeInsets.only(right: 8),
+                      child: ChoiceChip(
+                        label: Text(filter),
+                        selected: selected,
+                        onSelected: (_) {
+                          setState(() {
+                            _filter = filter;
+                          });
+                        },
+                        showCheckmark: false,
+                        labelStyle: TextStyle(
+                          color: selected
+                              ? Colors.white
+                              : AppColors.muted,
+                          fontWeight: FontWeight.w700,
+                          fontSize: 11,
+                        ),
+                        backgroundColor: Colors.white,
+                        selectedColor: AppColors.primary,
+                        side: BorderSide(
+                          color: selected
+                              ? AppColors.primary
+                              : AppColors.border,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(30),
+                        ),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 7,
+                          vertical: 5,
+                        ),
+                        materialTapTargetSize:
+                            MaterialTapTargetSize.shrinkWrap,
                       ),
+                    );
+                  }).toList(),
+                ),
+              ),
+
+              const SizedBox(height: 20),
+
+              // ADD TASK BUTTON
+              PrimaryButton(
+                label: 'Tambah Tugas',
+                icon: Icons.add_rounded,
+                onPressed: () => _openForm(),
+              ),
+
+              const SizedBox(height: 23),
+
+              // TASK LIST HEADING
+              Row(
+                children: [
+                  const Text(
+                    'Semua aktivitas',
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.ink,
                     ),
-                    const SizedBox(height: 13),
-                    SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      child: Row(
-                        children: ['Semua', 'Belum Selesai', 'Selesai', 'Terlewat'].map((filter) {
-                          final selected = _filter == filter;
-                          return Padding(
-                            padding: const EdgeInsets.only(right: 7),
-                            child: ChoiceChip(
-                              label: Text(filter),
-                              selected: selected,
-                              onSelected: (_) => setState(() => _filter = filter),
-                              showCheckmark: false,
-                              labelStyle: TextStyle(color: selected ? Colors.white : AppColors.muted, fontWeight: FontWeight.w700, fontSize: 10),
-                              backgroundColor: Colors.white,
-                              selectedColor: AppColors.primary,
-                              side: BorderSide(color: selected ? AppColors.primary : AppColors.border),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
-                              padding: const EdgeInsets.symmetric(horizontal: 5),
-                            ),
-                          );
-                        }).toList(),
+                  ),
+                  const Spacer(),
+                  Text(
+                    '${visibleTasks.length} tugas',
+                    style: const TextStyle(
+                      fontSize: 11,
+                      color: AppColors.muted,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ),
+
+              const SizedBox(height: 13),
+
+              // TASK LIST
+              if (visibleTasks.isEmpty)
+                const SoftCard(
+                  child: EmptyState(
+                    title: 'Tugas tidak ditemukan',
+                    description:
+                        'Coba ubah kata kunci atau filter yang kamu pilih.',
+                  ),
+                )
+              else
+              ...visibleTasks.map(
+                (task) => TaskListTile(
+                  task: task,
+
+                  onTap: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => TaskDetailScreen(
+                          controller: widget.controller,
+                          task: task,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 12),
-                    PrimaryButton(label: 'Tambah Tugas', icon: Icons.add_rounded, onPressed: () => _openForm()),
-                    const SizedBox(height: 19),
-                    Row(
-                      children: [
-                        Text('${visibleTasks.length} tugas', style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 13, color: AppColors.ink)),
-                        const Spacer(),
-                        Text('${widget.controller.completedCount} selesai', style: const TextStyle(fontSize: 10, color: AppColors.muted)),
-                      ],
-                    ),
-                    const SizedBox(height: 11),
-                    if (visibleTasks.isEmpty)
-                      const SoftCard(child: EmptyState(title: 'Tugas tidak ditemukan', description: 'Coba ubah kata kunci atau filter yang kamu pilih.'))
-                    else
-                      ...visibleTasks.map((task) => TaskListTile(
-                        task: task,
-                        onToggle: () => widget.controller.toggleTask(task.id),
-                        onEdit: () => _openForm(task),
-                        onDelete: () => _confirmDelete(task),
-                      )),
-                    const SizedBox(height: 5),
-                    const Center(child: Text('Data pada halaman ini masih berupa contoh (dummy).', style: TextStyle(fontSize: 9, color: AppColors.muted))),
-                  ],
+                    );
+                  },
+
+                  onToggle: () => widget.controller.toggleTask(task.id),
+                  onEdit: () => _openForm(task),
+                  onDelete: () => _confirmDelete(task),
+                ),
+              ),
+
+              const SizedBox(height: 15),
+
+              // FOOTNOTE
+              Center(
+                child: Text(
+                  'Data pada halaman ini masih berupa contoh (dummy).',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 10,
+                    color: AppColors.muted.withOpacity(0.9),
+                  ),
                 ),
               ),
             ],
           ),
         );
       },
+    );
+  }
+}
+
+// =============================================
+// SMALL SECTION LABEL
+// =============================================
+
+class _SmallSectionLabel extends StatelessWidget {
+  const _SmallSectionLabel({
+    required this.title,
+    required this.icon,
+  });
+
+  final String title;
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Icon(
+          icon,
+          size: 17,
+          color: AppColors.primary,
+        ),
+        const SizedBox(width: 7),
+        Text(
+          title,
+          style: const TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w700,
+            color: AppColors.ink,
+          ),
+        ),
+      ],
     );
   }
 }
