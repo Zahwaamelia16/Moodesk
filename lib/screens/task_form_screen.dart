@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 
 import '../core/moodesk_controller.dart';
@@ -85,7 +86,17 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(_isEditing ? 'Ubah Tugas' : 'Tambah Tugas'), leading: IconButton(icon: const Icon(Icons.arrow_back_rounded), onPressed: () => Navigator.pop(context))),
+      appBar: AppBar(
+        title: Text(_isEditing ? 'Ubah Tugas' : 'Tambah Tugas'),
+        leading: IconButton(
+          onPressed: () => Navigator.pop(context),
+          icon: const Icon(
+            Icons.arrow_back_ios_new_rounded,
+            size: 19,
+            color: AppColors.ink,
+          ),
+        ),
+      ),
       body: SafeArea(
         child: Form(
           key: _formKey,
