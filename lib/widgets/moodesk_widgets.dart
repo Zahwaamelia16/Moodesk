@@ -27,6 +27,38 @@ class AppColors {
   static const slateSoft = Color(0xFFF0F2F7);
 }
 
+
+class MoodeskThemeColors {
+  static bool isDark(BuildContext context) {
+    return Theme.of(context).brightness == Brightness.dark;
+  }
+
+  static Color text(BuildContext context) {
+    return Theme.of(context).colorScheme.onSurface;
+  }
+
+  static Color muted(BuildContext context) {
+    return Theme.of(context).colorScheme.onSurfaceVariant;
+  }
+
+  static Color surface(BuildContext context) {
+    return Theme.of(context).colorScheme.surface;
+  }
+
+  static Color border(BuildContext context) {
+    return isDark(context)
+        ? const Color(0xFF374151)
+        : AppColors.border;
+  }
+
+  static Color softBlue(BuildContext context) {
+    return isDark(context)
+        ? const Color(0xFF263A5B)
+        : AppColors.blueSoft;
+  }
+}
+
+
 class MoodeskMark extends StatelessWidget {
   const MoodeskMark({super.key, this.size = 38});
 
@@ -77,7 +109,7 @@ class PageHeading extends StatelessWidget {
               Text(title, style: Theme.of(context).textTheme.headlineSmall),
               if (subtitle != null) ...[
                 const SizedBox(height: 5),
-                Text(subtitle!, style: const TextStyle(color: AppColors.muted, height: 1.35)),
+                Text(subtitle!, style: TextStyle(color: MoodeskThemeColors.muted(context), height: 1.35)),
               ],
             ],
           ),
@@ -100,7 +132,7 @@ class SectionHeading extends StatelessWidget {
     return Row(
       children: [
         Expanded(
-          child: Text(title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: AppColors.ink)),
+          child: Text(title, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: MoodeskThemeColors.text(context))),
         ),
         if (actionLabel != null)
           TextButton(
@@ -118,11 +150,11 @@ class SectionHeading extends StatelessWidget {
 }
 
 class SoftCard extends StatelessWidget {
-  const SoftCard({super.key, required this.child, this.padding = const EdgeInsets.all(16), this.color = Colors.white});
+  const SoftCard({super.key, required this.child, this.padding = const EdgeInsets.all(16), this.color,});
 
   final Widget child;
   final EdgeInsets padding;
-  final Color color;
+  final Color? color;
 
   @override
   Widget build(BuildContext context) {
@@ -130,9 +162,9 @@ class SoftCard extends StatelessWidget {
       width: double.infinity,
       padding: padding,
       decoration: BoxDecoration(
-        color: color,
+        color: color ?? MoodeskThemeColors.surface(context),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.border.withOpacity(0.8)),
+        border: Border.all(color: MoodeskThemeColors.border(context).withOpacity(0.8)),
       ),
       child: child,
     );
@@ -209,13 +241,13 @@ class EmptyState extends StatelessWidget {
         children: [
           Container(
             padding: const EdgeInsets.all(18),
-            decoration: const BoxDecoration(color: AppColors.blueSoft, shape: BoxShape.circle),
+            decoration: BoxDecoration(color: MoodeskThemeColors.softBlue(context), shape: BoxShape.circle),
             child: Icon(icon, color: AppColors.primary, size: 30),
           ),
           const SizedBox(height: 12),
-          Text(title, style: const TextStyle(fontWeight: FontWeight.w800, color: AppColors.ink)),
+          Text(title, style: TextStyle(fontWeight: FontWeight.w800, color: MoodeskThemeColors.text(context))),
           const SizedBox(height: 5),
-          Text(description, textAlign: TextAlign.center, style: const TextStyle(color: AppColors.muted, height: 1.4, fontSize: 12)),
+          Text(description, textAlign: TextAlign.center, style: TextStyle(color: MoodeskThemeColors.muted(context), height: 1.4, fontSize: 12)),
         ],
       ),
     );
@@ -277,6 +309,7 @@ Color priorityBackground(PriorityCategory category) {
   }
 }
 
+
 class TaskListTile extends StatelessWidget {
   const TaskListTile({
     super.key,
@@ -297,6 +330,9 @@ class TaskListTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final isDark = MoodeskThemeColors.isDark(context);
+
     return Container(
       margin: EdgeInsets.only(bottom: compact ? 8 : 10),
       child: Material(
@@ -308,9 +344,11 @@ class TaskListTile extends StatelessWidget {
           child: Container(
             padding: EdgeInsets.all(compact ? 12 : 14),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: colors.surface,
               borderRadius: BorderRadius.circular(17),
-              border: Border.all(color: AppColors.border),
+              border: Border.all(
+                color: MoodeskThemeColors.border(context),
+              ),
             ),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -323,11 +361,13 @@ class TaskListTile extends StatelessWidget {
                     decoration: BoxDecoration(
                       color: task.isDone
                           ? AppColors.green
-                          : Colors.white,
+                          : colors.surface,
                       border: Border.all(
                         color: task.isDone
                             ? AppColors.green
-                            : const Color(0xFFD5DCEB),
+                            : (isDark
+                                ? const Color(0xFF64748B)
+                                : const Color(0xFFD5DCEB)),
                         width: 1.5,
                       ),
                       borderRadius: BorderRadius.circular(7),
@@ -356,8 +396,8 @@ class TaskListTile extends StatelessWidget {
                           fontSize: 13,
                           fontWeight: FontWeight.w800,
                           color: task.isDone
-                              ? AppColors.muted
-                              : AppColors.ink,
+                              ? colors.onSurfaceVariant
+                              : colors.onSurface,
                           decoration: task.isDone
                               ? TextDecoration.lineThrough
                               : null,
@@ -368,9 +408,9 @@ class TaskListTile extends StatelessWidget {
 
                       Text(
                         task.subject,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 11,
-                          color: AppColors.muted,
+                          color: colors.onSurfaceVariant,
                         ),
                       ),
 
@@ -431,9 +471,9 @@ class TaskListTile extends StatelessWidget {
                 if (!compact)
                   PopupMenuButton<String>(
                     padding: EdgeInsets.zero,
-                    icon: const Icon(
+                    icon: Icon(
                       Icons.more_horiz_rounded,
-                      color: AppColors.muted,
+                      color: colors.onSurfaceVariant,
                     ),
                     onSelected: (value) {
                       if (value == 'edit') onEdit();

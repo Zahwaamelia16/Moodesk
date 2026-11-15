@@ -38,8 +38,10 @@ class _MainShellState extends State<MainShell> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
 
       body: IndexedStack(
         index: _selectedIndex,
@@ -77,15 +79,18 @@ class _MainShellState extends State<MainShell> {
       bottomNavigationBar: NavigationBarTheme(
         data: NavigationBarThemeData(
           height: 73,
-          backgroundColor: Colors.white,
-          indicatorColor: AppColors.blueSoft,
+          backgroundColor: colors.surface,
+
+          indicatorColor: isDark
+            ? const Color(0xFF334155)
+            : AppColors.blueSoft,
           elevation: 0,
 
           labelTextStyle:
-              MaterialStateProperty.resolveWith<TextStyle?>(
+              WidgetStateProperty.resolveWith<TextStyle?>(
             (states) {
               final selected =
-                  states.contains(MaterialState.selected);
+                  states.contains(WidgetState.selected);
 
               return TextStyle(
                 fontFamily: 'Poppins',
@@ -94,8 +99,8 @@ class _MainShellState extends State<MainShell> {
                     ? FontWeight.w700
                     : FontWeight.w500,
                 color: selected
-                    ? AppColors.primary
-                    : AppColors.muted,
+                    ? colors.primary
+                    : colors.onSurfaceVariant,
               );
             },
           ),
@@ -109,8 +114,8 @@ class _MainShellState extends State<MainShell> {
               return IconThemeData(
                 size: 23,
                 color: selected
-                    ? AppColors.primary
-                    : AppColors.muted,
+                    ? colors.primary
+                    : colors.onSurfaceVariant
               );
             },
           ),
