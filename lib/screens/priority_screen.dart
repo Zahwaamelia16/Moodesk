@@ -23,6 +23,14 @@ class PriorityScreen extends StatelessWidget {
                 .where((task) => task.priorityCategory == category)
                 .toList(),
         };
+        final isDark = MoodeskThemeColors.isDark(context);
+        final textColor = isDark
+          ? MoodeskThemeColors.text(context)
+          : AppColors.ink;
+        final mutedColor = isDark
+          ? MoodeskThemeColors.muted(context)
+          : AppColors.muted;
+        final surfaceColor = MoodeskThemeColors.surface(context);
 
         return SafeArea(
           child: ListView(
@@ -54,25 +62,25 @@ class PriorityScreen extends StatelessWidget {
               const SizedBox(height: 15),
 
               // INFORMATION CARD
-              const SoftCard(
-                padding: EdgeInsets.all(13),
-                color: AppColors.blueSoft,
+              SoftCard(
+                padding: const EdgeInsets.all(13),
+                color: isDark ? surfaceColor : AppColors.blueSoft,
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Icon(
+                    const Icon(
                       Icons.info_outline_rounded,
                       color: AppColors.primary,
                       size: 19,
                     ),
-                    SizedBox(width: 9),
+                    const SizedBox(width: 9),
                     Expanded(
                       child: Text(
                         'Tugas dikelompokkan berdasarkan kepentingan '
                         'dan kedekatan deadline.',
                         style: TextStyle(
                           fontSize: 12,
-                          color: AppColors.ink,
+                          color: textColor,
                           height: 1.4,
                         ),
                       ),
@@ -222,18 +230,18 @@ class PriorityScreen extends StatelessWidget {
               const SizedBox(height: 18),
 
               // TIPS CARD
-              const SoftCard(
-                color: Color(0xFFFAFBFF),
-                padding: EdgeInsets.all(14),
+              SoftCard(
+                color: isDark ? surfaceColor : const Color(0xFFFAFBFF),
+                padding: const EdgeInsets.all(14),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Icon(
+                    const Icon(
                       Icons.lightbulb_outline_rounded,
                       color: AppColors.primary,
                       size: 19,
                     ),
-                    SizedBox(width: 9),
+                    const SizedBox(width: 9),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -243,17 +251,17 @@ class PriorityScreen extends StatelessWidget {
                             style: TextStyle(
                               fontWeight: FontWeight.w900,
                               fontSize: 16,
-                              color: AppColors.ink,
+                              color: textColor,
                             ),
                           ),
-                          SizedBox(height: 4),
+                          const SizedBox(height: 4),
                           Text(
                             'Fokus pada Do First, lalu jadwalkan tugas '
                             'penting berikutnya. Tugas yang kurang penting '
                             'bisa dibatasi atau ditinjau kembali.',
                             style: TextStyle(
                               fontSize: 12,
-                              color: AppColors.muted,
+                              color: mutedColor,
                               height: 1.45,
                             ),
                           ),
@@ -315,6 +323,7 @@ void _showPriorityDetails(
 // PRIORITY QUADRANT
 // ======================================================
 
+
 class _PriorityQuadrant extends StatelessWidget {
   const _PriorityQuadrant({
     required this.category,
@@ -328,14 +337,44 @@ class _PriorityQuadrant extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = MoodeskThemeColors.isDark(context);
+
     final color = priorityColor(category);
     final background = priorityBackground(category);
     final icon = _priorityIcon(category);
     final description = _priorityDescription(category);
 
+    final cardBackground = isDark
+        ? MoodeskThemeColors.surface(context)
+        : background;
+
+    final previewBackground = isDark
+        ? Theme.of(context).scaffoldBackgroundColor
+        : Colors.white.withValues(alpha: 0.85);
+
+    final countBackground = isDark
+        ? Theme.of(context).scaffoldBackgroundColor
+        : Colors.white.withValues(alpha: 0.8);
+
+    final textColor = isDark
+        ? MoodeskThemeColors.text(context)
+        : AppColors.ink;
+
+    final mutedColor = isDark
+        ? MoodeskThemeColors.muted(context)
+        : AppColors.muted;
+
     return Material(
-      color: background,
-      borderRadius: BorderRadius.circular(17),
+      color: cardBackground,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(17),
+        side: isDark
+            ? BorderSide(
+                color: color.withValues(alpha: 0.85),
+                width: 1.3,
+              )
+            : BorderSide.none,
+      ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
@@ -357,7 +396,7 @@ class _PriorityQuadrant extends StatelessWidget {
                         vertical: 4,
                       ),
                       decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.8),
+                        color: countBackground,
                         borderRadius: BorderRadius.circular(20),
                       ),
                       child: Text(
@@ -389,9 +428,9 @@ class _PriorityQuadrant extends StatelessWidget {
                 // QUADRANT DESCRIPTION
                 Text(
                   description,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 10,
-                    color: AppColors.muted,
+                    color: mutedColor,
                     height: 1.3,
                   ),
                 ),
@@ -400,37 +439,37 @@ class _PriorityQuadrant extends StatelessWidget {
 
                 // TASK PREVIEW
                 if (tasks.isEmpty)
-                  const Text(
+                  Text(
                     'Belum ada tugas',
                     style: TextStyle(
                       fontSize: 10,
-                      color: AppColors.muted,
+                      color: mutedColor,
                       fontStyle: FontStyle.italic,
                     ),
                   )
                 else
                   ...tasks.take(2).map(
-                        (task) => Container(
-                          width: double.infinity,
-                          margin: const EdgeInsets.only(bottom: 6),
-                          padding: const EdgeInsets.all(8),
-                          decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.85),
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          child: Text(
-                            task.title,
-                            maxLines: 3,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              fontSize: 12,
-                              color: AppColors.ink,
-                              fontWeight: FontWeight.w700,
-                              height: 1.3,
-                            ),
-                          ),
+                    (task) => Container(
+                      width: double.infinity,
+                      margin: const EdgeInsets.only(bottom: 6),
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: previewBackground,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Text(
+                        task.title,
+                        maxLines: 3,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: textColor,
+                          fontWeight: FontWeight.w700,
+                          height: 1.3,
                         ),
                       ),
+                    ),
+                  ),
 
                 // REMAINING TASK COUNT
                 if (tasks.length > 2)
@@ -451,9 +490,11 @@ class _PriorityQuadrant extends StatelessWidget {
   }
 }
 
+
 // ======================================================
 // PRIORITY DETAIL BOTTOM SHEET
 // ======================================================
+
 
 class _PriorityDetailSheet extends StatelessWidget {
   const _PriorityDetailSheet({
@@ -466,13 +507,32 @@ class _PriorityDetailSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = MoodeskThemeColors.isDark(context);
+
     final color = priorityColor(category);
-    final background = priorityBackground(category);
+
+    final background = isDark
+        ? color.withValues(alpha: 0.15)
+        : priorityBackground(category);
+
+    final textColor = isDark
+        ? MoodeskThemeColors.text(context)
+        : AppColors.ink;
+
+    final mutedColor = isDark
+        ? MoodeskThemeColors.muted(context)
+        : AppColors.muted;
+
+    final borderColor = MoodeskThemeColors.border(context);
+
+    final sheetBackground = isDark
+        ? Theme.of(context).scaffoldBackgroundColor
+        : Colors.white;
 
     return Container(
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.vertical(
+      decoration: BoxDecoration(
+        color: sheetBackground,
+        borderRadius: const BorderRadius.vertical(
           top: Radius.circular(24),
         ),
       ),
@@ -484,7 +544,9 @@ class _PriorityDetailSheet extends StatelessWidget {
             width: 42,
             height: 5,
             decoration: BoxDecoration(
-              color: const Color(0xFFD9DEE8),
+              color: isDark
+                  ? const Color(0xFF475569)
+                  : const Color(0xFFD9DEE8),
               borderRadius: BorderRadius.circular(20),
             ),
           ),
@@ -514,17 +576,17 @@ class _PriorityDetailSheet extends StatelessWidget {
                     children: [
                       Text(
                         priorityLabel(category),
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.w800,
-                          color: AppColors.ink,
+                          color: textColor,
                         ),
                       ),
                       Text(
                         _priorityDescription(category),
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12,
-                          color: AppColors.muted,
+                          color: mutedColor,
                         ),
                       ),
                     ],
@@ -552,18 +614,18 @@ class _PriorityDetailSheet extends StatelessWidget {
                 IconButton(
                   onPressed: () => Navigator.pop(context),
                   tooltip: 'Tutup',
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.close_rounded,
-                    color: AppColors.muted,
+                    color: mutedColor,
                   ),
                 ),
               ],
             ),
           ),
 
-          const Divider(
+          Divider(
             height: 1,
-            color: AppColors.border,
+            color: borderColor,
           ),
 
           // CATEGORY GUIDANCE
@@ -575,6 +637,11 @@ class _PriorityDetailSheet extends StatelessWidget {
               decoration: BoxDecoration(
                 color: background,
                 borderRadius: BorderRadius.circular(14),
+                border: isDark
+                    ? Border.all(
+                        color: color.withValues(alpha: 0.4),
+                      )
+                    : null,
               ),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -588,9 +655,9 @@ class _PriorityDetailSheet extends StatelessWidget {
                   Expanded(
                     child: Text(
                       _priorityGuidance(category),
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
-                        color: AppColors.ink,
+                        color: textColor,
                         height: 1.45,
                       ),
                     ),
@@ -605,21 +672,21 @@ class _PriorityDetailSheet extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
             child: Row(
               children: [
-                const Expanded(
+                Expanded(
                   child: Text(
                     'Daftar tugas',
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w800,
-                      color: AppColors.ink,
+                      color: textColor,
                     ),
                   ),
                 ),
                 Text(
                   '${tasks.length} tugas',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 11,
-                    color: AppColors.muted,
+                    color: mutedColor,
                   ),
                 ),
               ],
@@ -652,9 +719,11 @@ class _PriorityDetailSheet extends StatelessWidget {
   }
 }
 
+
 // ======================================================
 // PRIORITY TASK CARD INSIDE BOTTOM SHEET
 // ======================================================
+
 
 class _PriorityTaskCard extends StatelessWidget {
   const _PriorityTaskCard({
@@ -669,14 +738,38 @@ class _PriorityTaskCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = MoodeskThemeColors.isDark(context);
+
+    final textColor = isDark
+        ? MoodeskThemeColors.text(context)
+        : AppColors.ink;
+
+    final mutedColor = isDark
+        ? MoodeskThemeColors.muted(context)
+        : AppColors.muted;
+
+    final deadlineColor = task.isOverdue
+        ? AppColors.red
+        : AppColors.primary;
+
+    final deadlineBackground = isDark
+        ? deadlineColor.withValues(alpha: 0.15)
+        : (task.isOverdue
+            ? AppColors.redSoft
+            : AppColors.blueSoft);
+
+    final complexityBackground = isDark
+        ? AppColors.purple.withValues(alpha: 0.15)
+        : AppColors.purpleSoft;
+
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(13),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: MoodeskThemeColors.surface(context),
         borderRadius: BorderRadius.circular(15),
         border: Border.all(
-          color: AppColors.border,
+          color: MoodeskThemeColors.border(context),
         ),
       ),
       child: Column(
@@ -685,10 +778,10 @@ class _PriorityTaskCard extends StatelessWidget {
           // TASK TITLE
           Text(
             task.title,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w800,
-              color: AppColors.ink,
+              color: textColor,
               height: 1.35,
             ),
           ),
@@ -698,18 +791,18 @@ class _PriorityTaskCard extends StatelessWidget {
           // SUBJECT
           Row(
             children: [
-              const Icon(
+              Icon(
                 Icons.menu_book_rounded,
                 size: 14,
-                color: AppColors.muted,
+                color: mutedColor,
               ),
               const SizedBox(width: 5),
               Expanded(
                 child: Text(
                   task.subject,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 11,
-                    color: AppColors.muted,
+                    color: mutedColor,
                   ),
                 ),
               ),
@@ -726,15 +819,14 @@ class _PriorityTaskCard extends StatelessWidget {
               _PriorityInfoChip(
                 icon: Icons.calendar_today_rounded,
                 label: 'Deadline ${deadlineLabel(task.deadline)}',
-                color: task.isOverdue ? AppColors.red : AppColors.primary,
-                background:
-                    task.isOverdue ? AppColors.redSoft : AppColors.blueSoft,
+                color: deadlineColor,
+                background: deadlineBackground,
               ),
               _PriorityInfoChip(
                 icon: Icons.layers_rounded,
                 label: 'Kompleksitas ${task.complexity}',
                 color: AppColors.purple,
-                background: AppColors.purpleSoft,
+                background: complexityBackground,
               ),
             ],
           ),
@@ -743,6 +835,7 @@ class _PriorityTaskCard extends StatelessWidget {
     );
   }
 }
+
 
 // ======================================================
 // SMALL INFORMATION CHIP
@@ -808,6 +901,16 @@ class _PriorityEmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = MoodeskThemeColors.isDark(context);
+
+    final textColor = isDark
+        ? MoodeskThemeColors.text(context)
+        : AppColors.ink;
+
+    final mutedColor = isDark
+        ? MoodeskThemeColors.muted(context)
+        : AppColors.muted;
+
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(24),
@@ -817,26 +920,26 @@ class _PriorityEmptyState extends StatelessWidget {
             Icon(
               Icons.inbox_outlined,
               size: 42,
-              color: AppColors.muted.withValues(alpha: 0.7),
+              color: mutedColor.withValues(alpha: 0.7),
             ),
             const SizedBox(height: 12),
-            const Text(
+            Text(
               'Belum ada tugas di kategori ini',
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w700,
-                color: AppColors.ink,
+                color: textColor,
               ),
             ),
             const SizedBox(height: 6),
-            const Text(
+            Text(
               'Tugas yang masuk ke kategori ini akan '
               'ditampilkan di sini.',
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 12,
-                color: AppColors.muted,
+                color: mutedColor,
                 height: 1.4,
               ),
             ),
