@@ -247,6 +247,10 @@ class _LoginRegisterScreenState extends State<LoginRegisterScreen>
         const SizedBox(height: 9),
         TextFormField(
           controller: controller,
+          scrollPadding: const EdgeInsets.only(
+            top: 24,
+            bottom: 140,
+          ),
           keyboardType: keyboardType,
           obscureText: isPassword && _obscurePassword,
           validator: validator,
@@ -675,16 +679,36 @@ class _LoginRegisterScreenState extends State<LoginRegisterScreen>
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      resizeToAvoidBottomInset: true,
+      resizeToAvoidBottomInset: false,
       body: SafeArea(
         child: LayoutBuilder(
           builder: (context, constraints) {
-            final headerHeight =
-                (constraints.maxHeight * 0.42)
-                    .clamp(280.0, 330.0)
-                    .toDouble();
+          // Tinggi hero mengikuti tinggi layar.
+          final headerHeight =
+              (constraints.maxHeight * 0.40)
+                  .clamp(230.0, 320.0)
+                  .toDouble();
 
-            final panelTop = headerHeight - 30;
+          // Ukuran maskot mengikuti lebar layar.
+          final mascotHeight =
+              (constraints.maxWidth * 0.52)
+                  .clamp(145.0, 195.0)
+                  .toDouble();
+
+          final panelTop = headerHeight - 30;
+
+          // Tinggi keyboard saat terbuka.
+          final keyboardInset =
+              MediaQuery.of(context).viewInsets.bottom;
+
+          // Panel bergerak naik secara bertahap.
+          final minPanelTop =
+              (headerHeight * 0.55).clamp(125.0, 175.0).toDouble();
+
+          final keyboardPanelTop =
+              (panelTop - keyboardInset * 0.35)
+                  .clamp(minPanelTop, panelTop)
+                  .toDouble();
 
             return Stack(
               children: [
@@ -699,18 +723,18 @@ class _LoginRegisterScreenState extends State<LoginRegisterScreen>
 
                 // ILUSTRASI MOODESK DENGAN ANIMASI
                 Positioned(
-                  top: headerHeight - 195,
+                  top: headerHeight - mascotHeight,
                   left: 0,
                   right: 0,
-                  height: 195,
+                  height: mascotHeight,
                   child: IgnorePointer(
                     child: Center(
                       child: AnimatedBuilder(
                         animation: _heroAnimation,
                         child: Image.asset(
                           'assets/images/icon.png',
-                          width: constraints.maxWidth * 0.94,
-                          height: 195,
+                            width: constraints.maxWidth * 0.94,
+                            height: mascotHeight,
                           fit: BoxFit.contain,
                           errorBuilder: (context, error, stackTrace) {
                             return const SizedBox.shrink();
@@ -747,12 +771,14 @@ class _LoginRegisterScreenState extends State<LoginRegisterScreen>
                   ),
                 ),
 
-                // PANEL PUTIH
-                Positioned(
-                  top: panelTop,
-                  left: 0,
-                  right: 0,
-                  bottom: 0,
+              // PANEL PUTIH
+              AnimatedPositioned(
+                duration: const Duration(milliseconds: 260),
+                curve: Curves.easeOutCubic,
+                top: keyboardPanelTop,
+                left: 0,
+                right: 0,
+                bottom: keyboardInset,
                   child: Container(
                     decoration: const BoxDecoration(
                       color: Colors.white,
@@ -861,6 +887,30 @@ class _AuthHeader extends StatelessWidget {
                 border: Border.all(
                   color: Colors.white.withOpacity(0.07),
                   width: 19,
+                ),
+              ),
+            ),
+          ),
+
+          // SOFT BLUE LIGHT BLENDING
+          Positioned.fill(
+            child: IgnorePointer(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: RadialGradient(
+                    center: const Alignment(0, 1.15),
+                    radius: 1.25,
+                    colors: [
+                      const Color(0xFFA9E3FF).withOpacity(0.42),
+                      const Color(0xFF91D6FF).withOpacity(0.22),
+                      const Color(0xFF91D6FF).withOpacity(0.0),
+                    ],
+                    stops: const [
+                      0.0,
+                      0.45,
+                      1.0,
+                    ],
+                  ),
                 ),
               ),
             ),

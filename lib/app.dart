@@ -22,9 +22,11 @@ class MoodeskApp extends StatelessWidget {
           title: 'Moodesk',
           debugShowCheckedModeBanner: false,
 
+          // Pengaturan tema gelap dan terang
           darkTheme: MoodeskTheme.dark,
           themeMode: ThemeController.instance.themeMode,
 
+          // Tema terang
           theme: ThemeData(
             fontFamily: GoogleFonts.poppins().fontFamily,
             useMaterial3: true,
@@ -44,7 +46,7 @@ class MoodeskApp extends StatelessWidget {
               centerTitle: false,
             ),
 
-            cardTheme: CardTheme(
+            cardTheme: CardThemeData(
               color: Colors.white,
               elevation: 0,
               shape: RoundedRectangleBorder(
