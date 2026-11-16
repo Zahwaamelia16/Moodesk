@@ -2,27 +2,35 @@
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 
+import 'local_notification_service.dart';
+
 class FirebaseMessagingService {
   final FirebaseMessaging _messaging = FirebaseMessaging.instance;
 
   Future<void> initialize() async {
-    // Meminta izin notifikasi
     await _messaging.requestPermission(
       alert: true,
       badge: true,
       sound: true,
     );
 
-    // Mengambil FCM token perangkat
     final token = await _messaging.getToken();
 
     if (token != null) {
       debugPrint('FCM TOKEN: $token');
-    } else {
-      debugPrint('FCM token belum tersedia.');
     }
 
-    // Mendeteksi perubahan token
+    FirebaseMessaging.onMessage.listen((RemoteMessage message) async {
+      debugPrint('NOTIFIKASI DITERIMA!');
+      debugPrint('Judul: ${message.notification?.title}');
+      debugPrint('Isi: ${message.notification?.body}');
+
+      await LocalNotificationService.showNotification(
+        title: message.notification?.title ?? 'Moodesk',
+        body: message.notification?.body ?? 'Kamu memiliki notifikasi baru.',
+      );
+    });
+
     FirebaseMessaging.instance.onTokenRefresh.listen((newToken) {
       debugPrint('FCM TOKEN BARU: $newToken');
     });
