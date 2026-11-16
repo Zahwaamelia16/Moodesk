@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 import '../core/moodesk_controller.dart';
@@ -122,11 +121,10 @@ class _CheckInScreenState extends State<CheckInScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final canContinue =
-        _selectedMood != null && _selectedEnergy != null;
+    final canContinue = _selectedMood != null && _selectedEnergy != null;
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: SafeArea(
         child: SingleChildScrollView(
           physics: const BouncingScrollPhysics(),
@@ -134,73 +132,73 @@ class _CheckInScreenState extends State<CheckInScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-          // BRAND HEADER
-          Row(
-            children: [
-              // TOMBOL KEMBALI
-              if (!widget.isInitial) ...[
-                SizedBox(
-                  width: 40,
-                  height: 40,
-                  child: IconButton(
-                    onPressed: () {
-                      Navigator.of(context).pop();
-                    },
-                    icon: const Icon(
-                      Icons.arrow_back_ios_new_rounded,
-                      size: 19,
-                      color: AppColors.ink,
+              // BRAND HEADER
+              Row(
+                children: [
+                  // TOMBOL KEMBALI
+                  if (!widget.isInitial) ...[
+                    SizedBox(
+                      width: 40,
+                      height: 40,
+                      child: IconButton(
+                        onPressed: () {
+                          Navigator.of(context).pop();
+                        },
+                        icon: Icon(
+                          Icons.arrow_back_ios_new_rounded,
+                          size: 19,
+                          color: MoodeskThemeColors.text(context),
+                        ),
+                        tooltip: 'Kembali',
+                        padding: EdgeInsets.zero,
+                      ),
                     ),
-                    tooltip: 'Kembali',
-                    padding: EdgeInsets.zero,
+                    const SizedBox(width: 5),
+                  ],
+
+                  const MoodeskMark(size: 43),
+                  const SizedBox(width: 5),
+
+                  Text(
+                    'Moodesk',
+                    style: TextStyle(
+                      color: MoodeskThemeColors.text(context),
+                      fontSize: _MoodeskTypography.brand,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: -0.5,
+                    ),
                   ),
-                ),
-                const SizedBox(width: 5),
-              ],
 
-              const MoodeskMark(size: 43),
-              const SizedBox(width: 5),
+                  const Spacer(),
 
-              const Text(
-                'Moodesk',
-                style: TextStyle(
-                  color: AppColors.ink,
-                  fontSize: _MoodeskTypography.brand,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: -0.5,
-                ),
-              ),
-
-              const Spacer(),
-
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 11,
-                  vertical: 7,
-                ),
-                decoration: BoxDecoration(
-                  color: AppColors.primaryDark,
-                  borderRadius: BorderRadius.circular(30),
-                ),
-                child: const Text(
-                  'Daily Check-in',
-                  style: TextStyle(
-                    color: AppColors.background,
-                    fontSize: 10,
-                    fontWeight: FontWeight.w700,
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 11,
+                      vertical: 7,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColors.primaryDark,
+                      borderRadius: BorderRadius.circular(30),
+                    ),
+                    child: const Text(
+                      'Daily Check-in',
+                      style: TextStyle(
+                        color: AppColors.background,
+                        fontSize: 10,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
                   ),
-                ),
+                ],
               ),
-            ],
-          ),
 
               const SizedBox(height: 31),
 
               // MAIN HEADING
-              const Text(
+              Text(
                 'Gimana keadaanmu\nhari ini?',
                 style: TextStyle(
-                  color: AppColors.ink,
+                  color: MoodeskThemeColors.text(context),
                   fontSize: _MoodeskTypography.pageTitle,
                   height: 1.17,
                   fontWeight: FontWeight.w800,
@@ -210,10 +208,10 @@ class _CheckInScreenState extends State<CheckInScreen> {
 
               const SizedBox(height: 10),
 
-              const Text(
+              Text(
                 'Yuk, kenali kondisi dirimu sebelum menentukan tugas.',
                 style: TextStyle(
-                  color: AppColors.muted,
+                  color: MoodeskThemeColors.muted(context),
                   fontSize: _MoodeskTypography.body,
                   height: 1.55,
                   letterSpacing: -0.15,
@@ -230,10 +228,10 @@ class _CheckInScreenState extends State<CheckInScreen> {
 
               const SizedBox(height: 16),
 
-              const Text(
+              Text(
                 'Lagi ngerasa gimana?',
                 style: TextStyle(
-                  color: AppColors.ink,
+                  color: MoodeskThemeColors.text(context),
                   fontSize: _MoodeskTypography.sectionTitle,
                   fontWeight: FontWeight.w700,
                   letterSpacing: -0.35,
@@ -246,21 +244,17 @@ class _CheckInScreenState extends State<CheckInScreen> {
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  for (var index = 0;
-                      index < _moods.length;
-                      index++) ...[
+                  for (var index = 0; index < _moods.length; index++) ...[
                     Expanded(
                       child: _MoodChoiceCard(
                         option: _moods[index],
-                        selected:
-                            _selectedMood == _moods[index].label,
+                        selected: _selectedMood == _moods[index].label,
                         onTap: () {
                           _selectMood(_moods[index].label);
                         },
                       ),
                     ),
-                    if (index != _moods.length - 1)
-                      const SizedBox(width: 9),
+                    if (index != _moods.length - 1) const SizedBox(width: 9),
                   ],
                 ],
               ),
@@ -275,10 +269,10 @@ class _CheckInScreenState extends State<CheckInScreen> {
 
               const SizedBox(height: 16),
 
-              const Text(
+              Text(
                 'Seberapa banyak energimu?',
                 style: TextStyle(
-                  color: AppColors.ink,
+                  color: MoodeskThemeColors.text(context),
                   fontSize: _MoodeskTypography.sectionTitle,
                   fontWeight: FontWeight.w700,
                   letterSpacing: -0.35,
@@ -309,13 +303,13 @@ class _CheckInScreenState extends State<CheckInScreen> {
 
               const SizedBox(height: 17),
 
-              const Center(
+              Center(
                 child: Text(
                   'Jawabanmu digunakan untuk menyesuaikan\n'
                   'saran tugas berdasarkan kondisi hari ini',
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    color: AppColors.muted,
+                    color: MoodeskThemeColors.muted(context),
                     fontSize: _MoodeskTypography.caption,
                     height: 1.55,
                   ),
@@ -391,26 +385,28 @@ class _MoodChoiceCard extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(6, 10, 6, 10),
           decoration: BoxDecoration(
             color: selected
-                ? const Color(0xFFF2F7FF)
-                : Colors.white,
+                ? MoodeskThemeColors.softBlue(context)
+                : MoodeskThemeColors.surface(context),
             borderRadius: BorderRadius.circular(23),
             border: Border.all(
               color: selected
                   ? AppColors.primary
-                  : AppColors.border,
+                  : MoodeskThemeColors.border(context),
               width: selected ? 1.7 : 1,
             ),
             boxShadow: selected
                 ? [
                     BoxShadow(
-                      color: AppColors.primary.withOpacity(0.09),
+                      color: AppColors.primary.withValues(alpha: 0.09),
                       blurRadius: 15,
                       offset: const Offset(0, 5),
                     ),
                   ]
                 : [
                     BoxShadow(
-                      color: AppColors.ink.withOpacity(0.025),
+                      color: MoodeskThemeColors.text(context).withValues(
+                        alpha: 0.025,
+                      ),
                       blurRadius: 7,
                       offset: const Offset(0, 2),
                     ),
@@ -455,11 +451,9 @@ class _MoodChoiceCard extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      color: AppColors.ink,
+                      color: MoodeskThemeColors.text(context),
                       fontSize: _MoodeskTypography.moodTitle,
-                      fontWeight: selected
-                          ? FontWeight.w800
-                          : FontWeight.w700,
+                      fontWeight: selected ? FontWeight.w800 : FontWeight.w700,
                       letterSpacing: -0.2,
                     ),
                   ),
@@ -474,10 +468,9 @@ class _MoodChoiceCard extends StatelessWidget {
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          color: AppColors.muted,
-                          fontSize:
-                              _MoodeskTypography.moodDescription,
+                        style: TextStyle(
+                          color: MoodeskThemeColors.muted(context),
+                          fontSize: _MoodeskTypography.moodDescription,
                           height: 1.35,
                           letterSpacing: -0.1,
                         ),
@@ -551,19 +544,19 @@ class _EnergyChoiceCard extends StatelessWidget {
           ),
           decoration: BoxDecoration(
             color: selected
-                ? const Color(0xFFF2F7FF)
-                : Colors.white,
+                ? MoodeskThemeColors.softBlue(context)
+                : MoodeskThemeColors.surface(context),
             borderRadius: BorderRadius.circular(20),
             border: Border.all(
               color: selected
                   ? AppColors.primary
-                  : AppColors.border,
+                  : MoodeskThemeColors.border(context),
               width: selected ? 1.6 : 1,
             ),
             boxShadow: selected
                 ? [
                     BoxShadow(
-                      color: AppColors.primary.withOpacity(0.07),
+                      color: AppColors.primary.withValues(alpha: 0.07),
                       blurRadius: 12,
                       offset: const Offset(0, 4),
                     ),
@@ -593,25 +586,21 @@ class _EnergyChoiceCard extends StatelessWidget {
                   children: [
                     Text(
                       option.label,
-                      style: const TextStyle(
-                        color: AppColors.ink,
-                        fontSize:
-                            _MoodeskTypography.energyTitle,
+                      style: TextStyle(
+                        color: MoodeskThemeColors.text(context),
+                        fontSize: _MoodeskTypography.energyTitle,
                         fontWeight: FontWeight.w700,
                         letterSpacing: -0.2,
                       ),
                     ),
-
                     const SizedBox(height: 4),
-
                     Text(
                       option.description,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: AppColors.muted,
-                        fontSize:
-                            _MoodeskTypography.energyDescription,
+                      style: TextStyle(
+                        color: MoodeskThemeColors.muted(context),
+                        fontSize: _MoodeskTypography.energyDescription,
                         height: 1.3,
                       ),
                     ),
@@ -631,10 +620,10 @@ class _EnergyChoiceCard extends StatelessWidget {
                   border: Border.all(
                     color: selected
                         ? AppColors.primary
-                        : AppColors.radioBorder,
+                        : MoodeskThemeColors.border(context),
                     width: selected ? 2 : 1.6,
                   ),
-                  color: Colors.white,
+                  color: MoodeskThemeColors.surface(context),
                 ),
                 child: Center(
                   child: AnimatedScale(
@@ -664,7 +653,6 @@ class _EnergyChoiceCard extends StatelessWidget {
 // ENERGY BARS ICON
 // =====================================================
 
-
 class _EnergyBarsIcon extends StatelessWidget {
   const _EnergyBarsIcon({
     required this.level,
@@ -684,8 +672,8 @@ class _EnergyBarsIcon extends StatelessWidget {
       height: 43,
       decoration: BoxDecoration(
         color: selected
-            ? const Color(0xFFE4EEFF)
-            : const Color(0xFFF0F3F8),
+            ? MoodeskThemeColors.softBlue(context)
+            : MoodeskThemeColors.border(context),
         borderRadius: BorderRadius.circular(13),
       ),
       child: Center(
@@ -693,9 +681,7 @@ class _EnergyBarsIcon extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
-            for (var index = 0;
-                index < heights.length;
-                index++) ...[
+            for (var index = 0; index < heights.length; index++) ...[
               AnimatedContainer(
                 duration: Duration(
                   milliseconds: 170 + (index * 45),
@@ -706,12 +692,11 @@ class _EnergyBarsIcon extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: index < level
                       ? AppColors.primary
-                      : AppColors.energyInactive,
+                      : MoodeskThemeColors.muted(context),
                   borderRadius: BorderRadius.circular(4),
                 ),
               ),
-              if (index != heights.length - 1)
-                const SizedBox(width: 3),
+              if (index != heights.length - 1) const SizedBox(width: 3),
             ],
           ],
         ),
@@ -719,8 +704,6 @@ class _EnergyBarsIcon extends StatelessWidget {
     );
   }
 }
-
-
 
 // =====================================================
 // CONTINUE BUTTON
@@ -753,12 +736,12 @@ class _CheckInButton extends StatelessWidget {
                 end: Alignment.bottomRight,
               )
             : null,
-        color: enabled ? null : AppColors.buttonDisabled,
+        color: enabled ? null : MoodeskThemeColors.surface(context),
         borderRadius: BorderRadius.circular(18),
         boxShadow: enabled
             ? [
                 BoxShadow(
-                  color: AppColors.primary.withOpacity(0.19),
+                  color: AppColors.primary.withValues(alpha: 0.19),
                   blurRadius: 16,
                   offset: const Offset(0, 6),
                 ),
@@ -773,12 +756,12 @@ class _CheckInButton extends StatelessWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-                            Text(
+              Text(
                 'Lihat Rekomendasi',
                 style: TextStyle(
                   color: enabled
                       ? Colors.white
-                      : AppColors.disabledText,
+                      : MoodeskThemeColors.muted(context),
                   fontSize: _MoodeskTypography.button,
                   fontWeight: FontWeight.w700,
                   letterSpacing: -0.1,
@@ -788,9 +771,8 @@ class _CheckInButton extends StatelessWidget {
               Icon(
                 Icons.arrow_forward_rounded,
                 size: 20,
-                color: enabled
-                    ? Colors.white
-                    : AppColors.disabledText,
+                color:
+                    enabled ? Colors.white : MoodeskThemeColors.muted(context),
               ),
             ],
           ),
@@ -803,7 +785,6 @@ class _CheckInButton extends StatelessWidget {
 // =====================================================
 // STEP LABEL
 // =====================================================
-
 
 class _StepLabel extends StatelessWidget {
   const _StepLabel({
@@ -827,7 +808,7 @@ class _StepLabel extends StatelessWidget {
         borderRadius: BorderRadius.circular(14),
         boxShadow: [
           BoxShadow(
-            color: AppColors.primaryDark.withOpacity(0.15),
+            color: AppColors.primaryDark.withValues(alpha: 0.15),
             blurRadius: 10,
             offset: const Offset(0, 4),
           ),
@@ -840,7 +821,7 @@ class _StepLabel extends StatelessWidget {
             width: 4,
             height: 23,
             decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.85),
+              color: Colors.white.withValues(alpha: 0.85),
               borderRadius: BorderRadius.circular(5),
             ),
           ),
@@ -873,5 +854,3 @@ class _StepLabel extends StatelessWidget {
     );
   }
 }
-
-

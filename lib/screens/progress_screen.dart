@@ -17,7 +17,7 @@ DateTime _dateOnly(DateTime date) => DateTime(date.year, date.month, date.day);
 bool _sameDate(DateTime a, DateTime b) =>
     a.year == b.year && a.month == b.month && a.day == b.day;
 
-Widget _legend(Color color, String label) => Row(
+Widget _legend(BuildContext context, Color color, String label) => Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         Container(
@@ -31,8 +31,8 @@ Widget _legend(Color color, String label) => Row(
         const SizedBox(width: 6),
         Text(
           label,
-          style: const TextStyle(
-            color: AppColors.muted,
+          style: TextStyle(
+            color: MoodeskThemeColors.muted(context),
             fontSize: 10,
             fontWeight: FontWeight.w600,
           ),
@@ -186,40 +186,64 @@ class _ProgressScreenState extends State<ProgressScreen> {
     );
   }
 
-  Widget _periodSelector() => Container(
-        height: 48,
-        padding: const EdgeInsets.all(5),
-        decoration: BoxDecoration(
-          color: const Color(0xFFE8ECF5),
-          borderRadius: BorderRadius.circular(14),
-        ),
-        child: Row(
-          children: ['Harian', 'Mingguan'].map((period) {
-            final selected = _period == period;
-            return Expanded(
-              child: GestureDetector(
-                onTap: () => setState(() => _period = period),
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 180),
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: selected ? Colors.white : Colors.transparent,
-                    borderRadius: BorderRadius.circular(11),
-                    boxShadow: selected
-                        ? [BoxShadow(color: AppColors.primary.withOpacity(.08), blurRadius: 8,
-                            offset: const Offset(0, 2))]
-                        : null,
+  Widget _periodSelector() {
+    final isDark = MoodeskThemeColors.isDark(context);
+
+    return Container(
+      height: 48,
+      padding: const EdgeInsets.all(5),
+      decoration: BoxDecoration(
+        color: isDark
+            ? MoodeskThemeColors.surface(context)
+            : const Color(0xFFE8ECF5),
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Row(
+        children: ['Harian', 'Mingguan'].map((period) {
+          final selected = _period == period;
+
+          return Expanded(
+            child: GestureDetector(
+              onTap: () => setState(() => _period = period),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 180),
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: selected
+                      ? (isDark
+                          ? const Color(0xFF374151)
+                          : Colors.white)
+                      : Colors.transparent,
+                  borderRadius: BorderRadius.circular(11),
+                  boxShadow: selected && !isDark
+                      ? [
+                          BoxShadow(
+                            color: AppColors.primary.withOpacity(.08),
+                            blurRadius: 8,
+                            offset: const Offset(0, 2),
+                          ),
+                        ]
+                      : null,
+                ),
+                child: Text(
+                  period,
+                  style: TextStyle(
+                    color: selected
+                        ? (isDark
+                            ? Theme.of(context).colorScheme.primary
+                            : AppColors.primary)
+                        : MoodeskThemeColors.muted(context),
+                    fontSize: _ProgressText.caption,
+                    fontWeight: FontWeight.w800,
                   ),
-                  child: Text(period, style: TextStyle(
-                    color: selected ? AppColors.primary : AppColors.muted,
-                    fontSize: _ProgressText.caption, fontWeight: FontWeight.w800,
-                  )),
                 ),
               ),
-            );
-          }).toList(),
-        ),
-      );
+            ),
+          );
+        }).toList(),
+      ),
+    );
+  }
 
   Widget _summary(int completed, int total, double percent) {
     final message = total == 0
@@ -330,47 +354,112 @@ class _ProgressScreenState extends State<ProgressScreen> {
         ]),
       );
 
-  Widget _section(String title, String subtitle, String trailing) => Row(children: [
-        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(title, style: const TextStyle(color: AppColors.ink,
-              fontSize: _ProgressText.title, fontWeight: FontWeight.w700, letterSpacing: -.35)),
-          const SizedBox(height: 4),
-          Text(subtitle, style: const TextStyle(color: AppColors.muted,
-              fontSize: _ProgressText.small, height: 1.4)),
-        ])),
-        const SizedBox(width: 8),
-        Text(trailing, style: const TextStyle(color: AppColors.muted,
-            fontSize: _ProgressText.caption, fontWeight: FontWeight.w700)),
-      ]);
+  Widget _section(
+    String title,
+    String subtitle,
+    String trailing,
+  ) => Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: TextStyle(
+                    color: MoodeskThemeColors.text(context),
+                    fontSize: _ProgressText.title,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: -.35,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  subtitle,
+                  style: TextStyle(
+                    color: MoodeskThemeColors.muted(context),
+                    fontSize: _ProgressText.small,
+                    height: 1.4,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          Text(
+            trailing,
+            style: TextStyle(
+              color: MoodeskThemeColors.muted(context),
+              fontSize: _ProgressText.caption,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ],
+      );
 
   Widget _dailyCard(List<Task> tasks, DateTime today, {Key? key}) {
     final data = _DayData('Hari ini', today, tasks);
+    final textColor = MoodeskThemeColors.text(context);
+    final mutedColor = MoodeskThemeColors.muted(context);
+
     return GestureDetector(
       key: key,
       onTap: () => _openHistory(today),
-      child: SoftCard(padding: const EdgeInsets.all(17), child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text('Status tugas hari ini', style: TextStyle(
-              color: AppColors.ink, fontSize: _ProgressText.body, fontWeight: FontWeight.w800)),
-          const SizedBox(height: 5),
-          Text('${data.total} tugas memiliki tenggat hari ini.', style: const TextStyle(
-              color: AppColors.muted, fontSize: _ProgressText.caption)),
-          const SizedBox(height: 17),
-          if (data.total == 0)
-            _empty(Icons.event_available_rounded, 'Belum ada tenggat hari ini',
-                'Kamu bisa menambahkan tugas baru atau menikmati waktu luangmu.')
-          else ...[
-            _statusBar('Selesai', data.completed, data.total, AppColors.green),
-            const SizedBox(height: 15),
-            _statusBar('Belum selesai', data.active, data.total, AppColors.primary),
-            const SizedBox(height: 15),
-            _statusBar('Terlewat', data.overdue, data.total, AppColors.red),
+      child: SoftCard(
+        padding: const EdgeInsets.all(17),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Status tugas hari ini',
+              style: TextStyle(
+                color: textColor,
+                fontSize: _ProgressText.body,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+            const SizedBox(height: 5),
+            Text(
+              '${data.total} tugas memiliki tenggat hari ini.',
+              style: TextStyle(
+                color: mutedColor,
+                fontSize: _ProgressText.caption,
+              ),
+            ),
+            const SizedBox(height: 17),
+            if (data.total == 0)
+              _empty(
+                Icons.event_available_rounded,
+                'Belum ada tenggat hari ini',
+                'Kamu bisa menambahkan tugas baru atau menikmati waktu luangmu.',
+              )
+            else ...[
+              _statusBar(
+                'Selesai',
+                data.completed,
+                data.total,
+                AppColors.green,
+              ),
+              const SizedBox(height: 15),
+              _statusBar(
+                'Belum selesai',
+                data.active,
+                data.total,
+                AppColors.primary,
+              ),
+              const SizedBox(height: 15),
+              _statusBar(
+                'Terlewat',
+                data.overdue,
+                data.total,
+                AppColors.red,
+              ),
+            ],
+            const SizedBox(height: 17),
+            _detailsHint(),
           ],
-          const SizedBox(height: 17),
-          _detailsHint(),
-        ],
-      )),
+        ),
+      ),
     );
   }
 
@@ -400,9 +489,9 @@ class _ProgressScreenState extends State<ProgressScreen> {
             )),
           const SizedBox(height: 16),
           Wrap(spacing: 13, runSpacing: 9, children: [
-            _legend(AppColors.green, 'Selesai'),
-            _legend(AppColors.primary, 'Belum selesai'),
-            _legend(AppColors.red, 'Terlewat'),
+            _legend(context, AppColors.green, 'Selesai'),
+            _legend(context, AppColors.primary, 'Belum selesai'),
+            _legend(context, AppColors.red, 'Terlewat'),
           ]),
           const SizedBox(height: 10),
           const Text('Hari ini ditandai dengan latar ungu muda.',
@@ -455,37 +544,111 @@ class _ProgressScreenState extends State<ProgressScreen> {
     );
   }
 
-  Widget _statusBar(String label, int count, int total, Color color) => Column(children: [
-        Row(children: [
-          Expanded(child: Text(label, style: const TextStyle(color: AppColors.ink,
-              fontSize: _ProgressText.small, fontWeight: FontWeight.w600))),
-          Text('$count dari $total', style: TextStyle(color: color,
-              fontSize: _ProgressText.caption, fontWeight: FontWeight.w800)),
-        ]),
-        const SizedBox(height: 7),
-        ClipRRect(borderRadius: BorderRadius.circular(20), child: LinearProgressIndicator(
-            value: total == 0 ? 0 : count / total,
-            minHeight: 8, backgroundColor: AppColors.slateSoft, color: color)),
-      ]);
+  Widget _statusBar(
+    String label,
+    int count,
+    int total,
+    Color color,
+  ) {
+    final isDark = MoodeskThemeColors.isDark(context);
 
-  Widget _empty(IconData icon, String title, String description) => Container(
-        width: double.infinity,
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 19),
-        decoration: BoxDecoration(color: AppColors.background,
-            borderRadius: BorderRadius.circular(16)),
-        child: Column(children: [
-          Container(width: 42, height: 42,
-            decoration: BoxDecoration(color: AppColors.blueSoft,
-                borderRadius: BorderRadius.circular(14)),
-            child: Icon(icon, color: AppColors.primary, size: 20)),
+    return Column(
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                label,
+                style: TextStyle(
+                  color: MoodeskThemeColors.text(context),
+                  fontSize: _ProgressText.small,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+            Text(
+              '$count dari $total',
+              style: TextStyle(
+                color: color,
+                fontSize: _ProgressText.caption,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 7),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(20),
+          child: LinearProgressIndicator(
+            value: total == 0 ? 0 : count / total,
+            minHeight: 8,
+            backgroundColor: isDark
+                ? MoodeskThemeColors.border(context)
+                : AppColors.slateSoft,
+            color: color,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _empty(
+    IconData icon,
+    String title,
+    String description,
+  ) {
+    final isDark = MoodeskThemeColors.isDark(context);
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 19),
+      decoration: BoxDecoration(
+        color: isDark
+            ? MoodeskThemeColors.surface(context)
+            : AppColors.background,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        children: [
+          Container(
+            width: 42,
+            height: 42,
+            decoration: BoxDecoration(
+              color: isDark
+                  ? MoodeskThemeColors.border(context)
+                  : AppColors.blueSoft,
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: Icon(
+              icon,
+              color: AppColors.primary,
+              size: 20,
+            ),
+          ),
           const SizedBox(height: 9),
-          Text(title, textAlign: TextAlign.center, style: const TextStyle(
-              color: AppColors.ink, fontSize: _ProgressText.small, fontWeight: FontWeight.w800)),
+          Text(
+            title,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: MoodeskThemeColors.text(context),
+              fontSize: _ProgressText.small,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
           const SizedBox(height: 4),
-          Text(description, textAlign: TextAlign.center, style: const TextStyle(
-              color: AppColors.muted, fontSize: _ProgressText.caption, height: 1.4)),
-        ]),
-      );
+          Text(
+            description,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: MoodeskThemeColors.muted(context),
+              fontSize: _ProgressText.caption,
+              height: 1.4,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 
   Widget _detailsHint() => const Row(mainAxisAlignment: MainAxisAlignment.center, children: [
         Text('Lihat seluruh aktivitas dan filter tanggal', style: TextStyle(
@@ -494,43 +657,115 @@ class _ProgressScreenState extends State<ProgressScreen> {
         Icon(Icons.arrow_forward_rounded, color: AppColors.primary, size: 16),
       ]);
 
-  Widget _taskList(List<Task> tasks) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
-        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(21),
-            border: Border.all(color: AppColors.border)),
-        child: Column(children: [
+  Widget _taskList(List<Task> tasks) {
+    final isDark = MoodeskThemeColors.isDark(context);
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+      decoration: BoxDecoration(
+        color: isDark
+            ? MoodeskThemeColors.surface(context)
+            : Colors.white,
+        borderRadius: BorderRadius.circular(21),
+        border: Border.all(
+          color: isDark
+              ? MoodeskThemeColors.border(context)
+              : AppColors.border,
+        ),
+      ),
+      child: Column(
+        children: [
           for (int i = 0; i < tasks.length; i++)
             _taskRow(tasks[i], i == tasks.length - 1),
-        ]),
-      );
+        ],
+      ),
+    );
+  }
 
-  Widget _taskRow(Task task, bool isLast) => Container(
-        padding: const EdgeInsets.symmetric(vertical: 13),
-        decoration: BoxDecoration(border: isLast ? null : const Border(
-            bottom: BorderSide(color: AppColors.border, width: .8))),
-        child: Row(children: [
-          Container(width: 43, height: 43,
-            decoration: BoxDecoration(color: AppColors.greenSoft,
-                borderRadius: BorderRadius.circular(13)),
-            child: const Icon(Icons.check_rounded, color: AppColors.green, size: 21)),
+  Widget _taskRow(Task task, bool isLast) {
+    final isDark = MoodeskThemeColors.isDark(context);
+
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 13),
+      decoration: BoxDecoration(
+        border: isLast
+            ? null
+            : Border(
+                bottom: BorderSide(
+                  color: isDark
+                      ? MoodeskThemeColors.border(context)
+                      : AppColors.border,
+                  width: .8,
+                ),
+              ),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 43,
+            height: 43,
+            decoration: BoxDecoration(
+              color: AppColors.greenSoft,
+              borderRadius: BorderRadius.circular(13),
+            ),
+            child: const Icon(
+              Icons.check_rounded,
+              color: AppColors.green,
+              size: 21,
+            ),
+          ),
           const SizedBox(width: 12),
-          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(task.title, maxLines: 1, overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: _ProgressText.small,
-                    fontWeight: FontWeight.w800, color: AppColors.ink)),
-            const SizedBox(height: 4),
-            Text(task.subject, maxLines: 1, overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: _ProgressText.caption, color: AppColors.muted)),
-          ])),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  task.title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: _ProgressText.small,
+                    fontWeight: FontWeight.w800,
+                    color: MoodeskThemeColors.text(context),
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  task.subject,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: _ProgressText.caption,
+                    color: MoodeskThemeColors.muted(context),
+                  ),
+                ),
+              ],
+            ),
+          ),
           const SizedBox(width: 8),
-          const Row(mainAxisSize: MainAxisSize.min, children: [
-            Icon(Icons.check_circle_rounded, color: AppColors.green, size: 18),
-            SizedBox(width: 4),
-            Text('Selesai', style: TextStyle(fontSize: _ProgressText.caption,
-                color: AppColors.green, fontWeight: FontWeight.w800)),
-          ]),
-        ]),
-      );
+          const Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                Icons.check_circle_rounded,
+                color: AppColors.green,
+                size: 18,
+              ),
+              SizedBox(width: 4),
+              Text(
+                'Selesai',
+                style: TextStyle(
+                  fontSize: _ProgressText.caption,
+                  color: AppColors.green,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 class _DayData {
@@ -560,6 +795,11 @@ class _ActivityHistoryScreenState extends State<_ActivityHistoryScreen> {
   late DateTime _month;
   late DateTime _selectedDate;
   String _filter = 'Semua';
+  bool get _isDark => MoodeskThemeColors.isDark(context);
+  Color get _textColor => MoodeskThemeColors.text(context);
+  Color get _mutedColor => MoodeskThemeColors.muted(context);
+  Color get _surfaceColor => MoodeskThemeColors.surface(context);
+  Color get _borderColor => MoodeskThemeColors.border(context);
 
   @override
   void initState() {
@@ -623,30 +863,30 @@ class _ActivityHistoryScreenState extends State<_ActivityHistoryScreen> {
         return DefaultTextStyle.merge(
           style: GoogleFonts.poppins(),
           child: Scaffold(
-            backgroundColor: AppColors.background,
+            backgroundColor: Theme.of(context).scaffoldBackgroundColor,
             appBar: AppBar(
-              backgroundColor: AppColors.background,
+              backgroundColor: Theme.of(context).scaffoldBackgroundColor,
               surfaceTintColor: Colors.transparent,
               elevation: 0,
               centerTitle: true,
               leading: IconButton(
                 tooltip: 'Kembali',
                 onPressed: () => Navigator.pop(context),
-                icon: const Icon(Icons.arrow_back_ios_new_rounded,
-                    color: AppColors.ink, size: 19),
+                icon: Icon(Icons.arrow_back_ios_new_rounded,
+                    color: _textColor, size: 19),
               ),
-              title: const Text('Riwayat Aktivitas', style: TextStyle(
-                  color: AppColors.ink, fontSize: 17, fontWeight: FontWeight.w800)),
+              title: Text('Riwayat Aktivitas', style: TextStyle(
+                  color: _textColor, fontSize: 17, fontWeight: FontWeight.w800)),
             ),
             body: SafeArea(
               child: ListView(
                 physics: const BouncingScrollPhysics(),
                 padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
                 children: [
-                  const Text(
+                  Text(
                     'Pantau semua perkembangan tugasmu berdasarkan bulan dan tanggal.',
                     style: TextStyle(
-                        color: AppColors.muted,
+                        color: _mutedColor,
                         fontSize: _ProgressText.small,
                         height: 1.45),
                   ),
@@ -697,12 +937,13 @@ class _ActivityHistoryScreenState extends State<_ActivityHistoryScreen> {
                   else
                     _taskList(filtered, showDate: true),
                   const SizedBox(height: 14),
-                  const Text(
+                  Text(
                     'Data aktivitas dikelompokkan berdasarkan tanggal tenggat tugas.',
                     style: TextStyle(
-                        color: AppColors.muted,
-                        fontSize: 10,
-                        height: 1.45),
+                      color: _mutedColor,
+                      fontSize: 10,
+                      height: 1.45,
+                    ),
                   ),
                 ],
               ),
@@ -713,41 +954,75 @@ class _ActivityHistoryScreenState extends State<_ActivityHistoryScreen> {
     );
   }
 
-  Widget _historyStat(int value, String label, IconData icon, Color color, Color bg) => Expanded(
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 11, horizontal: 3),
-          decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              colors: [
-                AppColors.primaryDark,
-                AppColors.primary,
-                AppColors.buttonStart,
-              ],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
-            borderRadius: BorderRadius.circular(15),
-            border: Border.all(color: Colors.white.withOpacity(0.14)),
-            boxShadow: [
-              BoxShadow(
-                color: AppColors.primary.withOpacity(0.17),
-                blurRadius: 15,
-                offset: const Offset(0, 5),
-              ),
+  Widget _historyStat(
+  int value,
+  String label,
+  IconData icon,
+  Color color,
+  Color bg,
+) => Expanded(
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 11, horizontal: 3),
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(
+            colors: [
+              AppColors.primaryDark,
+              AppColors.primary,
+              AppColors.buttonStart,
             ],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
           ),
-          child: Column(children: [
-            Container(width: 32, height: 32, decoration: BoxDecoration(color: bg,
-                borderRadius: BorderRadius.circular(9)), child: Icon(icon, color: color, size: 19)),
-            const SizedBox(height: 6),
-            Text('$value', style: const TextStyle(
-                color: Colors.white, fontSize: 17, fontWeight: FontWeight.w900)),
-            const SizedBox(height: 2),
-            Text(label, textAlign: TextAlign.center, style: const TextStyle(
-                color: Color(0xFFE6EEFF), fontSize: 9, fontWeight: FontWeight.w600)),
-          ]),
+          borderRadius: BorderRadius.circular(15),
+          border: Border.all(color: Colors.white.withOpacity(0.14)),
+          boxShadow: [
+            BoxShadow(
+              color: AppColors.primary.withOpacity(0.17),
+              blurRadius: 15,
+              offset: const Offset(0, 5),
+            ),
+          ],
         ),
-      );
+        child: Column(
+          children: [
+            Container(
+              width: 32,
+              height: 32,
+              decoration: BoxDecoration(
+                color: _isDark
+                    ? const Color(0xFFF3F6FF)
+                    : bg,
+                borderRadius: BorderRadius.circular(9),
+              ),
+              child: Icon(
+                icon,
+                color: color,
+                size: 19,
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              '$value',
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 17,
+                fontWeight: FontWeight.w900,
+              ),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              label,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                color: Color(0xFFE6EEFF),
+                fontSize: 9,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
 
   Widget _calendar(List<Task> monthTasks, List<Task> dayTasks) {
     final first = DateTime(_month.year, _month.month);
@@ -757,16 +1032,19 @@ class _ActivityHistoryScreenState extends State<_ActivityHistoryScreen> {
 
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(21),
-          border: Border.all(color: AppColors.border)),
+      decoration: BoxDecoration(
+        color: _surfaceColor,
+        borderRadius: BorderRadius.circular(21),
+        border: Border.all(color: _borderColor),
+      ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(_ProgressDate.month(_month), style: const TextStyle(color: AppColors.ink,
+            Text(_ProgressDate.month(_month), style: TextStyle(color: _textColor,
                 fontSize: _ProgressText.body, fontWeight: FontWeight.w800)),
             const SizedBox(height: 3),
-            const Text('Pantau jadwal tugas setiap bulan', style: TextStyle(
-                color: AppColors.muted, fontSize: _ProgressText.caption)),
+            Text('Pantau jadwal tugas setiap bulan', style: TextStyle(
+                color: _mutedColor, fontSize: _ProgressText.caption)),
           ])),
           _monthButton(Icons.calendar_month_rounded, 'Pilih tanggal', _pickDate),
           const SizedBox(width: 7),
@@ -776,8 +1054,8 @@ class _ActivityHistoryScreenState extends State<_ActivityHistoryScreen> {
         ]),
         const SizedBox(height: 17),
         Row(children: ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'].map((label) =>
-          Expanded(child: Center(child: Text(label, style: const TextStyle(
-              color: AppColors.muted, fontSize: 10, fontWeight: FontWeight.w800))))).toList()),
+          Expanded(child: Center(child: Text(label, style: TextStyle(
+              color: _mutedColor, fontSize: 10, fontWeight: FontWeight.w800))))).toList()),
         const SizedBox(height: 8),
         for (int week = 0; week < weeks; week++)
           SizedBox(height: 51, child: Row(children: List.generate(7, (dayIndex) {
@@ -789,31 +1067,36 @@ class _ActivityHistoryScreenState extends State<_ActivityHistoryScreen> {
           }))),
         const SizedBox(height: 13),
         Wrap(spacing: 13, runSpacing: 8, children: [
-          _legend(AppColors.green, 'Selesai'),
-          _legend(AppColors.primary, 'Belum selesai'),
-          _legend(AppColors.red, 'Terlewat'),
-          _legend(AppColors.purple, 'Hari ini'),
+          _legend(context, AppColors.green, 'Selesai'),
+          _legend(context, AppColors.primary, 'Belum selesai'),
+          _legend(context, AppColors.red, 'Terlewat'),
+          _legend(context, AppColors.purple, 'Hari ini'),
         ]),
         const SizedBox(height: 15),
-        Container(height: 1, color: AppColors.border),
+        Container(height: 1, color: _borderColor),
         const SizedBox(height: 14),
         Row(children: [
-          Container(width: 38, height: 38, decoration: BoxDecoration(color: AppColors.purpleSoft,
+          Container(width: 38, height: 38, decoration: BoxDecoration(
+              color: _isDark ? _borderColor : AppColors.purpleSoft,
               borderRadius: BorderRadius.circular(12)),
-              child: const Icon(Icons.calendar_today_rounded, color: AppColors.purple, size: 20)),
+              child: Icon(Icons.calendar_today_rounded,
+                  color: _isDark ? Theme.of(context).colorScheme.primary : AppColors.purple,
+                  size: 20)),
           const SizedBox(width: 10),
           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(_ProgressDate.full(_selectedDate), style: const TextStyle(color: AppColors.ink,
+            Text(_ProgressDate.full(_selectedDate), style: TextStyle(color: _textColor,
                 fontSize: _ProgressText.small, fontWeight: FontWeight.w800)),
             const SizedBox(height: 3),
-            Text('${dayTasks.length} tugas pada tanggal ini', style: const TextStyle(
-                color: AppColors.muted, fontSize: _ProgressText.caption)),
+            Text('${dayTasks.length} tugas pada tanggal ini', style: TextStyle(
+                color: _mutedColor, fontSize: _ProgressText.caption)),
           ])),
           if (_sameDate(_selectedDate, DateTime.now()))
             Container(padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
-              decoration: BoxDecoration(color: AppColors.purpleSoft,
+              decoration: BoxDecoration(
+                  color: _isDark ? _borderColor : AppColors.purpleSoft,
                   borderRadius: BorderRadius.circular(9)),
-              child: const Text('Hari ini', style: TextStyle(color: AppColors.purple,
+              child: Text('Hari ini', style: TextStyle(
+                  color: _isDark ? Theme.of(context).colorScheme.primary : AppColors.purple,
                   fontSize: 10, fontWeight: FontWeight.w800))),
         ]),
         const SizedBox(height: 10),
@@ -834,8 +1117,14 @@ class _ActivityHistoryScreenState extends State<_ActivityHistoryScreen> {
     final selected = _sameDate(date, _selectedDate);
 
     final Color? statusColor = overdue ? AppColors.red : active ? AppColors.primary : done ? AppColors.green : null;
-    final fill = statusColor ?? (today ? AppColors.purpleSoft : Colors.transparent);
-    final textColor = statusColor != null ? Colors.white : today ? AppColors.purple : AppColors.ink;
+    final fill = statusColor ?? (today
+        ? (_isDark ? _borderColor : AppColors.purpleSoft)
+        : Colors.transparent);
+    final textColor = statusColor != null
+        ? Colors.white
+        : today
+            ? (_isDark ? Theme.of(context).colorScheme.primary : AppColors.purple)
+            : _textColor;
 
     return GestureDetector(
       onTap: () => _selectDate(date),
@@ -845,7 +1134,7 @@ class _ActivityHistoryScreenState extends State<_ActivityHistoryScreen> {
           color: fill,
           borderRadius: BorderRadius.circular(11),
           border: Border.all(
-            color: selected ? AppColors.purple : today ? AppColors.purple : Colors.transparent,
+            color: selected || today ? AppColors.purple : Colors.transparent,
             width: selected ? 2 : today ? 1.4 : 0,
           ),
         ),
@@ -855,7 +1144,8 @@ class _ActivityHistoryScreenState extends State<_ActivityHistoryScreen> {
           if (tasks.isNotEmpty) ...[
             const SizedBox(height: 3),
             Text('${tasks.length} tugas', maxLines: 1, overflow: TextOverflow.clip,
-                style: TextStyle(color: Colors.white.withOpacity(.92),
+                style: TextStyle(
+                    color: statusColor != null ? Colors.white.withValues(alpha: .92) : _mutedColor,
                     fontSize: 7, fontWeight: FontWeight.w700)),
           ],
         ]),
@@ -865,10 +1155,23 @@ class _ActivityHistoryScreenState extends State<_ActivityHistoryScreen> {
 
   Widget _monthButton(IconData icon, String tip, VoidCallback action) => Tooltip(
         message: tip,
-        child: Material(color: AppColors.blueSoft, borderRadius: BorderRadius.circular(10),
-          child: InkWell(onTap: action, borderRadius: BorderRadius.circular(10),
-            child: SizedBox(width: 34, height: 34,
-                child: Icon(icon, color: AppColors.primary, size: 21)))),
+        child: Material(
+          color: _isDark ? _borderColor : AppColors.blueSoft,
+          borderRadius: BorderRadius.circular(10),
+          child: InkWell(
+            onTap: action,
+            borderRadius: BorderRadius.circular(10),
+            child: SizedBox(
+              width: 34,
+              height: 34,
+              child: Icon(
+                icon,
+                color: _isDark ? Theme.of(context).colorScheme.primary : AppColors.primary,
+                size: 21,
+              ),
+            ),
+          ),
+        ),
       );
 
   Widget _filterChip(String value) {
@@ -878,10 +1181,13 @@ class _ActivityHistoryScreenState extends State<_ActivityHistoryScreen> {
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 160),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        decoration: BoxDecoration(color: selected ? AppColors.primary : Colors.white,
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: selected ? AppColors.primary : AppColors.border)),
-        child: Text(value, style: TextStyle(color: selected ? Colors.white : AppColors.muted,
+        decoration: BoxDecoration(
+          color: selected ? AppColors.primary : _surfaceColor,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: selected ? AppColors.primary : _borderColor),
+        ),
+        child: Text(value, style: TextStyle(
+            color: selected ? Colors.white : _mutedColor,
             fontSize: _ProgressText.caption, fontWeight: FontWeight.w700)),
       ),
     );
@@ -889,20 +1195,22 @@ class _ActivityHistoryScreenState extends State<_ActivityHistoryScreen> {
 
   Widget _heading(String title, String subtitle, String trailing) => Row(children: [
         Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(title, style: const TextStyle(color: AppColors.ink, fontSize: _ProgressText.title,
+          Text(title, style: TextStyle(color: _textColor, fontSize: _ProgressText.title,
               fontWeight: FontWeight.w700)),
           const SizedBox(height: 4),
-          Text(subtitle, style: const TextStyle(color: AppColors.muted,
+          Text(subtitle, style: TextStyle(color: _mutedColor,
               fontSize: _ProgressText.small, height: 1.4)),
         ])),
-        Text(trailing, style: const TextStyle(color: AppColors.muted,
+        Text(trailing, style: TextStyle(color: _mutedColor,
             fontSize: _ProgressText.caption, fontWeight: FontWeight.w700)),
       ]);
 
   Widget _taskList(List<Task> tasks, {bool showDate = false}) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
-        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(21),
-            border: Border.all(color: AppColors.border)),
+        decoration: BoxDecoration(
+            color: _surfaceColor,
+            borderRadius: BorderRadius.circular(21),
+            border: Border.all(color: _borderColor)),
         child: Column(children: [
           for (int i = 0; i < tasks.length; i++)
             _historyTask(tasks[i], i == tasks.length - 1, showDate),
@@ -913,12 +1221,14 @@ class _ActivityHistoryScreenState extends State<_ActivityHistoryScreen> {
     final done = task.isDone;
     final late = !done && task.isOverdue;
     final color = done ? AppColors.green : late ? AppColors.red : AppColors.primary;
-    final bg = done ? AppColors.greenSoft : late ? AppColors.redSoft : AppColors.blueSoft;
+    final lightBg = done ? AppColors.greenSoft : late ? AppColors.redSoft : AppColors.blueSoft;
+    final bg = _isDark ? color.withValues(alpha: .16) : lightBg;
     final label = done ? 'Selesai' : late ? 'Terlewat' : 'Belum selesai';
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 11),
-      decoration: BoxDecoration(border: last ? null : const Border(
-          bottom: BorderSide(color: AppColors.border, width: .8))),
+      decoration: BoxDecoration(
+          border: last ? null : Border(
+              bottom: BorderSide(color: _borderColor, width: .8))),
       child: Row(children: [
         Container(width: 34, height: 34, decoration: BoxDecoration(color: bg,
             borderRadius: BorderRadius.circular(10)),
@@ -927,12 +1237,12 @@ class _ActivityHistoryScreenState extends State<_ActivityHistoryScreen> {
         const SizedBox(width: 10),
         Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(task.title, maxLines: 1, overflow: TextOverflow.ellipsis,
-              style: const TextStyle(color: AppColors.ink, fontSize: _ProgressText.small,
+              style: TextStyle(color: _textColor, fontSize: _ProgressText.small,
                   fontWeight: FontWeight.w800)),
           const SizedBox(height: 3),
           Text(showDate ? '${task.subject} • ${_ProgressDate.short(task.deadline)}' : task.subject,
               maxLines: 1, overflow: TextOverflow.ellipsis,
-              style: const TextStyle(color: AppColors.muted, fontSize: _ProgressText.caption)),
+              style: TextStyle(color: _mutedColor, fontSize: _ProgressText.caption)),
         ])),
         const SizedBox(width: 8),
         Container(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
@@ -945,17 +1255,21 @@ class _ActivityHistoryScreenState extends State<_ActivityHistoryScreen> {
   Widget _empty(IconData icon, String title, String description) => Container(
         width: double.infinity,
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 19),
-        decoration: BoxDecoration(color: AppColors.background,
+        decoration: BoxDecoration(
+            color: _isDark ? Theme.of(context).scaffoldBackgroundColor : AppColors.background,
             borderRadius: BorderRadius.circular(16)),
         child: Column(children: [
-          Container(width: 42, height: 42, decoration: BoxDecoration(color: AppColors.blueSoft,
+          Container(width: 42, height: 42, decoration: BoxDecoration(
+              color: _isDark ? _borderColor : AppColors.blueSoft,
               borderRadius: BorderRadius.circular(14)),
-              child: Icon(icon, color: AppColors.primary, size: 21)),
+              child: Icon(icon,
+                  color: _isDark ? Theme.of(context).colorScheme.primary : AppColors.primary,
+                  size: 21)),
           const SizedBox(height: 9),
-          Text(title, textAlign: TextAlign.center, style: const TextStyle(color: AppColors.ink,
+          Text(title, textAlign: TextAlign.center, style: TextStyle(color: _textColor,
               fontSize: _ProgressText.small, fontWeight: FontWeight.w800)),
           const SizedBox(height: 4),
-          Text(description, textAlign: TextAlign.center, style: const TextStyle(color: AppColors.muted,
+          Text(description, textAlign: TextAlign.center, style: TextStyle(color: _mutedColor,
               fontSize: _ProgressText.caption, height: 1.4)),
         ]),
       );

@@ -155,9 +155,21 @@ class _TasksScreenState extends State<TasksScreen> {
     return AnimatedBuilder(
       animation: widget.controller,
       builder: (context, _) {
-        final visibleTasks = _filteredTasks(
-          widget.controller.tasks,
-        );
+      final theme = Theme.of(context);
+      final colors = theme.colorScheme;
+      final isDark = theme.brightness == Brightness.dark;
+
+      final searchFillColor =
+          isDark ? colors.surfaceContainerHighest : Colors.white;
+      final searchTextColor =
+          isDark ? colors.onSurface : AppColors.ink;
+      final searchHintColor =
+          isDark ? colors.onSurfaceVariant : AppColors.muted;
+      final searchBorderColor =
+          isDark ? colors.outlineVariant : AppColors.border;
+            final visibleTasks = _filteredTasks(
+            widget.controller.tasks,
+  );
 
         return SafeArea(
           child: ListView(
@@ -174,59 +186,64 @@ class _TasksScreenState extends State<TasksScreen> {
               const SizedBox(height: 23),
 
               TextField(
-                controller: _searchController,
-                onChanged: (value) {
-                  setState(() {
-                    _keyword = value.trim().toLowerCase();
-                  });
-                },
-                textInputAction: TextInputAction.search,
-                decoration: InputDecoration(
-                  hintText: 'Cari nama atau mata kuliah...',
-                  hintStyle: const TextStyle(
-                    color: AppColors.muted,
-                    fontSize: 12,
+              controller: _searchController,
+              onChanged: (value) {
+                setState(() {
+                  _keyword = value.trim().toLowerCase();
+                });
+              },
+              textInputAction: TextInputAction.search,
+              cursorColor: colors.primary,
+              style: TextStyle(
+                color: searchTextColor,
+                fontSize: 12,
+              ),
+              decoration: InputDecoration(
+                hintText: 'Cari nama atau mata kuliah...',
+                hintStyle: TextStyle(
+                  color: searchHintColor,
+                  fontSize: 12,
+                ),
+                prefixIcon: Icon(
+                  Icons.search_rounded,
+                  color: colors.primary,
+                  size: 21,
+                ),
+                suffixIcon: _keyword.isNotEmpty
+                    ? IconButton(
+                        onPressed: _clearSearch,
+                        icon: Icon(
+                          Icons.close_rounded,
+                          color: searchHintColor,
+                          size: 19,
+                        ),
+                      )
+                    : null,
+                filled: true,
+                fillColor: searchFillColor,
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 15,
+                ),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(16),
+                  borderSide: BorderSide.none,
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(16),
+                  borderSide: BorderSide(
+                    color: searchBorderColor,
                   ),
-                  prefixIcon: const Icon(
-                    Icons.search_rounded,
-                    color: AppColors.primary,
-                    size: 21,
-                  ),
-                  suffixIcon: _keyword.isNotEmpty
-                      ? IconButton(
-                          onPressed: _clearSearch,
-                          icon: const Icon(
-                            Icons.close_rounded,
-                            color: AppColors.muted,
-                            size: 19,
-                          ),
-                        )
-                      : null,
-                  filled: true,
-                  fillColor: Colors.white,
-                  contentPadding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 15,
-                  ),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(16),
-                    borderSide: BorderSide.none,
-                  ),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(16),
-                    borderSide: const BorderSide(
-                      color: AppColors.border,
-                    ),
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(16),
-                    borderSide: const BorderSide(
-                      color: AppColors.primary,
-                      width: 1.3,
-                    ),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(16),
+                  borderSide: BorderSide(
+                    color: colors.primary,
+                    width: 1.3,
                   ),
                 ),
               ),
+            ),
 
               const SizedBox(height: 21),
 
