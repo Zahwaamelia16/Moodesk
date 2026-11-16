@@ -364,7 +364,7 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
                             children: [
                               _FieldLabel('Kompleksitas'),
                               DropdownButtonFormField<String>(
-                                initialValue: _complexity,
+                                value: _complexity,
                                 isExpanded: true,
                                 decoration: _inputDecoration(context),
                                 style: TextStyle(
@@ -398,7 +398,7 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
                             children: [
                               _FieldLabel('Energi dibutuhkan'),
                               DropdownButtonFormField<String>(
-                                initialValue: _energyNeeded,
+                                value: _energyNeeded,
                                 isExpanded: true,
                                 decoration: _inputDecoration(context),
                                 style: TextStyle(

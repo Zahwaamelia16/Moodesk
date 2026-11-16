@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1067155654601",
+    "project_id": "moodesk-edu",
+    "storage_bucket": "moodesk-edu.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1067155654601:android:dcfc264360b7c263a94a18",
+        "android_client_info": {
+          "package_name": "com.example.moodesk"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDyaaB5KVEgNOg-tN1pGZyVd0fylxkt_TQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
