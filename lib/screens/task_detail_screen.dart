@@ -53,45 +53,51 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
   Future<void> _deleteTask(Task task) async {
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        backgroundColor: Colors.white,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(24),
-        ),
-        title: const Text(
-          'Hapus tugas?',
-          style: TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.w800,
-            color: AppColors.ink,
+      builder: (dialogContext) {
+        final colors = Theme.of(dialogContext).colorScheme;
+
+        return AlertDialog(
+          backgroundColor: colors.surface,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(24),
           ),
-        ),
-        content: Text(
-          'Tugas "${task.title}" akan dihapus dari daftar.',
-          style: const TextStyle(
-            fontSize: 13,
-            color: AppColors.muted,
-            height: 1.5,
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text(
-              'Batal',
-              style: TextStyle(color: AppColors.muted),
+          title: Text(
+            'Hapus tugas?',
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.w800,
+              color: colors.onSurface,
             ),
           ),
-          FilledButton(
-            onPressed: () => Navigator.pop(dialogContext, true),
-            style: FilledButton.styleFrom(
-              backgroundColor: AppColors.red,
-              foregroundColor: Colors.white,
+          content: Text(
+            'Tugas "${task.title}" akan dihapus dari daftar.',
+            style: TextStyle(
+              fontSize: 13,
+              color: colors.onSurfaceVariant,
+              height: 1.5,
             ),
-            child: const Text('Hapus'),
           ),
-        ],
-      ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: Text(
+                'Batal',
+                style: TextStyle(
+                  color: colors.onSurfaceVariant,
+                ),
+              ),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(dialogContext, true),
+              style: FilledButton.styleFrom(
+                backgroundColor: AppColors.red,
+                foregroundColor: Colors.white,
+              ),
+              child: const Text('Hapus'),
+            ),
+          ],
+        );
+      },
     );
 
     if (!mounted || confirmed != true) return;
@@ -194,32 +200,39 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.background,
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
 
+    final backgroundColor = theme.scaffoldBackgroundColor;
+    final textColor = colors.onSurface;
+    final mutedColor = colors.onSurfaceVariant;
+    final borderColor = colors.outlineVariant;
+
+    return Scaffold(
+      backgroundColor: backgroundColor,
       appBar: AppBar(
-        backgroundColor: AppColors.background,
+        backgroundColor: backgroundColor,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
           onPressed: () => Navigator.pop(context),
-          icon: const Icon(
+          icon: Icon(
             Icons.arrow_back_ios_new_rounded,
             size: 19,
-            color: AppColors.ink,
+            color: textColor,
           ),
         ),
-        title: const Text(
+        title: Text(
           'Detail Tugas',
           style: TextStyle(
             fontSize: 18,
             fontWeight: FontWeight.w800,
-            color: AppColors.ink,
+            color: textColor,
           ),
         ),
         centerTitle: true,
       ),
-
       body: SafeArea(
         top: false,
         child: AnimatedBuilder(
@@ -228,13 +241,42 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
             final task = _getCurrentTask();
 
             if (task == null) {
-              return const Center(
+              return Center(
                 child: Text(
                   'Tugas sudah tidak tersedia.',
-                  style: TextStyle(color: AppColors.muted),
+                  style: TextStyle(color: mutedColor),
                 ),
               );
             }
+
+            final priorityTextColor =
+                priorityColor(task.priorityCategory);
+
+            final priorityBg = isDark
+                ? priorityTextColor.withOpacity(0.18)
+                : priorityBackground(task.priorityCategory);
+
+            final deadlineColor =
+                task.isOverdue ? AppColors.red : AppColors.primary;
+
+            final deadlineBg = isDark
+                ? deadlineColor.withOpacity(0.18)
+                : task.isOverdue
+                    ? AppColors.redSoft
+                    : AppColors.blueSoft;
+
+            final statusColor =
+                task.isDone ? AppColors.green : AppColors.primary;
+
+            final statusBg = isDark
+                ? statusColor.withOpacity(0.18)
+                : task.isDone
+                    ? AppColors.greenSoft
+                    : AppColors.blueSoft;
+
+            final purpleBg = isDark
+                ? AppColors.purple.withOpacity(0.18)
+                : AppColors.purpleSoft;
 
             return ListView(
               physics: const BouncingScrollPhysics(),
@@ -244,7 +286,7 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
                 // TASK IDENTITY
                 // =================================
 
-                SoftCard(
+                _DetailCard(
                   padding: const EdgeInsets.all(18),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -271,45 +313,36 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
                             label: task.isDone
                                 ? 'Selesai'
                                 : 'Belum selesai',
-                            color: task.isDone
-                                ? AppColors.green
-                                : AppColors.primary,
-                            background: task.isDone
-                                ? AppColors.greenSoft
-                                : AppColors.blueSoft,
+                            color: statusColor,
+                            background: statusBg,
                           ),
                         ],
                       ),
-
                       const SizedBox(height: 16),
-
                       Text(
                         task.title,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 21,
                           fontWeight: FontWeight.w800,
-                          color: AppColors.ink,
+                          color: textColor,
                           height: 1.3,
                         ),
                       ),
-
                       const SizedBox(height: 13),
-
                       Wrap(
                         spacing: 7,
                         runSpacing: 7,
                         children: [
                           InfoPill(
                             label: priorityLabel(task.priorityCategory),
-                            color: priorityColor(task.priorityCategory),
-                            background:
-                                priorityBackground(task.priorityCategory),
+                            color: priorityTextColor,
+                            background: priorityBg,
                             icon: Icons.flag_rounded,
                           ),
                           InfoPill(
                             label: 'Kompleksitas ${task.complexity}',
                             color: AppColors.purple,
-                            background: AppColors.purpleSoft,
+                            background: purpleBg,
                             icon: Icons.layers_rounded,
                           ),
                         ],
@@ -324,13 +357,10 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
                 // DEADLINE
                 // =================================
 
-                const SectionHeading(
-                  title: 'Deadline tugas',
-                ),
-
+                _DetailSectionHeading(title: 'Deadline tugas'),
                 const SizedBox(height: 11),
 
-                SoftCard(
+                _DetailCard(
                   padding: const EdgeInsets.all(16),
                   child: Column(
                     children: [
@@ -340,56 +370,47 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
                             width: 45,
                             height: 45,
                             decoration: BoxDecoration(
-                              color: task.isOverdue
-                                  ? AppColors.redSoft
-                                  : AppColors.blueSoft,
+                              color: deadlineBg,
                               borderRadius: BorderRadius.circular(14),
                             ),
                             child: Icon(
                               Icons.calendar_month_rounded,
-                              color: task.isOverdue
-                                  ? AppColors.red
-                                  : AppColors.primary,
+                              color: deadlineColor,
                               size: 22,
                             ),
                           ),
-
                           const SizedBox(width: 12),
-
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
                                   _formatDate(task.deadline),
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 13,
                                     fontWeight: FontWeight.w800,
-                                    color: AppColors.ink,
+                                    color: textColor,
                                   ),
                                 ),
                                 const SizedBox(height: 4),
                                 Text(
                                   '${_formatTime(task.deadline)} WIB',
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 11,
-                                    color: AppColors.muted,
+                                    color: mutedColor,
                                   ),
                                 ),
                               ],
                             ),
                           ),
-
-                          const Icon(
+                          Icon(
                             Icons.access_time_rounded,
-                            color: AppColors.muted,
+                            color: mutedColor,
                             size: 19,
                           ),
                         ],
                       ),
-
                       const SizedBox(height: 15),
-
                       Container(
                         width: double.infinity,
                         padding: const EdgeInsets.symmetric(
@@ -397,9 +418,7 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
                           vertical: 11,
                         ),
                         decoration: BoxDecoration(
-                          color: task.isOverdue
-                              ? AppColors.redSoft
-                              : AppColors.blueSoft,
+                          color: deadlineBg,
                           borderRadius: BorderRadius.circular(13),
                         ),
                         child: Row(
@@ -408,9 +427,7 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
                               task.isOverdue
                                   ? Icons.warning_amber_rounded
                                   : Icons.hourglass_bottom_rounded,
-                              color: task.isOverdue
-                                  ? AppColors.red
-                                  : AppColors.primary,
+                              color: deadlineColor,
                               size: 17,
                             ),
                             const SizedBox(width: 8),
@@ -420,9 +437,7 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
                                 style: TextStyle(
                                   fontSize: 11,
                                   fontWeight: FontWeight.w700,
-                                  color: task.isOverdue
-                                      ? AppColors.red
-                                      : AppColors.primary,
+                                  color: deadlineColor,
                                 ),
                               ),
                             ),
@@ -439,13 +454,10 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
                 // TASK PRIORITY
                 // =================================
 
-                const SectionHeading(
-                  title: 'Analisis prioritas',
-                ),
-
+                _DetailSectionHeading(title: 'Analisis prioritas'),
                 const SizedBox(height: 11),
 
-                SoftCard(
+                _DetailCard(
                   padding: const EdgeInsets.all(17),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -456,9 +468,7 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
                           vertical: 9,
                         ),
                         decoration: BoxDecoration(
-                          color: priorityBackground(
-                            task.priorityCategory,
-                          ),
+                          color: priorityBg,
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Row(
@@ -467,9 +477,7 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
                             Icon(
                               Icons.flag_rounded,
                               size: 17,
-                              color: priorityColor(
-                                task.priorityCategory,
-                              ),
+                              color: priorityTextColor,
                             ),
                             const SizedBox(width: 7),
                             Text(
@@ -477,28 +485,22 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
                               style: TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w800,
-                                color: priorityColor(
-                                  task.priorityCategory,
-                                ),
+                                color: priorityTextColor,
                               ),
                             ),
                           ],
                         ),
                       ),
-
                       const SizedBox(height: 12),
-
                       Text(
                         _priorityDescription(task),
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12,
-                          color: AppColors.muted,
+                          color: mutedColor,
                           height: 1.6,
                         ),
                       ),
-
                       const SizedBox(height: 17),
-
                       _DetailInfoRow(
                         icon: Icons.star_outline_rounded,
                         label: 'Kepentingan',
@@ -506,12 +508,10 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
                             ? 'Penting'
                             : 'Tidak terlalu penting',
                       ),
-
-                      const Divider(
+                      Divider(
                         height: 21,
-                        color: AppColors.border,
+                        color: borderColor,
                       ),
-
                       _DetailInfoRow(
                         icon: Icons.bolt_rounded,
                         label: 'Urgensi',
@@ -519,23 +519,19 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
                             ? 'Mendesak'
                             : 'Tidak mendesak',
                       ),
-
-                      const Divider(
+                      Divider(
                         height: 21,
-                        color: AppColors.border,
+                        color: borderColor,
                       ),
-
                       _DetailInfoRow(
                         icon: Icons.layers_outlined,
                         label: 'Kompleksitas',
                         value: task.complexity,
                       ),
-
-                      const Divider(
+                      Divider(
                         height: 21,
-                        color: AppColors.border,
+                        color: borderColor,
                       ),
-
                       _DetailInfoRow(
                         icon: Icons.battery_charging_full_rounded,
                         label: 'Kebutuhan energi',
@@ -551,13 +547,10 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
                 // DESCRIPTION
                 // =================================
 
-                const SectionHeading(
-                  title: 'Deskripsi tugas',
-                ),
-
+                _DetailSectionHeading(title: 'Deskripsi tugas'),
                 const SizedBox(height: 11),
 
-                SoftCard(
+                _DetailCard(
                   padding: const EdgeInsets.all(17),
                   child: Text(
                     task.description.trim().isEmpty
@@ -566,8 +559,8 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
                     style: TextStyle(
                       fontSize: 12,
                       color: task.description.trim().isEmpty
-                          ? AppColors.muted
-                          : AppColors.ink,
+                          ? mutedColor
+                          : textColor,
                       height: 1.7,
                     ),
                   ),
@@ -611,8 +604,8 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
                     ),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: AppColors.primary,
-                      side: const BorderSide(
-                        color: AppColors.border,
+                      side: BorderSide(
+                        color: borderColor,
                       ),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(16),
@@ -650,6 +643,63 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
 }
 
 // =============================================
+// DETAIL CARD
+// =============================================
+
+class _DetailCard extends StatelessWidget {
+  const _DetailCard({
+    required this.padding,
+    required this.child,
+  });
+
+  final EdgeInsets padding;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
+    return Container(
+      padding: padding,
+      decoration: BoxDecoration(
+        color: colors.surface,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: colors.outlineVariant,
+        ),
+      ),
+      child: child,
+    );
+  }
+}
+
+// =============================================
+// DETAIL SECTION HEADING
+// =============================================
+
+class _DetailSectionHeading extends StatelessWidget {
+  const _DetailSectionHeading({
+    required this.title,
+  });
+
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
+    return Text(
+      title,
+      style: TextStyle(
+        fontSize: 16,
+        fontWeight: FontWeight.w800,
+        color: colors.onSurface,
+      ),
+    );
+  }
+}
+
+// =============================================
 // DETAIL INFO ROW
 // =============================================
 
@@ -666,20 +716,22 @@ class _DetailInfoRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
     return Row(
       children: [
         Icon(
           icon,
           size: 18,
-          color: AppColors.muted,
+          color: colors.onSurfaceVariant,
         ),
         const SizedBox(width: 10),
         Expanded(
           child: Text(
             label,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 12,
-              color: AppColors.muted,
+              color: colors.onSurfaceVariant,
             ),
           ),
         ),
@@ -687,10 +739,10 @@ class _DetailInfoRow extends StatelessWidget {
           child: Text(
             value,
             textAlign: TextAlign.end,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w700,
-              color: AppColors.ink,
+              color: colors.onSurface,
             ),
           ),
         ),
