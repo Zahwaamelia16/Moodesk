@@ -476,9 +476,17 @@ class _ProfileIdentityCard extends StatelessWidget {
     final isDark = MoodeskThemeColors.isDark(context);
     final colors = Theme.of(context).colorScheme;
 
-    return SizedBox(
-      width: double.infinity,
-      height:340,
+    final textScale = MediaQuery.textScalerOf(context).scale(1.0);
+
+    final extraHeight = ((textScale - 1.0) * 80)
+        .clamp(0.0, 64.0)
+        .toDouble();
+
+    final cardHeight = 352.0 + extraHeight;
+
+return SizedBox(
+  width: double.infinity,
+  height: cardHeight,
       child: Stack(
         clipBehavior: Clip.none,
         children: [
@@ -565,8 +573,9 @@ class _ProfileIdentityCard extends StatelessWidget {
                   top: Radius.circular(34),
                 ),
               ),
-              padding: const EdgeInsets.fromLTRB(20, 64, 20, 8),
+              padding: const EdgeInsets.fromLTRB(20, 64, 20, 12),
               child: Column(
+                mainAxisSize: MainAxisSize.min,
                 mainAxisAlignment: MainAxisAlignment.start,
                 children: [
                   Text(
@@ -809,8 +818,7 @@ class _ReminderTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    final isDark = MoodeskThemeColors.isDark(context);
+final colors = Theme.of(context).colorScheme;
 
     return Padding(
       padding: const EdgeInsets.symmetric(
@@ -864,14 +872,14 @@ class _ReminderTile extends StatelessWidget {
             ),
           ),
 
-          Switch(
-            value: isDark,
-            onChanged: ThemeController.instance.setDarkMode,
-            activeColor: Colors.white,
-            activeTrackColor: AppColors.primary,
-            inactiveThumbColor: Colors.white,
-            inactiveTrackColor: AppColors.energyInactive,
-          ),
+        Switch(
+          value: enabled,
+          onChanged: onChanged,
+          activeColor: Colors.white,
+          activeTrackColor: AppColors.primary,
+          inactiveThumbColor: Colors.white,
+          inactiveTrackColor: AppColors.energyInactive,
+        ),
         ],
       ),
     );

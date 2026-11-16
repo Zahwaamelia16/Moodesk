@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 import '../core/moodesk_controller.dart';
@@ -6,7 +5,11 @@ import '../models/task.dart';
 import '../widgets/moodesk_widgets.dart';
 
 class TaskFormScreen extends StatefulWidget {
-  const TaskFormScreen({super.key, required this.controller, this.task});
+  const TaskFormScreen({
+    super.key,
+    required this.controller,
+    this.task,
+  });
 
   final MoodeskController controller;
   final Task? task;
@@ -17,9 +20,11 @@ class TaskFormScreen extends StatefulWidget {
 
 class _TaskFormScreenState extends State<TaskFormScreen> {
   final _formKey = GlobalKey<FormState>();
+
   late final TextEditingController _titleController;
   late final TextEditingController _subjectController;
   late final TextEditingController _descriptionController;
+
   late DateTime _deadline;
   late bool _isImportant;
   late String _complexity;
@@ -30,11 +35,23 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
   @override
   void initState() {
     super.initState();
+
     final task = widget.task;
-    _titleController = TextEditingController(text: task?.title ?? '');
-    _subjectController = TextEditingController(text: task?.subject ?? '');
-    _descriptionController = TextEditingController(text: task?.description ?? '');
+
+    _titleController = TextEditingController(
+      text: task?.title ?? '',
+    );
+
+    _subjectController = TextEditingController(
+      text: task?.subject ?? '',
+    );
+
+    _descriptionController = TextEditingController(
+      text: task?.description ?? '',
+    );
+
     _deadline = task?.deadline ?? DateTime.now().add(const Duration(days: 1));
+
     _isImportant = task?.isImportant ?? true;
     _complexity = task?.complexity ?? 'Sedang';
     _energyNeeded = task?.energyNeeded ?? 'Sedang';
@@ -48,26 +65,112 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
     super.dispose();
   }
 
+  // =========================
+  // INPUT DECORATION
+  // =========================
+
+  InputDecoration _inputDecoration(
+    BuildContext context, {
+    String? hint,
+  }) {
+    final colors = Theme.of(context).colorScheme;
+
+    return InputDecoration(
+      hintText: hint,
+      hintStyle: TextStyle(
+        color: colors.onSurfaceVariant.withOpacity(0.7),
+        fontSize: 14,
+        fontWeight: FontWeight.w400,
+      ),
+      filled: true,
+      fillColor: colors.surfaceContainerLow,
+      contentPadding: const EdgeInsets.symmetric(
+        horizontal: 15,
+        vertical: 16,
+      ),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: BorderSide(color: colors.outlineVariant),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: BorderSide(color: colors.outlineVariant),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: const BorderSide(
+          color: AppColors.primary,
+          width: 1.5,
+        ),
+      ),
+      errorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: BorderSide(color: colors.error),
+      ),
+      focusedErrorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: BorderSide(
+          color: colors.error,
+          width: 1.5,
+        ),
+      ),
+    );
+  }
+
+  // =========================
+  // DEADLINE
+  // =========================
+
   Future<void> _selectDeadline() async {
     final selected = await showDatePicker(
       context: context,
       initialDate: _deadline,
-      firstDate: DateTime.now().subtract(const Duration(days: 365)),
-      lastDate: DateTime.now().add(const Duration(days: 730)),
-      builder: (context, child) => Theme(data: Theme.of(context).copyWith(colorScheme: Theme.of(context).colorScheme.copyWith(primary: AppColors.primary)), child: child!),
+      firstDate: DateTime.now().subtract(
+        const Duration(days: 365),
+      ),
+      lastDate: DateTime.now().add(
+        const Duration(days: 730),
+      ),
+      builder: (context, child) {
+        return Theme(
+          data: Theme.of(context).copyWith(
+            colorScheme: Theme.of(context).colorScheme.copyWith(
+                  primary: AppColors.primary,
+                ),
+          ),
+          child: child!,
+        );
+      },
     );
+
     if (selected != null) {
-      setState(() => _deadline = DateTime(selected.year, selected.month, selected.day, 23, 59));
+      setState(() {
+        _deadline = DateTime(
+          selected.year,
+          selected.month,
+          selected.day,
+          23,
+          59,
+        );
+      });
     }
   }
 
+  // =========================
+  // SAVE TASK
+  // =========================
+
   void _save() {
     if (!_formKey.currentState!.validate()) return;
+
     final oldTask = widget.task;
+
     final task = Task(
       id: oldTask?.id ?? DateTime.now().microsecondsSinceEpoch.toString(),
       title: _titleController.text.trim(),
-      subject: _subjectController.text.trim().isEmpty ? 'Umum' : _subjectController.text.trim(),
+      subject: _subjectController.text.trim().isEmpty
+          ? 'Umum'
+          : _subjectController.text.trim(),
       description: _descriptionController.text.trim(),
       deadline: _deadline,
       isImportant: _isImportant,
@@ -75,25 +178,34 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
       energyNeeded: _energyNeeded,
       isDone: oldTask?.isDone ?? false,
     );
+
     if (_isEditing) {
       widget.controller.updateTask(task);
     } else {
       widget.controller.addTask(task);
     }
+
     Navigator.of(context).pop();
   }
 
+  // =========================
+  // BUILD SCREEN
+  // =========================
+
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
     return Scaffold(
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
         title: Text(_isEditing ? 'Ubah Tugas' : 'Tambah Tugas'),
         leading: IconButton(
           onPressed: () => Navigator.pop(context),
-          icon: const Icon(
+          icon: Icon(
             Icons.arrow_back_ios_new_rounded,
             size: 19,
-            color: AppColors.ink,
+            color: colors.onSurface,
           ),
         ),
       ),
@@ -101,62 +213,250 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
         child: Form(
           key: _formKey,
           child: ListView(
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
             children: [
-              const Text('Lengkapi detail tugasmu supaya Moodesk bisa membantu menentukan prioritas.', style: TextStyle(color: AppColors.muted, height: 1.45, fontSize: 12)),
+              // INTRODUCTION
+              Text(
+                'Lengkapi detail tugasmu supaya Moodesk bisa membantu menentukan prioritas.',
+                style: TextStyle(
+                  color: colors.onSurfaceVariant,
+                  fontSize: 13,
+                  height: 1.5,
+                ),
+              ),
+
               const SizedBox(height: 20),
-              _FieldLabel('Nama tugas *'),
-              TextFormField(
-                controller: _titleController,
-                textCapitalization: TextCapitalization.sentences,
-                decoration: const InputDecoration(hintText: 'Contoh: Menyelesaikan laporan praktikum'),
-                validator: (value) => value == null || value.trim().isEmpty ? 'Nama tugas harus diisi.' : null,
-              ),
-              const SizedBox(height: 16),
-              _FieldLabel('Mata kuliah / kategori'),
-              TextFormField(controller: _subjectController, textCapitalization: TextCapitalization.words, decoration: const InputDecoration(hintText: 'Contoh: Pemrograman Mobile')),
-              const SizedBox(height: 16),
-              _FieldLabel('Deskripsi (opsional)'),
-              TextFormField(controller: _descriptionController, maxLines: 3, textCapitalization: TextCapitalization.sentences, decoration: const InputDecoration(hintText: 'Tambahkan catatan singkat tentang tugas...')),
-              const SizedBox(height: 16),
-              _FieldLabel('Deadline *'),
-              InkWell(
-                onTap: _selectDeadline,
-                borderRadius: BorderRadius.circular(15),
-                child: InputDecorator(
-                  decoration: const InputDecoration(prefixIcon: Icon(Icons.calendar_month_rounded, color: AppColors.primary), suffixIcon: Icon(Icons.keyboard_arrow_down_rounded)),
-                  child: Text(formatShortDate(_deadline), style: const TextStyle(color: AppColors.ink, fontWeight: FontWeight.w700)),
+
+              // =========================
+              // CARD DETAIL TUGAS
+              // =========================
+
+              _SectionCard(
+                icon: Icons.assignment_outlined,
+                title: 'Detail Tugas',
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _FieldLabel('Nama tugas *'),
+                    TextFormField(
+                      controller: _titleController,
+                      textCapitalization: TextCapitalization.sentences,
+                      textInputAction: TextInputAction.next,
+                      scrollPadding: const EdgeInsets.only(bottom: 120),
+                      style: TextStyle(
+                        color: colors.onSurface,
+                        fontSize: 15,
+                      ),
+                      decoration: _inputDecoration(
+                        context,
+                        hint: 'Contoh: Menyelesaikan laporan...',
+                      ),
+                      validator: (value) {
+                        if (value == null || value.trim().isEmpty) {
+                          return 'Nama tugas harus diisi.';
+                        }
+                        return null;
+                      },
+                    ),
+                    const SizedBox(height: 17),
+                    _FieldLabel('Mata kuliah / kategori'),
+                    TextFormField(
+                      controller: _subjectController,
+                      textCapitalization: TextCapitalization.words,
+                      textInputAction: TextInputAction.next,
+                      scrollPadding: const EdgeInsets.only(bottom: 120),
+                      style: TextStyle(
+                        color: colors.onSurface,
+                        fontSize: 15,
+                      ),
+                      decoration: _inputDecoration(
+                        context,
+                        hint: 'Contoh: Pemrograman Mobile',
+                      ),
+                    ),
+                    const SizedBox(height: 17),
+                    _FieldLabel('Deskripsi (opsional)'),
+                    TextFormField(
+                      controller: _descriptionController,
+                      maxLines: 3,
+                      minLines: 3,
+                      textCapitalization: TextCapitalization.sentences,
+                      style: TextStyle(
+                        color: colors.onSurface,
+                        fontSize: 15,
+                      ),
+                      scrollPadding: const EdgeInsets.only(bottom: 120),
+                      decoration: _inputDecoration(
+                        context,
+                        hint: 'Tambahkan catatan singkat tentang tugas...',
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              const SizedBox(height: 17),
-              _FieldLabel('Kompleksitas tugas'),
-              DropdownButtonFormField<String>(
-                value: _complexity,
-                decoration: const InputDecoration(),
-                items: const ['Rendah', 'Sedang', 'Tinggi'].map((value) => DropdownMenuItem(value: value, child: Text(value))).toList(),
-                onChanged: (value) => setState(() => _complexity = value ?? 'Sedang'),
-              ),
+
               const SizedBox(height: 16),
-              _FieldLabel('Perkiraan energi yang dibutuhkan'),
-              DropdownButtonFormField<String>(
-                value: _energyNeeded,
-                decoration: const InputDecoration(),
-                items: const ['Rendah', 'Sedang', 'Tinggi'].map((value) => DropdownMenuItem(value: value, child: Text(value))).toList(),
-                onChanged: (value) => setState(() => _energyNeeded = value ?? 'Sedang'),
-              ),
-              const SizedBox(height: 14),
-              Container(
-                decoration: BoxDecoration(color: Colors.white, border: Border.all(color: AppColors.border), borderRadius: BorderRadius.circular(16)),
-                child: SwitchListTile(
-                  value: _isImportant,
-                  onChanged: (value) => setState(() => _isImportant = value),
-                  activeColor: AppColors.primary,
-                  title: const Text('Tugas penting', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13, color: AppColors.ink)),
-                  subtitle: const Text('Tandai jika tugas ini memiliki dampak atau nilai penting.', style: TextStyle(fontSize: 10, color: AppColors.muted)),
+
+              // =========================
+              // CARD PENGATURAN PRIORITAS
+              // =========================
+
+              _SectionCard(
+                icon: Icons.tune_rounded,
+                title: 'Pengaturan Prioritas',
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _FieldLabel('Deadline *'),
+
+                    InkWell(
+                      onTap: _selectDeadline,
+                      borderRadius: BorderRadius.circular(14),
+                      child: Container(
+                        height: 56,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 15,
+                        ),
+                        decoration: BoxDecoration(
+                          color: colors.surfaceContainerLow,
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(
+                            color: colors.outlineVariant,
+                          ),
+                        ),
+                        child: Row(
+                          children: [
+                            const Icon(
+                              Icons.calendar_month_rounded,
+                              color: AppColors.primary,
+                              size: 21,
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Text(
+                                formatShortDate(_deadline),
+                                style: TextStyle(
+                                  color: colors.onSurface,
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                            Icon(
+                              Icons.keyboard_arrow_down_rounded,
+                              color: colors.onSurfaceVariant,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+
+                    const SizedBox(height: 18),
+
+                    // KOMPLEKSITAS DAN ENERGI
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              _FieldLabel('Kompleksitas'),
+                              DropdownButtonFormField<String>(
+                                initialValue: _complexity,
+                                isExpanded: true,
+                                decoration: _inputDecoration(context),
+                                style: TextStyle(
+                                  color: colors.onSurface,
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                                items: const [
+                                  'Rendah',
+                                  'Sedang',
+                                  'Tinggi',
+                                ].map((value) {
+                                  return DropdownMenuItem<String>(
+                                    value: value,
+                                    child: Text(value),
+                                  );
+                                }).toList(),
+                                onChanged: (value) {
+                                  setState(() {
+                                    _complexity = value ?? 'Sedang';
+                                  });
+                                },
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              _FieldLabel('Energi dibutuhkan'),
+                              DropdownButtonFormField<String>(
+                                initialValue: _energyNeeded,
+                                isExpanded: true,
+                                decoration: _inputDecoration(context),
+                                style: TextStyle(
+                                  color: colors.onSurface,
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                                items: const [
+                                  'Rendah',
+                                  'Sedang',
+                                  'Tinggi',
+                                ].map((value) {
+                                  return DropdownMenuItem<String>(
+                                    value: value,
+                                    child: Text(value),
+                                  );
+                                }).toList(),
+                                onChanged: (value) {
+                                  setState(() {
+                                    _energyNeeded = value ?? 'Sedang';
+                                  });
+                                },
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
               ),
-              const SizedBox(height: 23),
-              PrimaryButton(label: _isEditing ? 'Simpan Perubahan' : 'Simpan Tugas', icon: Icons.check_rounded, onPressed: _save),
+
+              const SizedBox(height: 16),
+
+              // =========================
+              // TUGAS PENTING
+              // =========================
+
+              _ImportantTaskCard(
+                value: _isImportant,
+                onChanged: (value) {
+                  setState(() {
+                    _isImportant = value;
+                  });
+                },
+              ),
+
+              const SizedBox(height: 22),
+
+              // =========================
+              // SAVE BUTTON
+              // =========================
+
+              PrimaryButton(
+                label: _isEditing ? 'Simpan Perubahan' : 'Simpan Tugas',
+                icon: Icons.check_rounded,
+                onPressed: _save,
+              ),
             ],
           ),
         ),
@@ -165,15 +465,184 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
   }
 }
 
+// =====================================
+// SECTION CARD
+// =====================================
+
+class _SectionCard extends StatelessWidget {
+  const _SectionCard({
+    required this.icon,
+    required this.title,
+    required this.child,
+  });
+
+  final IconData icon;
+  final String title;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: colors.surface,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: colors.outlineVariant.withOpacity(0.7),
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.025),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 36,
+                height: 36,
+                decoration: BoxDecoration(
+                  color: AppColors.primary.withOpacity(0.10),
+                  borderRadius: BorderRadius.circular(11),
+                ),
+                child: Icon(
+                  icon,
+                  color: AppColors.primary,
+                  size: 20,
+                ),
+              ),
+              const SizedBox(width: 11),
+              Text(
+                title,
+                style: TextStyle(
+                  color: colors.onSurface,
+                  fontSize: 15,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 20),
+          child,
+        ],
+      ),
+    );
+  }
+}
+
+// =====================================
+// IMPORTANT TASK CARD
+// =====================================
+
+class _ImportantTaskCard extends StatelessWidget {
+  const _ImportantTaskCard({
+    required this.value,
+    required this.onChanged,
+  });
+
+  final bool value;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 200),
+      padding: const EdgeInsets.symmetric(
+        horizontal: 15,
+        vertical: 13,
+      ),
+      decoration: BoxDecoration(
+        color: value ? AppColors.primary.withOpacity(0.07) : colors.surface,
+        borderRadius: BorderRadius.circular(17),
+        border: Border.all(
+          color: value
+              ? AppColors.primary.withOpacity(0.30)
+              : colors.outlineVariant,
+        ),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              color: AppColors.primary.withOpacity(0.10),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: const Icon(
+              Icons.star_rounded,
+              color: AppColors.primary,
+              size: 22,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Tugas Penting',
+                  style: TextStyle(
+                    color: colors.onSurface,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  'Tugas dengan dampak atau nilai penting.',
+                  style: TextStyle(
+                    color: colors.onSurfaceVariant,
+                    fontSize: 11,
+                    height: 1.35,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Switch(
+            value: value,
+            onChanged: onChanged,
+            activeColor: AppColors.primary,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// =====================================
+// FIELD LABEL
+// =====================================
+
 class _FieldLabel extends StatelessWidget {
   const _FieldLabel(this.label);
+
   final String label;
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
-      child: Text(label, style: const TextStyle(fontSize: 12, color: AppColors.ink, fontWeight: FontWeight.w800)),
+      child: Text(
+        label,
+        style: TextStyle(
+          fontSize: 13,
+          color: colors.onSurface,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
     );
   }
 }
