@@ -1,3 +1,4 @@
+
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
@@ -80,6 +81,7 @@ class _LoginRegisterScreenState extends State<LoginRegisterScreen>
     _nameController.dispose();
     _emailController.dispose();
     _passwordController.dispose();
+
     super.dispose();
   }
 
@@ -106,6 +108,7 @@ class _LoginRegisterScreenState extends State<LoginRegisterScreen>
     if (value == null || value.trim().isEmpty) {
       return 'Nama lengkap wajib diisi';
     }
+
     return null;
   }
 
@@ -677,42 +680,46 @@ class _LoginRegisterScreenState extends State<LoginRegisterScreen>
 
   @override
   Widget build(BuildContext context) {
+    // resizeToAvoidBottomInset false menjaga ukuran area body
+    // agar header dan maskot tidak ikut bergeser saat keyboard muncul.
+    final keyboardInset = MediaQuery.of(context).viewInsets.bottom;
+
     return Scaffold(
       backgroundColor: AppColors.background,
       resizeToAvoidBottomInset: false,
       body: SafeArea(
         child: LayoutBuilder(
           builder: (context, constraints) {
-          // Tinggi hero mengikuti tinggi layar.
-          final headerHeight =
-              (constraints.maxHeight * 0.40)
-                  .clamp(230.0, 320.0)
-                  .toDouble();
+            // Header menyesuaikan tinggi layar.
+            final headerHeight = (constraints.maxHeight * 0.40)
+                .clamp(230.0, 320.0)
+                .toDouble();
 
-          // Ukuran maskot mengikuti lebar layar.
-          final mascotHeight =
-              (constraints.maxWidth * 0.52)
-                  .clamp(145.0, 195.0)
-                  .toDouble();
+            // Maskot menyesuaikan lebar layar.
+            final mascotHeight = (constraints.maxWidth * 0.52)
+                .clamp(145.0, 195.0)
+                .toDouble();
 
-          final panelTop = headerHeight - 30;
+            // Posisi panel saat keyboard tertutup.
+            final panelTop = headerHeight - 30;
 
-          // Tinggi keyboard saat terbuka.
-          final keyboardInset =
-              MediaQuery.of(context).viewInsets.bottom;
+            // Batas tertinggi panel ketika keyboard muncul.
+            final minPanelTop =
+                (headerHeight * 0.55).clamp(125.0, 175.0).toDouble();
 
-          // Panel bergerak naik secara bertahap.
-          final minPanelTop =
-              (headerHeight * 0.55).clamp(125.0, 175.0).toDouble();
-
-          final keyboardPanelTop =
-              (panelTop - keyboardInset * 0.35)
-                  .clamp(minPanelTop, panelTop)
-                  .toDouble();
+            // Panel naik mengikuti keyboard, tetapi tidak melewati
+            // batas minimum agar header dan maskot tetap terlihat.
+            final keyboardPanelTop = (panelTop - keyboardInset * 0.35)
+                .clamp(minPanelTop, panelTop)
+                .toDouble();
 
             return Stack(
+              clipBehavior: Clip.hardEdge,
               children: [
+                // =========================
                 // HEADER BIRU
+                // =========================
+
                 Positioned(
                   top: 0,
                   left: 0,
@@ -721,7 +728,11 @@ class _LoginRegisterScreenState extends State<LoginRegisterScreen>
                   child: _AuthHeader(isLogin: _isLogin),
                 ),
 
-                // ILUSTRASI MOODESK DENGAN ANIMASI
+                // =========================
+                // MASKOT MOODESK
+                // POSISI TETAP SAAT KEYBOARD MUNCUL
+                // =========================
+
                 Positioned(
                   top: headerHeight - mascotHeight,
                   left: 0,
@@ -733,18 +744,20 @@ class _LoginRegisterScreenState extends State<LoginRegisterScreen>
                         animation: _heroAnimation,
                         child: Image.asset(
                           'assets/images/icon.png',
-                            width: constraints.maxWidth * 0.94,
-                            height: mascotHeight,
+                          width: constraints.maxWidth * 0.94,
+                          height: mascotHeight,
                           fit: BoxFit.contain,
                           errorBuilder: (context, error, stackTrace) {
                             return const SizedBox.shrink();
                           },
                         ),
                         builder: (context, child) {
+                          // Animasi masuk dari bawah.
                           final entry = Curves.easeOutCubic.transform(
                             _entryController.value,
                           );
 
+                          // Animasi floating dan sway.
                           final sway = math.sin(
                             _floatController.value * math.pi * 2,
                           );
@@ -771,14 +784,18 @@ class _LoginRegisterScreenState extends State<LoginRegisterScreen>
                   ),
                 ),
 
-              // PANEL PUTIH
-              AnimatedPositioned(
-                duration: const Duration(milliseconds: 260),
-                curve: Curves.easeOutCubic,
-                top: keyboardPanelTop,
-                left: 0,
-                right: 0,
-                bottom: keyboardInset,
+                // =========================
+                // PANEL PUTIH
+                // BERGERAK NAIK SAAT KEYBOARD MUNCUL
+                // =========================
+
+                AnimatedPositioned(
+                  duration: const Duration(milliseconds: 260),
+                  curve: Curves.easeOutCubic,
+                  top: keyboardPanelTop,
+                  left: 0,
+                  right: 0,
+                  bottom: keyboardInset,
                   child: Container(
                     decoration: const BoxDecoration(
                       color: Colors.white,
@@ -794,7 +811,10 @@ class _LoginRegisterScreenState extends State<LoginRegisterScreen>
                       keyboardDismissBehavior:
                           ScrollViewKeyboardDismissBehavior.onDrag,
                       padding: const EdgeInsets.fromLTRB(
-                        24, 27, 24, 32,
+                        24,
+                        27,
+                        24,
+                        32,
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -804,9 +824,7 @@ class _LoginRegisterScreenState extends State<LoginRegisterScreen>
                           Form(
                             key: _formKey,
                             child: AnimatedSwitcher(
-                              duration: const Duration(
-                                milliseconds: 220,
-                              ),
+                              duration: const Duration(milliseconds: 220),
                               child: _isLogin
                                   ? KeyedSubtree(
                                       key: const ValueKey('login'),
@@ -945,9 +963,7 @@ class _AuthHeader extends StatelessWidget {
                     ),
                   ],
                 ),
-
                 const SizedBox(height: 28),
-
                 Text(
                   isLogin
                       ? 'SELAMAT DATANG'
@@ -959,9 +975,7 @@ class _AuthHeader extends StatelessWidget {
                     letterSpacing: 1.7,
                   ),
                 ),
-
                 const SizedBox(height: 11),
-
                 Text(
                   isLogin
                       ? 'Halo, kembali lagi!'
@@ -973,9 +987,7 @@ class _AuthHeader extends StatelessWidget {
                     letterSpacing: -0.8,
                   ),
                 ),
-
                 const SizedBox(height: 9),
-
                 SizedBox(
                   width: 255,
                   child: Text(
