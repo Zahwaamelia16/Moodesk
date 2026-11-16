@@ -83,8 +83,8 @@ class HomeScreen extends StatelessWidget {
                 // GREETING
                 Text(
                   _getGreeting(),
-                  style: const TextStyle(
-                    color: AppColors.muted,
+                  style: TextStyle(
+                    color: MoodeskThemeColors.muted(context),
                     fontSize: _HomeTypography.greeting,
                     fontWeight: FontWeight.w500,
                   ),
@@ -92,10 +92,10 @@ class HomeScreen extends StatelessWidget {
 
                 const SizedBox(height: 5),
 
-                const Text(
+                Text(
                   'Hai, mahasiswa! 👋',
                   style: TextStyle(
-                    color: AppColors.ink,
+                    color: MoodeskThemeColors.text(context),
                     fontSize: _HomeTypography.pageTitle,
                     fontWeight: FontWeight.w800,
                     letterSpacing: -0.9,
@@ -105,10 +105,10 @@ class HomeScreen extends StatelessWidget {
 
                 const SizedBox(height: 8),
 
-                const Text(
+                Text(
                   'Yuk, susun prioritas dan jalani harimu dengan lebih terarah.',
                   style: TextStyle(
-                    color: AppColors.muted,
+                    color: MoodeskThemeColors.muted(context),
                     fontSize: _HomeTypography.body,
                     height: 1.5,
                   ),
@@ -202,9 +202,9 @@ class HomeScreen extends StatelessWidget {
                       vertical: 4,
                     ),
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: MoodeskThemeColors.surface(context),
                       borderRadius: BorderRadius.circular(21),
-                      border: Border.all(color: AppColors.border),
+                      border: Border.all(color: MoodeskThemeColors.border(context)),
                     ),
                     child: Column(
                       children: [
@@ -266,10 +266,10 @@ class _HomeBrandHeader extends StatelessWidget {
 
         const SizedBox(width: 5),
 
-        const Text(
+        Text(
           'Moodesk',
           style: TextStyle(
-            color: AppColors.ink,
+            color: MoodeskThemeColors.text(context),
             fontSize: _HomeTypography.brand,
             fontWeight: FontWeight.w800,
             letterSpacing: -0.5,
@@ -351,8 +351,8 @@ class _HomeSectionHeading extends StatelessWidget {
             children: [
               Text(
                 title,
-                style: const TextStyle(
-                  color: AppColors.ink,
+                style: TextStyle(
+                  color: MoodeskThemeColors.text(context),
                   fontSize: _HomeTypography.sectionTitle,
                   fontWeight: FontWeight.w700,
                   letterSpacing: -0.35,
@@ -363,8 +363,8 @@ class _HomeSectionHeading extends StatelessWidget {
                 const SizedBox(height: 4),
                 Text(
                   subtitle!,
-                  style: const TextStyle(
-                    color: AppColors.muted,
+                  style: TextStyle(
+                    color: MoodeskThemeColors.muted(context),
                     fontSize: _HomeTypography.secondary,
                     height: 1.4,
                   ),
@@ -622,6 +622,9 @@ class _RecommendationCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final task = recommendation.task;
+    final textColor = MoodeskThemeColors.text(context);
+    final mutedColor = MoodeskThemeColors.muted(context);
+    final surfaceColor = MoodeskThemeColors.surface(context);
 
     final categoryColor = task.isOverdue
         ? AppColors.red
@@ -635,10 +638,10 @@ class _RecommendationCard extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(17),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: surfaceColor,
         borderRadius: BorderRadius.circular(22),
         border: Border.all(
-          color: AppColors.border,
+          color: MoodeskThemeColors.border(context),
         ),
         boxShadow: [
           BoxShadow(
@@ -708,8 +711,8 @@ class _RecommendationCard extends StatelessWidget {
           // TASK TITLE
           Text(
             task.title,
-            style: const TextStyle(
-              color: AppColors.ink,
+            style: TextStyle(
+              color: textColor,
               fontSize: 17,
               fontWeight: FontWeight.w800,
               height: 1.3,
@@ -721,8 +724,8 @@ class _RecommendationCard extends StatelessWidget {
 
           Text(
             task.subject,
-            style: const TextStyle(
-              color: AppColors.muted,
+            style: TextStyle(
+              color: mutedColor,
               fontSize: 12,
             ),
           ),
@@ -730,10 +733,10 @@ class _RecommendationCard extends StatelessWidget {
           const SizedBox(height: 17),
 
           // RECOMMENDATION REASON
-          const Text(
+          Text(
             'Kenapa tugas ini dipilih?',
             style: TextStyle(
-              color: AppColors.ink,
+              color: textColor,
               fontSize: 12,
               fontWeight: FontWeight.w700,
             ),
@@ -743,8 +746,8 @@ class _RecommendationCard extends StatelessWidget {
 
           Text(
             recommendation.reason,
-            style: const TextStyle(
-              color: AppColors.muted,
+            style: TextStyle(
+              color: mutedColor,
               fontSize: 12,
               height: 1.55,
             ),
@@ -757,7 +760,7 @@ class _RecommendationCard extends StatelessWidget {
             width: double.infinity,
             padding: const EdgeInsets.all(13),
             decoration: BoxDecoration(
-              color: AppColors.blueSoft,
+              color: MoodeskThemeColors.softBlue(context),
               borderRadius: BorderRadius.circular(15),
             ),
             child: Row(
@@ -788,8 +791,8 @@ class _RecommendationCard extends StatelessWidget {
 
                       Text(
                         recommendation.tip,
-                        style: const TextStyle(
-                          color: AppColors.ink,
+                        style: TextStyle(
+                          color: textColor,
                           fontSize: 12,
                           height: 1.5,
                         ),
@@ -1147,14 +1150,21 @@ class _UpcomingTaskRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isOverdue = task.isOverdue;
+    final textColor = MoodeskThemeColors.text(context);
+    final mutedColor = MoodeskThemeColors.muted(context);
+    final isDark = MoodeskThemeColors.isDark(context);
 
     final taskColor = isOverdue
         ? AppColors.red
         : AppColors.primary;
 
-    final taskBackground = isOverdue
+    final taskBackground = isDark
+    ? (isOverdue
+        ? const Color(0xFF4A2C35)
+        : const Color(0xFF263A5B))
+    : (isOverdue
         ? AppColors.redSoft
-        : AppColors.blueSoft;
+        : AppColors.blueSoft);
 
     return Material(
       color: Colors.transparent,
@@ -1166,9 +1176,9 @@ class _UpcomingTaskRow extends StatelessWidget {
           decoration: BoxDecoration(
             border: isLast
                 ? null
-                : const Border(
+                : Border(
                     bottom: BorderSide(
-                      color: AppColors.border,
+                      color: MoodeskThemeColors.border(context),
                       width: 0.8,
                     ),
                   ),
@@ -1203,8 +1213,8 @@ class _UpcomingTaskRow extends StatelessWidget {
                       task.title,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: AppColors.ink,
+                      style: TextStyle(
+                        color: textColor,
                         fontSize: 13,
                         fontWeight: FontWeight.w700,
                       ),
@@ -1244,8 +1254,8 @@ class _UpcomingTaskRow extends StatelessWidget {
 
                   Text(
                     isOverdue ? 'Terlewat' : 'Deadline',
-                    style: const TextStyle(
-                      color: AppColors.muted,
+                    style: TextStyle(
+                      color: mutedColor,
                       fontSize: 10,
                     ),
                   ),
@@ -1254,9 +1264,9 @@ class _UpcomingTaskRow extends StatelessWidget {
 
               const SizedBox(width: 3),
 
-              const Icon(
+              Icon(
                 Icons.chevron_right_rounded,
-                color: AppColors.muted,
+                color: mutedColor,
                 size: 19,
               ),
             ],

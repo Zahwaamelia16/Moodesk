@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 
 import '../core/moodesk_controller.dart';
+import '../core/theme_controller.dart';
 import '../widgets/moodesk_widgets.dart';
 import 'change_password_screen.dart';
 
@@ -39,22 +40,22 @@ class _ProfileScreenState extends State<ProfileScreen> {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(24),
         ),
-        title: const Text(
+        title: Text(
           'Edit profil',
           style: TextStyle(
             fontSize: 19,
             fontWeight: FontWeight.w800,
-            color: AppColors.ink,
+            color: MoodeskThemeColors.text(dialogContext),
           ),
         ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Text(
+            Text(
               'Perbarui informasi profilmu di sini.',
               style: TextStyle(
                 fontSize: 12,
-                color: AppColors.muted,
+                color: MoodeskThemeColors.muted(dialogContext),
               ),
             ),
 
@@ -85,9 +86,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext),
-            child: const Text(
+            child: Text(
               'Batal',
-              style: TextStyle(color: AppColors.muted),
+              style: TextStyle(color: MoodeskThemeColors.muted(dialogContext)),
             ),
           ),
           FilledButton(
@@ -145,22 +146,24 @@ class _ProfileScreenState extends State<ProfileScreen> {
       prefixIcon: Icon(
         icon,
         size: 19,
-        color: AppColors.muted,
+        color: MoodeskThemeColors.muted(context),
       ),
       filled: true,
-      fillColor: AppColors.background,
+      fillColor: MoodeskThemeColors.isDark(context)
+        ? Theme.of(context).colorScheme.surface
+        : AppColors.background,
       contentPadding: const EdgeInsets.symmetric(
         horizontal: 14,
         vertical: 15,
       ),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
-        borderSide: BorderSide.none,
+        borderSide: BorderSide(color: MoodeskThemeColors.border(context))
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(
-          color: AppColors.border,
+        borderSide: BorderSide(
+          color: MoodeskThemeColors.border(context),
         ),
       ),
       focusedBorder: OutlineInputBorder(
@@ -209,29 +212,29 @@ class _ProfileScreenState extends State<ProfileScreen> {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(24),
         ),
-        title: const Text(
+        title: Text(
           'Reset data demo?',
           style: TextStyle(
             fontSize: 18,
             fontWeight: FontWeight.w800,
-            color: AppColors.ink,
+            color: MoodeskThemeColors.text(dialogContext),
           ),
         ),
-        content: const Text(
+        content: Text(
           'Semua perubahan tugas dan check-in akan dikembalikan '
           'ke data contoh awal.',
           style: TextStyle(
             fontSize: 13,
-            color: AppColors.muted,
+            color: MoodeskThemeColors.muted(dialogContext),
             height: 1.5,
           ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text(
+            child: Text(
               'Batal',
-              style: TextStyle(color: AppColors.muted),
+              style: TextStyle(color: MoodeskThemeColors.muted(dialogContext)),
             ),
           ),
           FilledButton(
@@ -346,6 +349,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
                       const _MenuDivider(),
 
+                      // PENGATURAN MODE TAMPILAN
+                      const _ThemeModeTile(),
+
+                      const _MenuDivider(),
+
                       _ProfileMenuTile(
                         icon: Icons.info_outline_rounded,
                         title: 'Tentang Moodesk',
@@ -397,21 +405,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
                       const SizedBox(height: 3),
 
-                      const Text(
+                      Text(
                         'Smart Task Planner for Students',
                         style: TextStyle(
                           fontSize: 11,
-                          color: AppColors.muted,
+                          color: MoodeskThemeColors.muted(context),
                         ),
                       ),
 
                       const SizedBox(height: 5),
 
-                      const Text(
+                      Text(
                         'Version 1.0.0',
                         style: TextStyle(
                           fontSize: 10,
-                          color: AppColors.muted,
+                          color: MoodeskThemeColors.muted(context),
                         ),
                       ),
                     ],
@@ -465,6 +473,9 @@ class _ProfileIdentityCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = MoodeskThemeColors.isDark(context);
+    final colors = Theme.of(context).colorScheme;
+
     return SizedBox(
       width: double.infinity,
       height:340,
@@ -546,9 +557,11 @@ class _ProfileIdentityCard extends StatelessWidget {
             right: 0,
             bottom: 0,
             child: Container(
-              decoration: const BoxDecoration(
-                color: AppColors.background,
-                borderRadius: BorderRadius.vertical(
+              decoration: BoxDecoration(
+                color: isDark
+                    ? const Color(0xFF1F2937)
+                    : AppColors.background,
+                borderRadius: const BorderRadius.vertical(
                   top: Radius.circular(34),
                 ),
               ),
@@ -561,10 +574,10 @@ class _ProfileIdentityCard extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 20,
                       fontWeight: FontWeight.w800,
-                      color: AppColors.ink,
+                      color: isDark ? colors.onSurface : AppColors.ink,
                     ),
                   ),
                   const SizedBox(height: 4),
@@ -573,9 +586,9 @@ class _ProfileIdentityCard extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 11,
-                      color: AppColors.muted,
+                      color: MoodeskThemeColors.muted(context),
                     ),
                   ),
                   const SizedBox(height: 9),
@@ -702,9 +715,14 @@ class _ProfileMenuTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final textColor = MoodeskThemeColors.text(context);
+    final mutedColor = MoodeskThemeColors.muted(context);
+
     final iconColor = isDanger ? AppColors.red : AppColors.primary;
-    final iconBackground =
-        isDanger ? AppColors.redSoft : AppColors.blueSoft;
+
+    final iconBackground = isDanger
+      ? AppColors.redSoft
+      : MoodeskThemeColors.softBlue(context);
 
     return Material(
       color: Colors.transparent,
@@ -743,7 +761,7 @@ class _ProfileMenuTile extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w800,
-                        color: isDanger ? AppColors.red : AppColors.ink,
+                        color: isDanger ? AppColors.red : textColor,
                       ),
                     ),
 
@@ -751,9 +769,9 @@ class _ProfileMenuTile extends StatelessWidget {
 
                     Text(
                       subtitle,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 11,
-                        color: AppColors.muted,
+                        color: mutedColor,
                       ),
                     ),
                   ],
@@ -764,7 +782,7 @@ class _ProfileMenuTile extends StatelessWidget {
 
               Icon(
                 Icons.chevron_right_rounded,
-                color: isDanger ? AppColors.red : AppColors.muted,
+                color: isDanger ? AppColors.red : mutedColor,
                 size: 21,
               ),
             ],
@@ -791,6 +809,9 @@ class _ReminderTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final isDark = MoodeskThemeColors.isDark(context);
+
     return Padding(
       padding: const EdgeInsets.symmetric(
         horizontal: 15,
@@ -802,7 +823,7 @@ class _ReminderTile extends StatelessWidget {
             width: 43,
             height: 43,
             decoration: BoxDecoration(
-              color: AppColors.blueSoft,
+              color: MoodeskThemeColors.softBlue(context),
               borderRadius: BorderRadius.circular(14),
             ),
             child: const Icon(
@@ -818,12 +839,12 @@ class _ReminderTile extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
+                Text(
                   'Pengingat deadline',
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w800,
-                    color: AppColors.ink,
+                    color: colors.onSurface,
                   ),
                 ),
 
@@ -833,9 +854,9 @@ class _ReminderTile extends StatelessWidget {
                   enabled
                       ? 'Pengingat dalam tampilan demo aktif'
                       : 'Pengingat dalam tampilan demo nonaktif',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 10,
-                    color: AppColors.muted,
+                    color: colors.onSurfaceVariant,
                     height: 1.4,
                   ),
                 ),
@@ -844,8 +865,8 @@ class _ReminderTile extends StatelessWidget {
           ),
 
           Switch(
-            value: enabled,
-            onChanged: onChanged,
+            value: isDark,
+            onChanged: ThemeController.instance.setDarkMode,
             activeColor: Colors.white,
             activeTrackColor: AppColors.primary,
             inactiveThumbColor: Colors.white,
@@ -867,12 +888,96 @@ class _MenuDivider extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Divider(
+    return Divider(
       height: 1,
       thickness: 1,
       indent: 70,
       endIndent: 15,
-      color: AppColors.border,
+      color: MoodeskThemeColors.border(context),
+    );
+  }
+}
+
+
+class _ThemeModeTile extends StatelessWidget {
+  const _ThemeModeTile();
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: ThemeController.instance,
+      builder: (context, child) {
+        final isDark = ThemeController.instance.isDarkMode;
+        final colors = Theme.of(context).colorScheme;
+
+        return Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: 15,
+            vertical: 13,
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 43,
+                height: 43,
+                decoration: BoxDecoration(
+                  color: isDark
+                      ? const Color(0xFF334155)
+                      : AppColors.blueSoft,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Icon(
+                  isDark
+                      ? Icons.dark_mode_rounded
+                      : Icons.light_mode_rounded,
+                  color: AppColors.primary,
+                  size: 21,
+                ),
+              ),
+
+              const SizedBox(width: 13),
+
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Mode tampilan',
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w800,
+                        color: colors.onSurface,
+                      ),
+                    ),
+
+                    const SizedBox(height: 4),
+
+                    Text(
+                      isDark
+                          ? 'Mode gelap aktif'
+                          : 'Mode terang aktif',
+                      style: TextStyle(
+                        fontSize: 10,
+                        color: colors.onSurfaceVariant,
+                        height: 1.4,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+
+              Switch(
+                value: isDark,
+                onChanged: ThemeController.instance.setDarkMode,
+                activeColor: Colors.white,
+                activeTrackColor: AppColors.primary,
+                inactiveThumbColor: Colors.white,
+                inactiveTrackColor: AppColors.energyInactive,
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 }
