@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 import '../widgets/moodesk_widgets.dart';
@@ -7,8 +6,7 @@ class ChangePasswordScreen extends StatefulWidget {
   const ChangePasswordScreen({super.key});
 
   @override
-  State<ChangePasswordScreen> createState() =>
-      _ChangePasswordScreenState();
+  State<ChangePasswordScreen> createState() => _ChangePasswordScreenState();
 }
 
 class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
@@ -40,28 +38,36 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
     await showDialog<void>(
       context: context,
       builder: (dialogContext) {
+        final theme = Theme.of(dialogContext);
+        final isDark = theme.brightness == Brightness.dark;
+        final colors = theme.colorScheme;
+
         return AlertDialog(
+          backgroundColor: isDark ? colors.surface : Colors.white,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(22),
           ),
-          title: const Row(
+          title: Row(
             children: [
-              Icon(
+              const Icon(
                 Icons.check_circle_outline_rounded,
                 color: AppColors.green,
               ),
-              SizedBox(width: 9),
-              Text('Validasi berhasil'),
+              const SizedBox(width: 9),
+              Text(
+                'Validasi berhasil',
+                style: TextStyle(color: colors.onSurface),
+              ),
             ],
           ),
-          content: const Text(
+          content: Text(
             'Data kata sandi sudah memenuhi ketentuan. '
             'Namun, perubahan belum tersimpan karena '
             'Moodesk masih menggunakan prototype frontend '
             'dan belum terhubung ke backend.',
             style: TextStyle(
               fontSize: 13,
-              color: AppColors.muted,
+              color: isDark ? colors.onSurfaceVariant : AppColors.muted,
               height: 1.5,
             ),
           ),
@@ -69,8 +75,8 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
             FilledButton(
               onPressed: () => Navigator.pop(dialogContext),
               style: FilledButton.styleFrom(
-                backgroundColor: AppColors.primary,
-                foregroundColor: Colors.white,
+                backgroundColor: colors.primary,
+                foregroundColor: colors.onPrimary,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),
@@ -85,26 +91,44 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
+
+    final pageBackground =
+        isDark ? theme.scaffoldBackgroundColor : AppColors.background;
+
+    final cardBackground = isDark ? colors.surface : Colors.white;
+
+    final textColor = isDark ? colors.onSurface : AppColors.ink;
+
+    final mutedColor = isDark ? colors.onSurfaceVariant : AppColors.muted;
+
+    final softBlue =
+        isDark ? colors.surfaceContainerHighest : AppColors.blueSoft;
+
+    final borderColor = isDark ? colors.outlineVariant : AppColors.border;
+
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: pageBackground,
       appBar: AppBar(
-        backgroundColor: AppColors.background,
+        backgroundColor: pageBackground,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
           onPressed: () => Navigator.pop(context),
-          icon: const Icon(
+          icon: Icon(
             Icons.arrow_back_ios_new_rounded,
             size: 19,
-            color: AppColors.ink,
+            color: textColor,
           ),
         ),
-        title: const Text(
+        title: Text(
           'Ubah Sandi',
           style: TextStyle(
             fontSize: 18,
             fontWeight: FontWeight.w800,
-            color: AppColors.ink,
+            color: textColor,
           ),
         ),
         centerTitle: true,
@@ -122,12 +146,12 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                   width: 78,
                   height: 78,
                   decoration: BoxDecoration(
-                    color: AppColors.blueSoft,
+                    color: softBlue,
                     borderRadius: BorderRadius.circular(25),
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.lock_reset_rounded,
-                    color: AppColors.primary,
+                    color: colors.primary,
                     size: 39,
                   ),
                 ),
@@ -135,27 +159,27 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
 
               const SizedBox(height: 20),
 
-              const Center(
+              Center(
                 child: Text(
                   'Amankan Akunmu',
                   style: TextStyle(
                     fontSize: 22,
                     fontWeight: FontWeight.w800,
-                    color: AppColors.ink,
+                    color: textColor,
                   ),
                 ),
               ),
 
               const SizedBox(height: 7),
 
-              const Center(
+              Center(
                 child: Text(
                   'Buat kata sandi baru untuk menjaga keamanan '
                   'akun Moodesk milikmu.',
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 12,
-                    color: AppColors.muted,
+                    color: mutedColor,
                     height: 1.5,
                   ),
                 ),
@@ -167,36 +191,31 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
               Container(
                 padding: const EdgeInsets.all(18),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: cardBackground,
                   borderRadius: BorderRadius.circular(22),
-                  border: Border.all(
-                    color: AppColors.border,
-                  ),
+                  border: Border.all(color: borderColor),
                 ),
                 child: Form(
                   key: _formKey,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
+                      Text(
                         'Kata sandi lama',
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
-                          color: AppColors.ink,
+                          color: textColor,
                         ),
                       ),
-
                       const SizedBox(height: 9),
-
                       _PasswordInput(
                         controller: _currentPasswordController,
                         hint: 'Masukkan kata sandi lama',
                         visible: _showCurrentPassword,
                         onToggle: () {
                           setState(() {
-                            _showCurrentPassword =
-                                !_showCurrentPassword;
+                            _showCurrentPassword = !_showCurrentPassword;
                           });
                         },
                         validator: (value) {
@@ -206,20 +225,16 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                           return null;
                         },
                       ),
-
                       const SizedBox(height: 21),
-
-                      const Text(
+                      Text(
                         'Kata sandi baru',
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
-                          color: AppColors.ink,
+                          color: textColor,
                         ),
                       ),
-
                       const SizedBox(height: 9),
-
                       _PasswordInput(
                         controller: _newPasswordController,
                         hint: 'Masukkan kata sandi baru',
@@ -245,28 +260,23 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                           return null;
                         },
                       ),
-
                       const SizedBox(height: 21),
-
-                      const Text(
+                      Text(
                         'Konfirmasi kata sandi baru',
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
-                          color: AppColors.ink,
+                          color: textColor,
                         ),
                       ),
-
                       const SizedBox(height: 9),
-
                       _PasswordInput(
                         controller: _confirmPasswordController,
                         hint: 'Ulangi kata sandi baru',
                         visible: _showConfirmPassword,
                         onToggle: () {
                           setState(() {
-                            _showConfirmPassword =
-                                !_showConfirmPassword;
+                            _showConfirmPassword = !_showConfirmPassword;
                           });
                         },
                         validator: (value) {
@@ -292,25 +302,26 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
               Container(
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
-                  color: AppColors.blueSoft,
+                  color: softBlue,
                   borderRadius: BorderRadius.circular(16),
                 ),
-                child: const Row(
+                child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Icon(
                       Icons.info_outline_rounded,
                       size: 19,
-                      color: AppColors.primary,
+                      color: colors.primary,
                     ),
-                    SizedBox(width: 10),
+                    const SizedBox(width: 10),
                     Expanded(
                       child: Text(
                         'Gunakan kata sandi minimal 8 karakter '
                         'dan pastikan konfirmasi kata sandimu sesuai.',
                         style: TextStyle(
                           fontSize: 11,
-                          color: AppColors.primaryDark,
+                          color:
+                              isDark ? colors.onSurface : AppColors.primaryDark,
                           height: 1.5,
                         ),
                       ),
@@ -328,8 +339,8 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                 child: FilledButton(
                   onPressed: _savePassword,
                   style: FilledButton.styleFrom(
-                    backgroundColor: AppColors.primary,
-                    foregroundColor: Colors.white,
+                    backgroundColor: colors.primary,
+                    foregroundColor: colors.onPrimary,
                     elevation: 0,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(16),
@@ -373,37 +384,48 @@ class _PasswordInput extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
+
+    final textColor = isDark ? colors.onSurface : AppColors.ink;
+
+    final mutedColor = isDark ? colors.onSurfaceVariant : AppColors.muted;
+
+    final borderColor = isDark ? colors.outlineVariant : AppColors.border;
+
+    final fillColor =
+        isDark ? colors.surfaceContainerHighest : AppColors.background;
+
     return TextFormField(
       controller: controller,
       obscureText: !visible,
       validator: validator,
-      style: const TextStyle(
+      style: TextStyle(
         fontSize: 12,
-        color: AppColors.ink,
+        color: textColor,
       ),
       decoration: InputDecoration(
         hintText: hint,
-        hintStyle: const TextStyle(
+        hintStyle: TextStyle(
           fontSize: 11,
-          color: AppColors.muted,
+          color: mutedColor,
         ),
-        prefixIcon: const Icon(
+        prefixIcon: Icon(
           Icons.lock_outline_rounded,
           size: 19,
-          color: AppColors.muted,
+          color: mutedColor,
         ),
         suffixIcon: IconButton(
           onPressed: onToggle,
           icon: Icon(
-            visible
-                ? Icons.visibility_off_outlined
-                : Icons.visibility_outlined,
+            visible ? Icons.visibility_off_outlined : Icons.visibility_outlined,
             size: 19,
-            color: AppColors.muted,
+            color: mutedColor,
           ),
         ),
         filled: true,
-        fillColor: AppColors.background,
+        fillColor: fillColor,
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 14,
           vertical: 15,
@@ -414,27 +436,23 @@ class _PasswordInput extends StatelessWidget {
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(
-            color: AppColors.border,
-          ),
+          borderSide: BorderSide(color: borderColor),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(
-            color: AppColors.primary,
+          borderSide: BorderSide(
+            color: colors.primary,
             width: 1.3,
           ),
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(
-            color: AppColors.red,
-          ),
+          borderSide: BorderSide(color: colors.error),
         ),
         focusedErrorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(
-            color: AppColors.red,
+          borderSide: BorderSide(
+            color: colors.error,
             width: 1.3,
           ),
         ),
