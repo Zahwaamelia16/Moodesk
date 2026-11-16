@@ -357,7 +357,9 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
                 // DEADLINE
                 // =================================
 
-                _DetailSectionHeading(title: 'Deadline tugas'),
+                const _DetailSectionHeading(
+                  title: 'Deadline tugas',
+                ),
                 const SizedBox(height: 11),
 
                 _DetailCard(
@@ -454,7 +456,9 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
                 // TASK PRIORITY
                 // =================================
 
-                _DetailSectionHeading(title: 'Analisis prioritas'),
+                const _DetailSectionHeading(
+                  title: 'Analisis prioritas',
+                ),
                 const SizedBox(height: 11),
 
                 _DetailCard(
@@ -547,7 +551,9 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
                 // DESCRIPTION
                 // =================================
 
-                _DetailSectionHeading(title: 'Deskripsi tugas'),
+                const _DetailSectionHeading(
+                  title: 'Deskripsi tugas',
+                ),
                 const SizedBox(height: 11),
 
                 _DetailCard(
@@ -616,19 +622,31 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
 
                 const SizedBox(height: 8),
 
-                Center(
-                  child: TextButton.icon(
+                // TOMBOL HAPUS TUGAS
+                SizedBox(
+                  width: double.infinity,
+                  height: 48,
+                  child: OutlinedButton.icon(
                     onPressed: () => _deleteTask(task),
                     icon: const Icon(
                       Icons.delete_outline_rounded,
                       size: 18,
                     ),
-                    label: const Text('Hapus Tugas'),
-                    style: TextButton.styleFrom(
-                      foregroundColor: AppColors.red,
-                      textStyle: const TextStyle(
+                    label: const Text(
+                      'Hapus Tugas',
+                      style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: AppColors.red,
+                      side: const BorderSide(
+                        color: AppColors.red,
+                        width: 1.2,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(16),
                       ),
                     ),
                   ),
