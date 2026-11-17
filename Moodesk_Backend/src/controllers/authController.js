@@ -1,0 +1,208 @@
+
+const pool = require('../config/database');
+const bcrypt = require('bcrypt');
+const jwt = require('jsonwebtoken');
+
+// Membuat token JWT
+const generateToken = (user) => {
+  return jwt.sign(
+    {
+      userId: user.user_id,
+      email: user.email,
+    },
+    process.env.JWT_SECRET,
+    { expiresIn: process.env.JWT_EXPIRES_IN || '1d' }
+  );
+};
+
+// REGISTER
+const register = async (req, res) => {
+  const { full_name, email, password } = req.body;
+
+  try {
+    if (!full_name || !email || !password) {
+      return res.status(400).json({
+        success: false,
+        message: 'Nama lengkap, email, dan password wajib diisi.',
+      });
+    }
+
+    if (password.length < 8) {
+      return res.status(400).json({
+        success: false,
+        message: 'Password minimal 8 karakter.',
+      });
+    }
+
+    const normalizedEmail = email.trim().toLowerCase();
+
+    const existingUser = await pool.query(
+      'SELECT user_id FROM users WHERE email = $1',
+      [normalizedEmail]
+    );
+
+    if (existingUser.rows.length > 0) {
+      return res.status(409).json({
+        success: false,
+        message: 'Email sudah terdaftar.',
+      });
+    }
+
+    const passwordHash = await bcrypt.hash(password, 10);
+    const client = await pool.connect();
+
+    try {
+      await client.query('BEGIN');
+
+      const result = await client.query(
+        `INSERT INTO users (full_name, email, password_hash)
+         VALUES ($1, $2, $3)
+         RETURNING user_id, full_name, email, created_at`,
+        [full_name.trim(), normalizedEmail, passwordHash]
+      );
+
+      const newUser = result.rows[0];
+
+      await client.query(
+        'INSERT INTO user_settings (user_id) VALUES ($1)',
+        [newUser.user_id]
+      );
+
+      await client.query('COMMIT');
+
+      const token = generateToken(newUser);
+
+      return res.status(201).json({
+        success: true,
+        message: 'Registrasi berhasil.',
+        data: {
+          user: newUser,
+          token,
+        },
+      });
+    } catch (error) {
+      await client.query('ROLLBACK');
+      throw error;
+    } finally {
+      client.release();
+    }
+  } catch (error) {
+    console.error('Register error:', error);
+
+    if (error.code === '23505') {
+      return res.status(409).json({
+        success: false,
+        message: 'Email sudah terdaftar.',
+      });
+    }
+
+    return res.status(500).json({
+      success: false,
+      message: 'Terjadi kesalahan pada server.',
+    });
+  }
+};
+
+// LOGIN
+const login = async (req, res) => {
+  const { email, password } = req.body;
+
+  try {
+    if (!email || !password) {
+      return res.status(400).json({
+        success: false,
+        message: 'Email dan password wajib diisi.',
+      });
+    }
+
+    const normalizedEmail = email.trim().toLowerCase();
+
+    const result = await pool.query(
+      `SELECT user_id, full_name, email, password_hash
+       FROM users
+       WHERE email = $1`,
+      [normalizedEmail]
+    );
+
+    if (result.rows.length === 0) {
+      return res.status(401).json({
+        success: false,
+        message: 'Email atau password salah.',
+      });
+    }
+
+    const user = result.rows[0];
+
+    const passwordMatch = await bcrypt.compare(
+      password,
+      user.password_hash
+    );
+
+    if (!passwordMatch) {
+      return res.status(401).json({
+        success: false,
+        message: 'Email atau password salah.',
+      });
+    }
+
+    const token = generateToken(user);
+
+    return res.status(200).json({
+      success: true,
+      message: 'Login berhasil.',
+      data: {
+        user: {
+          user_id: user.user_id,
+          full_name: user.full_name,
+          email: user.email,
+        },
+        token,
+      },
+    });
+  } catch (error) {
+    console.error('Login error:', error);
+
+    return res.status(500).json({
+      success: false,
+      message: 'Terjadi kesalahan pada server.',
+    });
+  }
+};
+
+// GET PROFIL PENGGUNA YANG SEDANG LOGIN
+const getMe = async (req, res) => {
+  try {
+    const result = await pool.query(
+      `SELECT user_id, full_name, email, created_at
+       FROM users
+       WHERE user_id = $1`,
+      [req.user.userId]
+    );
+
+    if (result.rows.length === 0) {
+      return res.status(404).json({
+        success: false,
+        message: 'Pengguna tidak ditemukan.',
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: 'Data pengguna berhasil ditemukan.',
+      data: result.rows[0],
+    });
+  } catch (error) {
+    console.error('Get profile error:', error);
+
+    return res.status(500).json({
+      success: false,
+      message: 'Terjadi kesalahan pada server.',
+    });
+  }
+};
+
+module.exports = {
+  register,
+  login,
+  getMe,
+};

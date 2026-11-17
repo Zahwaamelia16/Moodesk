@@ -1,16 +1,13 @@
-.dart_tool/
-.packages
-.pub/
-build/
-.flutter-plugins
-.flutter-plugins-dependencies
-.idea/
-.vscode/
-*.iml
+# macOS
 .DS_Store
-*.log
-coverage/
-android/local.properties
-android/**/key.properties
-*.jks
-*.keystore
+
+# Node.js Backend
+**/node_modules/
+Moodesk_Backend/.env
+Moodesk_Backend/firebase-service-account.json
+
+# Flutter Frontend
+Moodesk_Frontend/.dart_tool/
+Moodesk_Frontend/build/
+Moodesk_Frontend/.flutter-plugins
+Moodesk_Frontend/.flutter-plugins-dependencies
