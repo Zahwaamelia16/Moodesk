@@ -8,10 +8,15 @@ const pool = new Pool({
   database: process.env.DB_NAME,
   user: process.env.DB_USER,
   password: process.env.DB_PASSWORD,
+
+  // SSL untuk koneksi PostgreSQL Neon
+  ssl: {
+    rejectUnauthorized: true,
+  },
 });
 
 pool.on('connect', () => {
-  console.log('PostgreSQL berhasil terhubung!');
+  console.log('PostgreSQL Neon berhasil terhubung!');
 });
 
 pool.on('error', (error) => {
