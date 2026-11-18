@@ -26,6 +26,14 @@ class MainShell extends StatefulWidget {
 class _MainShellState extends State<MainShell> {
   int _selectedIndex = 0;
 
+  @override
+  void initState() {
+    super.initState();
+    widget.controller.loadTasks();
+    widget.controller.loadProfile();
+    widget.controller.loadLatestCheckIn();
+  }
+
   void _openCheckIn() {
     Navigator.of(context).push(
       MaterialPageRoute(

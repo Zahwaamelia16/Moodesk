@@ -93,7 +93,7 @@ class HomeScreen extends StatelessWidget {
                 const SizedBox(height: 5),
 
                 Text(
-                  'Hai, mahasiswa! 👋',
+                  'Hai, ${controller.fullName}!',
                   style: TextStyle(
                     color: MoodeskThemeColors.text(context),
                     fontSize: _HomeTypography.pageTitle,
@@ -132,19 +132,45 @@ class HomeScreen extends StatelessWidget {
 
                 const SizedBox(height: 14),
 
-                if (recommendation == null)
-                  const SoftCard(
-                    child: EmptyState(
-                      title: 'Semua tugas selesai!',
-                      description:
-                          'Keren! Kamu sudah menyelesaikan semua tugas. Tambahkan tugas baru untuk memulai lagi.',
-                      icon: Icons.celebration_rounded,
-                    ),
-                  )
-                else
-                  _RecommendationCard(
-                    recommendation: recommendation,
+              if (controller.isLoadingTasks)
+                const Center(
+                  child: Padding(
+                    padding: EdgeInsets.all(24),
+                    child: CircularProgressIndicator(),
                   ),
+                )
+              else if (controller.taskError != null)
+                SoftCard(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      children: [
+                        Text(
+                          controller.taskError!,
+                          textAlign: TextAlign.center,
+                        ),
+                        const SizedBox(height: 10),
+                        TextButton(
+                          onPressed: controller.loadTasks,
+                          child: const Text('Coba lagi'),
+                        ),
+                      ],
+                    ),
+                  ),
+                )
+              else if (recommendation == null)
+                const SoftCard(
+                  child: EmptyState(
+                    title: 'Semua tugas selesai!',
+                    description:
+                        'Keren! Kamu sudah menyelesaikan semua tugas. Tambahkan tugas baru untuk memulai lagi.',
+                    icon: Icons.celebration_rounded,
+                  ),
+                )
+              else
+                _RecommendationCard(
+                  recommendation: recommendation,
+                ),
 
                 const SizedBox(height: 29),
 
@@ -158,12 +184,17 @@ class HomeScreen extends StatelessWidget {
 
                 const SizedBox(height: 14),
 
+              if (!controller.isLoadingTasks && controller.taskError == null)
                 _ProgressOverviewCard(
                   completedCount: controller.completedCount,
                   unfinishedCount: controller.unfinishedCount,
                   overdueCount: controller.overdueCount,
                   totalTasks: tasks.length,
                   completion: completion,
+                )
+              else
+                const SizedBox(
+                  height: 20,
                 ),
 
                 const SizedBox(height: 13),
@@ -186,17 +217,21 @@ class HomeScreen extends StatelessWidget {
 
                 const SizedBox(height: 14),
 
-                if (visibleUpcoming.isEmpty)
-                  const SoftCard(
-                    child: EmptyState(
-                      title: 'Belum ada tugas',
-                      description:
-                          'Tambahkan tugas baru agar kamu bisa mengatur prioritas harian.',
-                      icon: Icons.event_available_rounded,
-                    ),
-                  )
-                else
-                  Container(
+              if (controller.isLoadingTasks || controller.taskError != null)
+                const SizedBox(
+                  height: 20,
+                )
+              else if (visibleUpcoming.isEmpty)
+                const SoftCard(
+                  child: EmptyState(
+                    title: 'Belum ada tugas',
+                    description:
+                        'Tambahkan tugas baru agar kamu bisa mengatur prioritas harian.',
+                    icon: Icons.event_available_rounded,
+                  ),
+                )
+              else
+                Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 14,
                       vertical: 4,
@@ -419,12 +454,12 @@ class _CheckInSummary extends StatelessWidget {
   final VoidCallback onTap;
 
   String get _moodAsset {
-    switch (checkIn?.mood) {
-      case 'Semangat':
+    switch (checkIn?.mood.toLowerCase()) {
+      case 'semangat':
         return 'assets/images/mood_happy.png';
-      case 'Biasa aja':
+      case 'biasa aja':
         return 'assets/images/mood_neutral.png';
-      case 'Kesal':
+      case 'kesal':
         return 'assets/images/mood_frustrated.png';
       default:
         return '';
@@ -475,19 +510,13 @@ class _CheckInSummary extends StatelessWidget {
                       letterSpacing: 1.2,
                     ),
                   ),
-
                   const Spacer(),
-
                   Icon(
-                    isCheckedIn
-                        ? Icons.edit_rounded
-                        : Icons.add_rounded,
+                    isCheckedIn ? Icons.edit_rounded : Icons.add_rounded,
                     size: 15,
                     color: Colors.white,
                   ),
-
                   const SizedBox(width: 5),
-
                   Text(
                     isCheckedIn ? 'Ubah' : 'Mulai check-in',
                     style: const TextStyle(
@@ -503,7 +532,6 @@ class _CheckInSummary extends StatelessWidget {
 
               Row(
                 children: [
-                  // CUSTOM MOOD IMAGE
                   Container(
                     width: 72,
                     height: 72,
@@ -512,21 +540,21 @@ class _CheckInSummary extends StatelessWidget {
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(19),
                     ),
-                    child: isCheckedIn
+                    child: isCheckedIn && _moodAsset.isNotEmpty
                         ? Image.asset(
                             _moodAsset,
                             fit: BoxFit.contain,
                             errorBuilder: (context, error, stackTrace) {
                               return const Icon(
                                 Icons.mood_rounded,
-                                color: Colors.white,
+                                color: AppColors.primary,
                                 size: 39,
                               );
                             },
                           )
                         : const Icon(
                             Icons.mood_rounded,
-                            color: Colors.white,
+                            color: AppColors.primary,
                             size: 39,
                           ),
                   ),
@@ -538,9 +566,7 @@ class _CheckInSummary extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          isCheckedIn
-                              ? checkIn!.mood
-                              : 'Belum check-in',
+                          isCheckedIn ? checkIn!.mood : 'Belum check-in',
                           style: const TextStyle(
                             color: Colors.white,
                             fontSize: 18,
@@ -548,9 +574,7 @@ class _CheckInSummary extends StatelessWidget {
                             letterSpacing: -0.4,
                           ),
                         ),
-
                         const SizedBox(height: 5),
-
                         Text(
                           isCheckedIn
                               ? 'Energi ${checkIn!.energy}'
