@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../services/check_in_service.dart';
 
 import '../core/moodesk_controller.dart';
 import '../widgets/moodesk_widgets.dart';
@@ -43,6 +44,7 @@ class CheckInScreen extends StatefulWidget {
 class _CheckInScreenState extends State<CheckInScreen> {
   String? _selectedMood;
   String? _selectedEnergy;
+  bool _isLoading = false;
 
   static const List<_MoodOption> _moods = [
     _MoodOption(
@@ -92,14 +94,57 @@ class _CheckInScreenState extends State<CheckInScreen> {
     });
   }
 
-  void _continue() {
+  Future<void> _continue() async {
     if (_selectedMood == null || _selectedEnergy == null) {
       return;
     }
 
+    if (_isLoading) return;
+
+    setState(() {
+      _isLoading = true;
+    });
+
+    // Menyesuaikan penulisan mood dengan backend
+    final mood = _selectedMood == 'Biasa aja'
+        ? 'Biasa Aja'
+        : _selectedMood!;
+
+    final result = await CheckInService.createCheckIn(
+      mood: mood,
+      energyLevel: _selectedEnergy!,
+    );
+
+    if (!mounted) return;
+
+    setState(() {
+      _isLoading = false;
+    });
+
+    if (result['success'] != true) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            result['message'] ?? 'Gagal menyimpan check-in.',
+          ),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+      return;
+    }
+
+    // Tetap memperbarui controller lokal agar rekomendasi
+    // dan tampilan aplikasi yang sudah ada tetap berjalan.
     widget.controller.saveCheckIn(
       mood: _selectedMood!,
       energy: _selectedEnergy!,
+    );
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Check-in berhasil disimpan!'),
+        behavior: SnackBarBehavior.floating,
+      ),
     );
 
     if (widget.isInitial) {
@@ -114,6 +159,7 @@ class _CheckInScreenState extends State<CheckInScreen> {
       Navigator.of(context).pop();
     }
   }
+
 
   // ===================================================
   // MAIN BUILD
@@ -297,8 +343,9 @@ class _CheckInScreenState extends State<CheckInScreen> {
 
               // RECOMMENDATION BUTTON
               _CheckInButton(
-                enabled: canContinue,
-                onTap: canContinue ? _continue : null,
+                enabled: canContinue && !_isLoading,
+                isLoading: _isLoading,
+                onTap: canContinue && !_isLoading ? _continue : null,
               ),
 
               const SizedBox(height: 17),
@@ -713,10 +760,12 @@ class _CheckInButton extends StatelessWidget {
   const _CheckInButton({
     required this.enabled,
     required this.onTap,
+    this.isLoading = false,
   });
 
   final bool enabled;
   final VoidCallback? onTap;
+  final bool isLoading;
 
   @override
   Widget build(BuildContext context) {
@@ -756,24 +805,47 @@ class _CheckInButton extends StatelessWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Text(
-                'Lihat Rekomendasi',
-                style: TextStyle(
+              if (isLoading) ...[
+                const SizedBox(
+                  width: 19,
+                  height: 19,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    valueColor: AlwaysStoppedAnimation<Color>(
+                      Colors.white,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                const Text(
+                  'Menyimpan...',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: _MoodeskTypography.button,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ] else ...[
+                Text(
+                  'Lihat Rekomendasi',
+                  style: TextStyle(
+                    color: enabled
+                        ? Colors.white
+                        : MoodeskThemeColors.muted(context),
+                    fontSize: _MoodeskTypography.button,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: -0.1,
+                  ),
+                ),
+                const SizedBox(width: 11),
+                Icon(
+                  Icons.arrow_forward_rounded,
+                  size: 20,
                   color: enabled
                       ? Colors.white
                       : MoodeskThemeColors.muted(context),
-                  fontSize: _MoodeskTypography.button,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: -0.1,
                 ),
-              ),
-              const SizedBox(width: 11),
-              Icon(
-                Icons.arrow_forward_rounded,
-                size: 20,
-                color:
-                    enabled ? Colors.white : MoodeskThemeColors.muted(context),
-              ),
+              ],
             ],
           ),
         ),
@@ -781,6 +853,7 @@ class _CheckInButton extends StatelessWidget {
     );
   }
 }
+
 
 // =====================================================
 // STEP LABEL
