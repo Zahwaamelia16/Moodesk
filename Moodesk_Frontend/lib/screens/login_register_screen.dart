@@ -4,7 +4,9 @@ import 'package:flutter/material.dart';
 
 import '../core/moodesk_controller.dart';
 import '../widgets/moodesk_widgets.dart';
+import '../services/auth_service.dart';
 import 'check_in_screen.dart';
+import '../services/token_storage_service.dart';
 
 // Ukuran tulisan mengikuti HomeScreen Moodesk.
 class _MoodeskTypography {
@@ -42,13 +44,11 @@ class _LoginRegisterScreenState extends State<LoginRegisterScreen>
   bool _obscurePassword = true;
   bool _rememberMe = false;
   bool _agreeTerms = false;
+  bool _isLoading = false;
 
   late final AnimationController _entryController;
   late final AnimationController _floatController;
   late final Listenable _heroAnimation;
-
-  // Akun demo hanya tersimpan selama aplikasi berjalan.
-  static final Map<String, _DemoAccount> _accounts = {};
 
   @override
   void initState() {
@@ -154,65 +154,73 @@ class _LoginRegisterScreenState extends State<LoginRegisterScreen>
   // PROSES LOGIN & REGISTER
   // =========================
 
-  void _submit() {
+  Future<void> _submit() async {
     FocusScope.of(context).unfocus();
 
     if (!_formKey.currentState!.validate()) return;
 
-    final email = _emailController.text.trim().toLowerCase();
-    final password = _passwordController.text;
-
-    if (_isLogin) {
-      _login(email, password);
-    } else {
-      _register(email, password);
-    }
-  }
-
-  void _register(String email, String password) {
-    if (!_agreeTerms) {
+    if (!_isLogin && !_agreeTerms) {
       _showMessage(
         'Silakan setujui Syarat & Ketentuan terlebih dahulu',
       );
       return;
     }
 
-    if (_accounts.containsKey(email)) {
-      _showMessage('Email sudah terdaftar, Silakan masuk');
-      return;
-    }
-
-    _accounts[email] = _DemoAccount(
-      name: _nameController.text.trim(),
-      email: email,
-      password: password,
-    );
-
     setState(() {
-      _isLogin = true;
-      _agreeTerms = false;
-      _obscurePassword = true;
-      _passwordController.clear();
+      _isLoading = true;
     });
 
-    _showMessage('Pendaftaran berhasil, Silakan masuk');
-  }
+    final email = _emailController.text.trim().toLowerCase();
+    final password = _passwordController.text;
 
-  void _login(String email, String password) {
-    final account = _accounts[email];
+    final result = _isLogin
+        ? await AuthService.login(
+            email: email,
+            password: password,
+          )
+        : await AuthService.register(
+            fullName: _nameController.text.trim(),
+            email: email,
+            password: password,
+          );
 
-    if (account == null) {
+    if (!mounted) return;
+
+    setState(() {
+      _isLoading = false;
+    });
+
+    if (result['success'] != true) {
+      _showMessage(result['message'] ?? 'Terjadi kesalahan.');
+      return;
+    }
+
+    if (!_isLogin) {
+      // Register berhasil, tetapi pengguna tetap diarahkan
+      // untuk masuk menggunakan akun yang baru dibuat.
+      await AuthService.logout();
+
+      if (!mounted) return;
+
+      setState(() {
+        _isLogin = true;
+        _agreeTerms = false;
+        _obscurePassword = true;
+        _passwordController.clear();
+      });
+
+      _showMessage('Pendaftaran berhasil, silakan masuk.');
+      return;
+    }
+
+    _showMessage('Login berhasil. Selamat datang!');
+      final tokenExists = await TokenStorageService.hasToken();
+
       _showMessage(
-        'Akun belum terdaftar, Silakan daftar terlebih dahulu',
+        tokenExists
+            ? 'Login berhasil. Token tersimpan!'
+            : 'Login berhasil, tetapi token belum tersimpan.',
       );
-      return;
-    }
-
-    if (account.password != password) {
-      _showMessage('Kata sandi yang kamu masukkan salah');
-      return;
-    }
-
     Navigator.of(context).pushReplacement(
       MaterialPageRoute(
         builder: (_) => CheckInScreen(
@@ -222,6 +230,7 @@ class _LoginRegisterScreenState extends State<LoginRegisterScreen>
       ),
     );
   }
+
 
   // =========================
   // INPUT FIELD
@@ -648,24 +657,46 @@ class _LoginRegisterScreenState extends State<LoginRegisterScreen>
           color: Colors.transparent,
           child: InkWell(
             borderRadius: BorderRadius.circular(17),
-            onTap: _submit,
+            onTap: _isLoading ? null : _submit,
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Text(
-                  _isLogin ? 'Masuk' : 'Buat akun',
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: _MoodeskTypography.button,
-                    fontWeight: FontWeight.w800,
+                if (_isLoading) ...[
+                  const SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      valueColor: AlwaysStoppedAnimation<Color>(
+                        Colors.white,
+                      ),
+                    ),
                   ),
-                ),
-                const SizedBox(width: 11),
-                const Icon(
-                  Icons.arrow_forward_rounded,
-                  color: Colors.white,
-                  size: 21,
-                ),
+                  const SizedBox(width: 11),
+                  const Text(
+                    'Memproses...',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: _MoodeskTypography.button,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ] else ...[
+                  Text(
+                    _isLogin ? 'Masuk' : 'Buat akun',
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: _MoodeskTypography.button,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  const SizedBox(width: 11),
+                  const Icon(
+                    Icons.arrow_forward_rounded,
+                    color: Colors.white,
+                    size: 21,
+                  ),
+                ],
               ],
             ),
           ),
@@ -1008,20 +1039,4 @@ class _AuthHeader extends StatelessWidget {
       ),
     );
   }
-}
-
-// =========================
-// DATA AKUN DEMO
-// =========================
-
-class _DemoAccount {
-  const _DemoAccount({
-    required this.name,
-    required this.email,
-    required this.password,
-  });
-
-  final String name;
-  final String email;
-  final String password;
 }

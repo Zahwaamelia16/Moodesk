@@ -13,6 +13,10 @@ dependencies:
     sdk: flutter
   flutter_local_notifications: ^19.5.0
   google_fonts: ^6.2.1
+    # API Request
+  http: ^1.2.2
+  # Penyimpanan JWT secara aman
+  flutter_secure_storage: ^9.2.2
 
 dev_dependencies:
   flutter_test:
