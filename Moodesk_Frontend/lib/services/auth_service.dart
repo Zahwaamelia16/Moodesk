@@ -141,7 +141,96 @@ class AuthService {
       };
     }
   }
-  
+
+
+  // FORGOT PASSWORD
+  static Future<Map<String, dynamic>> forgotPassword({
+    required String email,
+  }) async {
+    final url = Uri.parse('${ApiConfig.baseUrl}/auth/forgot-password');
+
+    try {
+      final response = await http.post(
+        url,
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: jsonEncode({
+          'email': email.trim().toLowerCase(),
+        }),
+      );
+
+      final result = jsonDecode(response.body);
+
+      if (response.statusCode == 200 &&
+          result['success'] == true) {
+        return {
+          'success': true,
+          'message': result['message'] ??
+              'Jika email terdaftar, link reset password akan dikirim.',
+        };
+      }
+
+      return {
+        'success': false,
+        'message': result['message'] ??
+            'Gagal mengirim link reset password.',
+      };
+    } catch (error) {
+      return {
+        'success': false,
+        'message': 'Tidak dapat terhubung ke server. Periksa koneksi.',
+      };
+    }
+  }
+
+
+  // RESET PASSWORD
+  static Future<Map<String, dynamic>> resetPassword({
+    required String token,
+    required String newPassword,
+  }) async {
+    final url = Uri.parse(
+      '${ApiConfig.baseUrl}/auth/reset-password',
+    );
+
+    try {
+      final response = await http.post(
+        url,
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: jsonEncode({
+          'token': token,
+          'newPassword': newPassword,
+        }),
+      );
+
+      final result = jsonDecode(response.body);
+
+      if (response.statusCode == 200 &&
+          result['success'] == true) {
+        return {
+          'success': true,
+          'message': result['message'] ??
+              'Password berhasil diperbarui.',
+        };
+      }
+
+      return {
+        'success': false,
+        'message': result['message'] ??
+            'Gagal memperbarui password.',
+      };
+    } catch (error) {
+      return {
+        'success': false,
+        'message':
+            'Tidak dapat terhubung ke server. Periksa koneksi.',
+      };
+    }
+  }
+
   // LOGOUT
   static Future<void> logout() async {
     await TokenStorageService.deleteToken();

@@ -377,9 +377,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   padding: EdgeInsets.zero,
                   child: _ProfileMenuTile(
                     icon: Icons.restart_alt_rounded,
-                    title: 'Logout',
-                    subtitle: 'Keluar dari akun Anda',
-                    onTap: _logout,
+                    title: 'Reset data demo',
+                    subtitle: 'kembalikan semua data ke contoh awal',
+                    onTap: _resetDemo,
                     isDanger: true,
                   ),
                 ),

@@ -2,6 +2,8 @@
 const pool = require('../config/database');
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
+const crypto = require('crypto');
+const { sendResetPasswordEmail } = require('../services/email.service');
 
 // Membuat token JWT
 const generateToken = (user) => {
@@ -201,8 +203,209 @@ const getMe = async (req, res) => {
   }
 };
 
+
+// FORGOT PASSWORD
+const forgotPassword = async (req, res) => {
+  const { email } = req.body;
+
+  try {
+    if (!email) {
+      return res.status(400).json({
+        success: false,
+        message: 'Email wajib diisi.',
+      });
+    }
+
+    const normalizedEmail = email.trim().toLowerCase();
+
+    const userResult = await pool.query(
+      'SELECT user_id, email FROM users WHERE email = $1',
+      [normalizedEmail]
+    );
+
+    // Pesan tetap sama meskipun email tidak terdaftar.
+    if (userResult.rows.length === 0) {
+      return res.status(200).json({
+        success: true,
+        message: 'Jika email terdaftar, link reset password akan dikirim.',
+      });
+    }
+
+    // Buat token acak dan hash sebelum disimpan.
+    const resetToken = crypto.randomBytes(32).toString('hex');
+
+    const tokenHash = crypto
+      .createHash('sha256')
+      .update(resetToken)
+      .digest('hex');
+
+    // Token berlaku selama 30 menit.
+    const expiresAt = new Date(Date.now() + 30 * 60 * 1000);
+
+    // Hapus token lama yang belum digunakan.
+    await pool.query(
+      `DELETE FROM password_reset_tokens
+       WHERE email = $1 AND used_at IS NULL`,
+      [normalizedEmail]
+    );
+
+    await pool.query(
+      `INSERT INTO password_reset_tokens
+       (email, token_hash, expires_at)
+       VALUES ($1, $2, $3)`,
+      [normalizedEmail, tokenHash, expiresAt]
+    );
+
+const resetLink =
+  `${process.env.FRONTEND_URL}/reset-password?token=${resetToken}`;
+
+    try {
+      await sendResetPasswordEmail(normalizedEmail, resetLink);
+    } catch (emailError) {
+      console.error('Send reset email error:', emailError);
+
+      await pool.query(
+        `DELETE FROM password_reset_tokens
+         WHERE token_hash = $1`,
+        [tokenHash]
+      );
+
+      return res.status(500).json({
+        success: false,
+        message: 'Email reset password gagal dikirim.',
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: 'Jika email terdaftar, link reset password akan dikirim.',
+    });
+  } catch (error) {
+    console.error('Forgot password error:', error);
+
+    return res.status(500).json({
+      success: false,
+      message: 'Terjadi kesalahan pada server.',
+    });
+  }
+};
+
+
+const resetPassword = async (req, res) => {
+  const { token, newPassword } = req.body;
+
+  try {
+    if (!token || !newPassword) {
+      return res.status(400).json({
+        success: false,
+        message: 'Token dan password baru wajib diisi.',
+      });
+    }
+
+    if (newPassword.length < 8) {
+      return res.status(400).json({
+        success: false,
+        message: 'Password minimal 8 karakter.',
+      });
+    }
+
+    // Hash token untuk mencocokkan dengan database.
+    const tokenHash = crypto
+      .createHash('sha256')
+      .update(token)
+      .digest('hex');
+
+    const tokenResult = await pool.query(
+      `SELECT id, email
+       FROM password_reset_tokens
+       WHERE token_hash = $1
+         AND expires_at > NOW()
+         AND used_at IS NULL`,
+      [tokenHash]
+    );
+
+    if (tokenResult.rows.length === 0) {
+      return res.status(400).json({
+        success: false,
+        message: 'Link reset password tidak valid atau sudah kedaluwarsa.',
+      });
+    }
+
+    const resetData = tokenResult.rows[0];
+    const passwordHash = await bcrypt.hash(newPassword, 10);
+
+    const client = await pool.connect();
+
+    try {
+      await client.query('BEGIN');
+
+      // Kunci token agar tidak bisa dipakai bersamaan.
+      const lockedToken = await client.query(
+        `SELECT id
+         FROM password_reset_tokens
+         WHERE id = $1
+           AND expires_at > NOW()
+           AND used_at IS NULL
+         FOR UPDATE`,
+        [resetData.id]
+      );
+
+      if (lockedToken.rows.length === 0) {
+        await client.query('ROLLBACK');
+
+        return res.status(400).json({
+          success: false,
+          message: 'Link reset password tidak valid atau sudah digunakan.',
+        });
+      }
+
+      await client.query(
+        `UPDATE users
+         SET password_hash = $1
+         WHERE email = $2`,
+        [passwordHash, resetData.email]
+      );
+
+      await client.query(
+        `UPDATE password_reset_tokens
+         SET used_at = NOW()
+         WHERE id = $1`,
+        [resetData.id]
+      );
+
+      // Hapus token reset lain milik email yang sama.
+      await client.query(
+        `DELETE FROM password_reset_tokens
+         WHERE email = $1 AND id != $2`,
+        [resetData.email, resetData.id]
+      );
+
+      await client.query('COMMIT');
+
+      return res.status(200).json({
+        success: true,
+        message: 'Password berhasil diperbarui. Silakan login kembali.',
+      });
+    } catch (error) {
+      await client.query('ROLLBACK');
+      throw error;
+    } finally {
+      client.release();
+    }
+  } catch (error) {
+    console.error('Reset password error:', error);
+
+    return res.status(500).json({
+      success: false,
+      message: 'Terjadi kesalahan pada server.',
+    });
+  }
+};
+
 module.exports = {
   register,
   login,
   getMe,
+  forgotPassword,
+  resetPassword,
 };

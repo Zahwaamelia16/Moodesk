@@ -7,8 +7,9 @@ import '../widgets/moodesk_widgets.dart';
 import '../services/auth_service.dart';
 import 'check_in_screen.dart';
 import '../services/token_storage_service.dart';
+import 'forgot_password_screen.dart';
 
-// Ukuran tulisan mengikuti HomeScreen Moodesk.
+// Ukuran tulisan mengikuti HomeScreen Moodesk
 class _MoodeskTypography {
   static const double brand = 19;
   static const double pageTitle = 28;
@@ -462,8 +463,11 @@ class _LoginRegisterScreenState extends State<LoginRegisterScreen>
             ),
             TextButton(
               onPressed: () {
-                _showMessage(
-                  'Fitur lupa kata sandi belum tersedia.',
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => const ForgotPasswordScreen(),
+                  ),
                 );
               },
               style: TextButton.styleFrom(
@@ -726,9 +730,14 @@ class _LoginRegisterScreenState extends State<LoginRegisterScreen>
                 .clamp(230.0, 320.0)
                 .toDouble();
 
-            // Maskot menyesuaikan lebar layar.
-            final mascotHeight = (constraints.maxWidth * 0.52)
-                .clamp(145.0, 195.0)
+            // Maskot menyesuaikan lebar dan tinggi layar.
+            final mascotHeight = math.min<double>(
+              constraints.maxWidth * 0.40,
+              headerHeight * 0.48,
+            ).clamp(110.0, 165.0).toDouble();
+
+            final mascotWidth = (constraints.maxWidth * 0.82)
+                .clamp(250.0, 340.0)
                 .toDouble();
 
             // Posisi panel saat keyboard tertutup.
@@ -765,7 +774,7 @@ class _LoginRegisterScreenState extends State<LoginRegisterScreen>
                 // =========================
 
                 Positioned(
-                  top: headerHeight - mascotHeight,
+                  top: headerHeight - mascotHeight - 10,
                   left: 0,
                   right: 0,
                   height: mascotHeight,
@@ -775,7 +784,7 @@ class _LoginRegisterScreenState extends State<LoginRegisterScreen>
                         animation: _heroAnimation,
                         child: Image.asset(
                           'assets/images/icon.png',
-                          width: constraints.maxWidth * 0.94,
+                          width: mascotWidth,
                           height: mascotHeight,
                           fit: BoxFit.contain,
                           errorBuilder: (context, error, stackTrace) {
