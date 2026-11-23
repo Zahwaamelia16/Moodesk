@@ -141,11 +141,14 @@ class _CheckInScreenState extends State<CheckInScreen> {
     );
 
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Check-in berhasil disimpan!'),
-        behavior: SnackBarBehavior.floating,
-      ),
-    );
+  SnackBar(
+    content: Text(
+      result['message']?.toString() ??
+          'Check-in berhasil disimpan!',
+    ),
+    behavior: SnackBarBehavior.floating,
+  ),
+);
 
     if (widget.isInitial) {
       Navigator.of(context).pushReplacement(

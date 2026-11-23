@@ -38,7 +38,9 @@ class CheckInService {
 
       final result = jsonDecode(response.body);
 
-      if (response.statusCode == 201 && result['success'] == true) {
+      if ((response.statusCode == 200 ||
+        response.statusCode == 201) &&
+    result['success'] == true) {
         return {
           'success': true,
           'message': result['message'],

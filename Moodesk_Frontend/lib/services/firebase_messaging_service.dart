@@ -3,6 +3,7 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 
 import 'local_notification_service.dart';
+import 'auth_service.dart';
 
 class FirebaseMessagingService {
   final FirebaseMessaging _messaging = FirebaseMessaging.instance;
@@ -31,8 +32,10 @@ class FirebaseMessagingService {
       );
     });
 
-    FirebaseMessaging.instance.onTokenRefresh.listen((newToken) {
-      debugPrint('FCM TOKEN BARU: $newToken');
-    });
+   _messaging.onTokenRefresh.listen((newToken) async {
+  debugPrint('FCM token diperbarui.');
+
+  await AuthService.registerDeviceToken(newToken);
+});
   }
 }

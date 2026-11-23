@@ -1,11 +1,212 @@
-
 import 'dart:convert';
+import 'dart:io';
 import 'package:http/http.dart' as http;
-
 import 'api_config.dart';
 import 'token_storage_service.dart';
 
+import 'package:flutter/foundation.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
+
 class AuthService {
+
+
+
+
+static Future<Map<String, dynamic>> uploadProfilePhoto(
+  File photo,
+) async {
+  Directory? tempDirectory;
+
+  try {
+    // Periksa ukuran file sebelum membaca gambar.
+    final fileSize = await photo.length();
+
+    if (fileSize > 5 * 1024 * 1024) {
+      return {
+        'success': false,
+        'message': 'Ukuran foto maksimal 5 MB.',
+      };
+    }
+
+    final bytes = await photo.readAsBytes();
+
+    // Periksa format berdasarkan isi file, bukan nama.
+    final isPng = bytes.length >= 8 &&
+        bytes[0] == 0x89 &&
+        bytes[1] == 0x50 &&
+        bytes[2] == 0x4E &&
+        bytes[3] == 0x47 &&
+        bytes[4] == 0x0D &&
+        bytes[5] == 0x0A &&
+        bytes[6] == 0x1A &&
+        bytes[7] == 0x0A;
+
+    final isJpg = bytes.length >= 3 &&
+        bytes[0] == 0xFF &&
+        bytes[1] == 0xD8 &&
+        bytes[2] == 0xFF;
+
+    if (!isPng && !isJpg) {
+      return {
+        'success': false,
+        'message': 'File harus berupa gambar PNG atau JPG yang valid.',
+      };
+    }
+
+    // Mengambil token login.
+    final token = await TokenStorageService.getToken();
+
+    if (token == null || token.isEmpty) {
+      return {
+        'success': false,
+        'message': 'Silakan login kembali.',
+      };
+    }
+
+    // Membuat file sementara dengan ekstensi yang benar.
+    tempDirectory = await Directory.systemTemp.createTemp(
+      'moodesk_profile_',
+    );
+
+    final extension = isPng ? 'png' : 'jpg';
+
+    final uploadFile = File(
+      '${tempDirectory.path}/profile.$extension',
+    );
+
+    await uploadFile.writeAsBytes(bytes, flush: true);
+
+    // Mengirim foto ke Backend.
+    final uri = Uri.parse(
+      '${ApiConfig.baseUrl}/auth/profile/photo',
+    );
+
+    final request = http.MultipartRequest('PUT', uri);
+
+    request.headers['Authorization'] = 'Bearer $token';
+
+    request.files.add(
+      await http.MultipartFile.fromPath(
+        'photo',
+        uploadFile.path,
+      ),
+    );
+
+    final streamedResponse = await request.send();
+
+    final response = await http.Response.fromStream(
+      streamedResponse,
+    );
+
+    final decoded = jsonDecode(response.body);
+
+    if (decoded is! Map<String, dynamic>) {
+      return {
+        'success': false,
+        'message': 'Respons server tidak valid.',
+      };
+    }
+
+    if (response.statusCode < 200 ||
+        response.statusCode >= 300 ||
+        decoded['success'] != true) {
+      return {
+        'success': false,
+        'message': decoded['message'] ??
+            'Gagal mengunggah foto profil.',
+      };
+    }
+
+    final data = decoded['data'];
+    final user = data is Map ? data['user'] : null;
+
+    if (user is! Map || user['avatar_url'] == null) {
+      return {
+        'success': false,
+        'message': 'Alamat foto tidak ditemukan dari server.',
+      };
+    }
+
+    return {
+      'success': true,
+      'message': decoded['message'] ??
+          'Foto profil berhasil disimpan.',
+      'user': Map<String, dynamic>.from(user),
+    };
+  } catch (error) {
+    debugPrint('Upload foto profil error: $error');
+
+    return {
+      'success': false,
+      'message': 'Gagal upload foto: $error',
+    };
+  } finally {
+    // Hapus file sementara setelah upload selesai.
+    if (tempDirectory != null) {
+      try {
+        await tempDirectory.delete(recursive: true);
+      } catch (_) {}
+    }
+  }
+}
+
+
+  // Mendaftarkan perangkat ke backend
+  static Future<void> registerDeviceToken(String fcmToken) async {
+    if (kIsWeb) return;
+
+    final jwt = await TokenStorageService.getToken();
+
+    if (jwt == null || jwt.isEmpty) return;
+
+    final platform = defaultTargetPlatform == TargetPlatform.iOS
+        ? 'iOS'
+        : 'Android';
+
+    final url = Uri.parse('${ApiConfig.baseUrl}/devices');
+
+    try {
+      final response = await http.post(
+        url,
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $jwt',
+        },
+        body: jsonEncode({
+          'fcm_token': fcmToken,
+          'platform': platform,
+        }),
+      );
+
+      final result = jsonDecode(response.body);
+
+      if (response.statusCode != 200 ||
+          result['success'] != true) {
+        debugPrint(
+          'Gagal mendaftarkan perangkat: ${result['message']}',
+        );
+      } else {
+        debugPrint('Perangkat berhasil didaftarkan.');
+      }
+    } catch (error) {
+      debugPrint('Register device error: $error');
+    }
+  }
+
+  // Mengambil token FCM saat pengguna berhasil login
+  static Future<void> registerCurrentDevice() async {
+    if (kIsWeb) return;
+
+    try {
+      final fcmToken = await FirebaseMessaging.instance.getToken();
+
+      if (fcmToken != null && fcmToken.isNotEmpty) {
+        await registerDeviceToken(fcmToken);
+      }
+    } catch (error) {
+      debugPrint('Gagal mengambil FCM token: $error');
+    }
+  }
   // REGISTER
   static Future<Map<String, dynamic>> register({
     required String fullName,
@@ -33,6 +234,7 @@ class AuthService {
         final token = result['data']['token'];
 
         await TokenStorageService.saveToken(token);
+        await registerCurrentDevice();
 
         return {
           'success': true,
@@ -78,6 +280,8 @@ class AuthService {
         final token = result['data']['token'];
 
         await TokenStorageService.saveToken(token);
+
+        await registerCurrentDevice();
 
         return {
           'success': true,
@@ -141,7 +345,110 @@ class AuthService {
       };
     }
   }
-  
+
+  // UPDATE PROFIL
+  static Future<Map<String, dynamic>> updateProfile({
+    required String fullName,
+    required String email,
+  }) async {
+    final token = await TokenStorageService.getToken();
+
+    if (token == null || token.isEmpty) {
+      return {
+        'success': false,
+        'message': 'Silakan login kembali.',
+      };
+    }
+
+    final url = Uri.parse('${ApiConfig.baseUrl}/auth/profile');
+
+    try {
+      final response = await http.put(
+        url,
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $token',
+        },
+        body: jsonEncode({
+          'full_name': fullName,
+          'email': email,
+        }),
+      );
+
+      final result = jsonDecode(response.body);
+
+      if (response.statusCode == 200 && result['success'] == true) {
+        final data = result['data'];
+        final newToken = data['token'];
+
+        if (newToken != null) {
+          await TokenStorageService.saveToken(newToken);
+        }
+
+        return {
+          'success': true,
+          'message': result['message'],
+          'user': data['user'],
+        };
+      }
+
+      return {
+        'success': false,
+        'message': result['message'] ?? 'Gagal memperbarui profil.',
+      };
+    } catch (error) {
+      return {
+        'success': false,
+        'message': 'Tidak dapat terhubung ke server.',
+      };
+    }
+  }
+
+  // GANTI PASSWORD
+  static Future<Map<String, dynamic>> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) async {
+    final token = await TokenStorageService.getToken();
+
+    if (token == null || token.isEmpty) {
+      return {
+        'success': false,
+        'message': 'Silakan login kembali.',
+      };
+    }
+
+    final url = Uri.parse(
+      '${ApiConfig.baseUrl}/auth/change-password',
+    );
+
+    try {
+      final response = await http.put(
+        url,
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $token',
+        },
+        body: jsonEncode({
+          'current_password': currentPassword,
+          'new_password': newPassword,
+        }),
+      );
+
+      final result = jsonDecode(response.body);
+
+      return {
+        'success': response.statusCode == 200 && result['success'] == true,
+        'message': result['message'] ?? 'Gagal mengubah password.',
+      };
+    } catch (error) {
+      return {
+        'success': false,
+        'message': 'Tidak dapat terhubung ke server.',
+      };
+    }
+  }
+
   // LOGOUT
   static Future<void> logout() async {
     await TokenStorageService.deleteToken();

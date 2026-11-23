@@ -17,6 +17,7 @@ dependencies:
   http: ^1.2.2
   # Penyimpanan JWT secara aman
   flutter_secure_storage: ^9.2.2
+  image_picker: ^1.2.0
 
 dev_dependencies:
   flutter_test:

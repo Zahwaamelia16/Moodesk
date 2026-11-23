@@ -1,4 +1,4 @@
-
+import '../core/theme_controller.dart';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
@@ -221,6 +221,12 @@ class _LoginRegisterScreenState extends State<LoginRegisterScreen>
             ? 'Login berhasil. Token tersimpan!'
             : 'Login berhasil, tetapi token belum tersimpan.',
       );
+
+    // Memuat mode tampilan milik akun dari database setelah login.
+    await ThemeController.instance.loadThemeMode();
+
+    if (!mounted) return;
+
     Navigator.of(context).pushReplacement(
       MaterialPageRoute(
         builder: (_) => CheckInScreen(

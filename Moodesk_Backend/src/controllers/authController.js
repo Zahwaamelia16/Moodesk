@@ -1,7 +1,8 @@
-
 const pool = require('../config/database');
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
+const fs = require('fs/promises');
+const path = require('path');
 
 // Membuat token JWT
 const generateToken = (user) => {
@@ -173,7 +174,7 @@ const login = async (req, res) => {
 const getMe = async (req, res) => {
   try {
     const result = await pool.query(
-      `SELECT user_id, full_name, email, created_at
+      `SELECT user_id, full_name, email, avatar_url, created_at
        FROM users
        WHERE user_id = $1`,
       [req.user.userId]
@@ -201,8 +202,235 @@ const getMe = async (req, res) => {
   }
 };
 
+
+// UPDATE PROFIL PENGGUNA
+const updateProfile = async (req, res) => {
+  const { full_name, email } = req.body;
+
+  try {
+    if (!full_name?.trim() || !email?.trim()) {
+      return res.status(400).json({
+        success: false,
+        message: 'Nama dan email wajib diisi.',
+      });
+    }
+
+    const normalizedEmail = email.trim().toLowerCase();
+
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    if (!emailPattern.test(normalizedEmail)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Format email tidak valid.',
+      });
+    }
+
+    const result = await pool.query(
+      `UPDATE users
+       SET full_name = $1, email = $2
+       WHERE user_id = $3
+       RETURNING user_id, full_name, email, created_at`,
+      [
+        full_name.trim(),
+        normalizedEmail,
+        req.user.userId,
+      ]
+    );
+
+    if (result.rows.length === 0) {
+      return res.status(404).json({
+        success: false,
+        message: 'Pengguna tidak ditemukan.',
+      });
+    }
+
+    const user = result.rows[0];
+    const token = generateToken(user);
+
+    return res.status(200).json({
+      success: true,
+      message: 'Profil berhasil diperbarui.',
+      data: {
+        user,
+        token,
+      },
+    });
+  } catch (error) {
+    console.error('Update profile error:', error);
+
+    if (error.code === '23505') {
+      return res.status(409).json({
+        success: false,
+        message: 'Email sudah digunakan akun lain.',
+      });
+    }
+
+    return res.status(500).json({
+      success: false,
+      message: 'Gagal memperbarui profil.',
+    });
+  }
+};
+
+
+// GANTI PASSWORD PENGGUNA
+const changePassword = async (req, res) => {
+  const { current_password, new_password } = req.body;
+
+  try {
+    if (!current_password || !new_password) {
+      return res.status(400).json({
+        success: false,
+        message: 'Password lama dan baru wajib diisi.',
+      });
+    }
+
+    if (new_password.length < 8) {
+      return res.status(400).json({
+        success: false,
+        message: 'Password baru minimal 8 karakter.',
+      });
+    }
+
+    const result = await pool.query(
+      `SELECT password_hash
+       FROM users
+       WHERE user_id = $1`,
+      [req.user.userId]
+    );
+
+    if (result.rows.length === 0) {
+      return res.status(404).json({
+        success: false,
+        message: 'Pengguna tidak ditemukan.',
+      });
+    }
+
+    const passwordMatch = await bcrypt.compare(
+      current_password,
+      result.rows[0].password_hash
+    );
+
+    if (!passwordMatch) {
+      return res.status(401).json({
+        success: false,
+        message: 'Password lama tidak sesuai.',
+      });
+    }
+
+    const passwordHash = await bcrypt.hash(new_password, 10);
+
+    await pool.query(
+      `UPDATE users
+       SET password_hash = $1
+       WHERE user_id = $2`,
+      [passwordHash, req.user.userId]
+    );
+
+    return res.status(200).json({
+      success: true,
+      message: 'Password berhasil diperbarui.',
+    });
+  } catch (error) {
+    console.error('Change password error:', error);
+
+    return res.status(500).json({
+      success: false,
+      message: 'Gagal memperbarui password.',
+    });
+  }
+};
+
+
+// UPLOAD FOTO PROFIL
+const uploadProfilePhoto = async (req, res) => {
+  try {
+    if (!req.file) {
+      return res.status(400).json({
+        success: false,
+        message: 'Foto profil belum dipilih.',
+      });
+    }
+
+    const extension = path.extname(
+      req.file.originalname
+    ).toLowerCase();
+
+    const fileBuffer = await fs.readFile(req.file.path);
+
+    const isPng = fileBuffer.subarray(0, 8).equals(
+      Buffer.from([137, 80, 78, 71, 13, 10, 26, 10])
+    );
+
+    const isJpeg =
+      fileBuffer[0] === 0xFF &&
+      fileBuffer[1] === 0xD8 &&
+      fileBuffer[2] === 0xFF;
+
+    if (
+      (extension === '.png' && !isPng) ||
+      (
+        (extension === '.jpg' || extension === '.jpeg') &&
+        !isJpeg
+      ) ||
+      !['.jpg', '.jpeg', '.png'].includes(extension)
+    ) {
+      await fs.unlink(req.file.path);
+
+      return res.status(400).json({
+        success: false,
+        message: 'File harus berupa gambar JPG atau PNG yang valid.',
+      });
+    }
+
+    const avatarUrl =
+      `/uploads/profiles/${path.basename(req.file.filename)}`;
+
+    const result = await pool.query(
+      `UPDATE users
+       SET avatar_url = $1
+       WHERE user_id = $2
+       RETURNING user_id, full_name, email, avatar_url`,
+      [avatarUrl, req.user.userId]
+    );
+
+    if (result.rows.length === 0) {
+      await fs.unlink(req.file.path);
+
+      return res.status(404).json({
+        success: false,
+        message: 'Pengguna tidak ditemukan.',
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: 'Foto profil berhasil diperbarui.',
+      data: {
+        user: result.rows[0],
+      },
+    });
+  } catch (error) {
+    if (req.file?.path) {
+      await fs.unlink(req.file.path).catch(() => {});
+    }
+
+    console.error('Upload profile photo error:', error);
+
+    return res.status(500).json({
+      success: false,
+      message: 'Gagal mengunggah foto profil.',
+    });
+  }
+};
+
+
 module.exports = {
   register,
   login,
   getMe,
+  updateProfile,
+  changePassword,
+  uploadProfilePhoto,
 };

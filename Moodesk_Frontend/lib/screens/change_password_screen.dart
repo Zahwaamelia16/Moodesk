@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../widgets/moodesk_widgets.dart';
+import '../services/auth_service.dart';
 
 class ChangePasswordScreen extends StatefulWidget {
   const ChangePasswordScreen({super.key});
@@ -19,6 +20,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
   bool _showCurrentPassword = false;
   bool _showNewPassword = false;
   bool _showConfirmPassword = false;
+  bool _isSaving = false;
 
   @override
   void dispose() {
@@ -28,66 +30,78 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
     super.dispose();
   }
 
-  Future<void> _savePassword() async {
-    FocusScope.of(context).unfocus();
 
-    if (!_formKey.currentState!.validate()) {
-      return;
-    }
+Future<void> _savePassword() async {
+  FocusScope.of(context).unfocus();
 
-    await showDialog<void>(
-      context: context,
-      builder: (dialogContext) {
-        final theme = Theme.of(dialogContext);
-        final isDark = theme.brightness == Brightness.dark;
-        final colors = theme.colorScheme;
+  if (!_formKey.currentState!.validate()) {
+    return;
+  }
 
-        return AlertDialog(
-          backgroundColor: isDark ? colors.surface : Colors.white,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(22),
-          ),
-          title: Row(
-            children: [
-              const Icon(
-                Icons.check_circle_outline_rounded,
-                color: AppColors.green,
-              ),
-              const SizedBox(width: 9),
-              Text(
-                'Validasi berhasil',
-                style: TextStyle(color: colors.onSurface),
-              ),
-            ],
-          ),
-          content: Text(
-            'Data kata sandi sudah memenuhi ketentuan. '
-            'Namun, perubahan belum tersimpan karena '
-            'Moodesk masih menggunakan prototype frontend '
-            'dan belum terhubung ke backend.',
-            style: TextStyle(
-              fontSize: 13,
-              color: isDark ? colors.onSurfaceVariant : AppColors.muted,
-              height: 1.5,
-            ),
+  setState(() {
+    _isSaving = true;
+  });
+
+  try {
+    final result = await AuthService.changePassword(
+      currentPassword: _currentPasswordController.text,
+      newPassword: _newPasswordController.text,
+    );
+
+    if (!mounted) return;
+
+    setState(() {
+      _isSaving = false;
+    });
+
+    if (result['success'] == true) {
+      _currentPasswordController.clear();
+      _newPasswordController.clear();
+      _confirmPasswordController.clear();
+
+      await showDialog<void>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: const Text('Password berhasil diperbarui'),
+          content: const Text(
+            'Kata sandi akunmu berhasil diubah. '
+            'Silakan gunakan kata sandi baru saat login berikutnya.',
           ),
           actions: [
             FilledButton(
-              onPressed: () => Navigator.pop(dialogContext),
-              style: FilledButton.styleFrom(
-                backgroundColor: colors.primary,
-                foregroundColor: colors.onPrimary,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-              ),
+              onPressed: () {
+                Navigator.pop(dialogContext);
+              },
               child: const Text('Mengerti'),
             ),
           ],
-        );
-      },
+        ),
+      );
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            result['message'] ?? 'Gagal mengubah kata sandi.',
+          ),
+        ),
+      );
+    }
+  } catch (error) {
+    if (!mounted) return;
+
+    setState(() {
+      _isSaving = false;
+    });
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text(
+          'Tidak dapat terhubung ke server. Coba kembali.',
+        ),
+      ),
     );
   }
+}
 
   @override
   Widget build(BuildContext context) {
@@ -337,7 +351,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                 width: double.infinity,
                 height: 52,
                 child: FilledButton(
-                  onPressed: _savePassword,
+                  onPressed: _isSaving ? null : _savePassword,
                   style: FilledButton.styleFrom(
                     backgroundColor: colors.primary,
                     foregroundColor: colors.onPrimary,
@@ -346,7 +360,16 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                       borderRadius: BorderRadius.circular(16),
                     ),
                   ),
-                  child: const Text(
+              child: _isSaving
+                ? SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: colors.onPrimary,
+                    ),
+                  )
+                : const Text(
                     'Simpan Kata Sandi',
                     style: TextStyle(
                       fontSize: 13,

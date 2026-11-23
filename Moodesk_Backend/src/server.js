@@ -1,6 +1,8 @@
 
 const express = require('express');
 const cors = require('cors');
+const path = require('path');
+
 require('dotenv').config();
 require('./config/firebase');
 
@@ -14,9 +16,14 @@ const settingsRoutes = require('./routes/settingsRoutes');
 const deviceRoutes = require('./routes/deviceRoutes');
 const notificationRoutes = require('./routes/notificationRoutes');
 
+const {
+  startReminderScheduler,
+} = require('./services/reminderScheduler');
+
 // Middleware
 app.use(cors());
 app.use(express.json());
+app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
 app.use('/api/auth', authRoutes);
 app.use('/api/tasks', taskRoutes);
 app.use('/api/check-ins', checkInRoutes);
@@ -55,4 +62,6 @@ app.get('/api/health/db', async (req, res) => {
 // Menjalankan server
 app.listen(PORT, () => {
   console.log(`Moodesk Backend berjalan di http://localhost:${PORT}`);
+
+  startReminderScheduler();
 });
