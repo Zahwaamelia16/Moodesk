@@ -1,4 +1,3 @@
-
 const express = require('express');
 const router = express.Router();
 
@@ -9,6 +8,8 @@ const {
   updateProfile,
   changePassword,
   uploadProfilePhoto,
+  forgotPassword,
+  resetPassword,
 } = require('../controllers/authController');
 
 const authMiddleware = require('../middleware/authMiddleware');
@@ -17,8 +18,17 @@ const profileUpload = require('../middleware/profileUpload');
 router.post('/register', register);
 router.post('/login', login);
 
+// Lupa dan reset password
+router.post('/forgot-password', forgotPassword);
+router.post('/reset-password', resetPassword);
+
+// Data pengguna
 router.get('/me', authMiddleware, getMe);
+
+// Edit profil
 router.put('/profile', authMiddleware, updateProfile);
+
+// Upload foto profil
 router.put(
   '/profile/photo',
   authMiddleware,
@@ -39,6 +49,7 @@ router.put(
   uploadProfilePhoto
 );
 
+// Ganti password ketika sudah login
 router.put('/change-password', authMiddleware, changePassword);
 
 module.exports = router;

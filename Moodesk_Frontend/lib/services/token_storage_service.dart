@@ -13,6 +13,9 @@ class TokenStorageService {
       key: _tokenKey,
       value: token,
     );
+
+    // DEBUG SEMENTARA
+    print('JWT TOKEN: $token');
   }
 
   // Mengambil JWT

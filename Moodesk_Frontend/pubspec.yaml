@@ -13,11 +13,18 @@ dependencies:
     sdk: flutter
   flutter_local_notifications: ^19.5.0
   google_fonts: ^6.2.1
-    # API Request
+
+  # API Request
   http: ^1.2.2
+
   # Penyimpanan JWT secara aman
   flutter_secure_storage: ^9.2.2
+
+  # Pilih foto profil
   image_picker: ^1.2.0
+
+  # Deep link untuk reset password
+  app_links: ^6.4.1
 
 dev_dependencies:
   flutter_test:
