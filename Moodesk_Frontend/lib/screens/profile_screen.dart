@@ -401,69 +401,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
   }
 
-// =========================================
-// RESET DATA DEMO
-// =========================================
-
-Future<void> _resetDemo() async {
-  final confirmed = await showDialog<bool>(
-    context: context,
-    builder: (dialogContext) => AlertDialog(
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(24),
-      ),
-      title: Text(
-        'Reset data demo?',
-        style: TextStyle(
-          fontSize: 18,
-          fontWeight: FontWeight.w800,
-          color: MoodeskThemeColors.text(dialogContext),
-        ),
-      ),
-      content: Text(
-        'Semua perubahan tugas dan check-in akan '
-        'dikembalikan ke data contoh awal.',
-        style: TextStyle(
-          fontSize: 13,
-          color: MoodeskThemeColors.muted(dialogContext),
-          height: 1.5,
-        ),
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(dialogContext, false),
-          child: Text(
-            'Batal',
-            style: TextStyle(
-              color: MoodeskThemeColors.muted(dialogContext),
-            ),
-          ),
-        ),
-        FilledButton(
-          onPressed: () => Navigator.pop(dialogContext, true),
-          style: FilledButton.styleFrom(
-            backgroundColor: AppColors.red,
-            foregroundColor: Colors.white,
-          ),
-          child: const Text('Reset'),
-        ),
-      ],
-    ),
-  );
-
-  if (confirmed == true) {
-    widget.controller.resetDemoData();
-
-    if (!mounted) return;
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Data demo berhasil direset.'),
-      ),
-    );
-  }
-}
-
   // =========================================
   // BUILD PROFILE PAGE
   // =========================================
@@ -534,8 +471,7 @@ Future<void> _resetDemo() async {
                       ),
                       const _MenuDivider(),
                       _ProfileMenuTile(
-                        icon: Icons.mood_rounded,
-                        customLeading: const _MoodEnergyMenuIcon(),
+                        icon: Icons.favorite_rounded,
                         title: 'Mood & energi',
                         subtitle: 'Perbarui check-in hari ini',
                         onTap: widget.onCheckIn,
@@ -609,27 +545,15 @@ Future<void> _resetDemo() async {
                 const SectionHeading(title: 'Akun'),
                 const SizedBox(height: 11),
                 SoftCard(
-  padding: EdgeInsets.zero,
-  child: Column(
-    children: [
-      _ProfileMenuTile(
-        icon: Icons.restart_alt_rounded,
-        title: 'Reset data demo',
-        subtitle: 'Kembalikan semua data ke contoh awal',
-        onTap: _resetDemo,
-        isDanger: true,
-      ),
-      const _MenuDivider(),
-      _ProfileMenuTile(
-        icon: Icons.logout_rounded,
-        title: 'Keluar dari akun',
-        subtitle: 'Keluar dan kembali ke halaman login',
-        onTap: _logout,
-        isDanger: true,
-      ),
-    ],
-  ),
-),
+                  padding: EdgeInsets.zero,
+                  child: _ProfileMenuTile(
+                    icon: Icons.logout_rounded,
+                    title: 'Keluar dari akun',
+                    subtitle: 'Keluar dan kembali ke halaman login',
+                    onTap: _logout,
+                    isDanger: true,
+                  ),
+                ),
                 const SizedBox(height: 28),
                 Center(
                   child: Column(

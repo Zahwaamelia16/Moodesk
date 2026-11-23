@@ -26,34 +26,77 @@ class _ForgotPasswordScreenState
     super.dispose();
   }
 
+  // =========================================
+  // KIRIM LINK RESET PASSWORD
+  // =========================================
+
   Future<void> _sendResetLink() async {
     FocusScope.of(context).unfocus();
 
     if (!_formKey.currentState!.validate()) return;
 
+    await _requestResetLink();
+  }
+
+  // =========================================
+  // PROSES PERMINTAAN RESET PASSWORD
+  // =========================================
+
+  Future<void> _requestResetLink() async {
+    if (_isLoading) return;
+
     setState(() {
       _isLoading = true;
     });
 
-    final result = await AuthService.forgotPassword(
-      email: _emailController.text.trim(),
-    );
+    try {
+      final result = await AuthService.forgotPassword(
+        email: _emailController.text.trim(),
+      );
 
-    if (!mounted) return;
+      if (!mounted) return;
 
-    setState(() {
-      _isLoading = false;
-      _isSuccess = result['success'] == true;
-    });
+      setState(() {
+        _isLoading = false;
+        _isSuccess = result['success'] == true;
+      });
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(result['message'] ?? 'Terjadi kesalahan.'),
-        behavior: SnackBarBehavior.floating,
-        backgroundColor: AppColors.ink,
-      ),
-    );
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            result['message'] ?? 'Terjadi kesalahan.',
+            style: const TextStyle(
+        color: Colors.white,
+        fontSize: 14,
+        fontWeight: FontWeight.w500,
+          ),
+          ),  
+          behavior: SnackBarBehavior.floating,
+          backgroundColor: AppColors.ink,
+        ),
+      );
+    } catch (error) {
+      if (!mounted) return;
+
+      setState(() {
+        _isLoading = false;
+      });
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Tidak dapat terhubung ke server. Periksa koneksi.',
+          ),
+          behavior: SnackBarBehavior.floating,
+          backgroundColor: AppColors.ink,
+        ),
+      );
+    }
   }
+
+  // =========================================
+  // BUILD SCREEN
+  // =========================================
 
   @override
   Widget build(BuildContext context) {
@@ -78,6 +121,7 @@ class _ForgotPasswordScreenState
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                // ICON
                 Center(
                   child: Container(
                     width: 82,
@@ -95,8 +139,10 @@ class _ForgotPasswordScreenState
                     ),
                   ),
                 ),
+
                 const SizedBox(height: 30),
 
+                // JUDUL
                 Text(
                   _isSuccess
                       ? 'Periksa Emailmu!'
@@ -108,8 +154,10 @@ class _ForgotPasswordScreenState
                     color: AppColors.ink,
                   ),
                 ),
+
                 const SizedBox(height: 12),
 
+                // DESKRIPSI
                 Text(
                   _isSuccess
                       ? 'Jika email terdaftar, link untuk mengatur ulang kata sandi akan dikirim. Periksa kotak masuk emailmu.'
@@ -121,9 +169,11 @@ class _ForgotPasswordScreenState
                     color: AppColors.muted,
                   ),
                 ),
+
                 const SizedBox(height: 35),
 
                 if (!_isSuccess) ...[
+                  // LABEL EMAIL
                   const Text(
                     'Email',
                     style: TextStyle(
@@ -132,28 +182,52 @@ class _ForgotPasswordScreenState
                       color: AppColors.ink,
                     ),
                   ),
+
                   const SizedBox(height: 10),
 
+                  // INPUT EMAIL
                   TextFormField(
                     controller: _emailController,
+
+                    // Warna tulisan email yang diketik
+                    style: const TextStyle(
+                      color: AppColors.ink,
+                      fontSize: 14,
+                    ),
+
                     keyboardType: TextInputType.emailAddress,
                     autocorrect: false,
+                    textInputAction: TextInputAction.done,
+                    onFieldSubmitted: (_) => _sendResetLink(),
+
                     decoration: InputDecoration(
                       hintText: 'nama@email.com',
+
+                      // Warna tulisan petunjuk email
+                      hintStyle: const TextStyle(
+                        color: AppColors.muted,
+                        fontSize: 14,
+                      ),
+
                       prefixIcon: const Icon(
                         Icons.mail_outline_rounded,
+                        color: AppColors.muted,
                       ),
+
                       filled: true,
                       fillColor: Colors.white,
+
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(17),
                       ),
+
                       enabledBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(17),
                         borderSide: const BorderSide(
                           color: AppColors.border,
                         ),
                       ),
+
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(17),
                         borderSide: const BorderSide(
@@ -161,26 +235,46 @@ class _ForgotPasswordScreenState
                           width: 1.5,
                         ),
                       ),
+
+                      errorBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(17),
+                        borderSide: const BorderSide(
+                          color: AppColors.red,
+                        ),
+                      ),
+
+                      focusedErrorBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(17),
+                        borderSide: const BorderSide(
+                          color: AppColors.red,
+                          width: 1.5,
+                        ),
+                      ),
                     ),
+
                     validator: (value) {
                       if (value == null || value.trim().isEmpty) {
                         return 'Email wajib diisi';
                       }
 
-                      if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
-                          .hasMatch(value.trim())) {
+                      if (!RegExp(
+                        r'^[^@\s]+@[^@\s]+\.[^@\s]+$',
+                      ).hasMatch(value.trim())) {
                         return 'Masukkan email yang benar';
                       }
 
                       return null;
                     },
                   ),
+
                   const SizedBox(height: 25),
 
+                  // TOMBOL KIRIM LINK
                   SizedBox(
                     height: 54,
                     child: ElevatedButton(
-                      onPressed: _isLoading ? null : _sendResetLink,
+                      onPressed:
+                          _isLoading ? null : _sendResetLink,
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.primary,
                         foregroundColor: Colors.white,
@@ -208,14 +302,13 @@ class _ForgotPasswordScreenState
                     ),
                   ),
                 ] else ...[
+                  // TOMBOL KIRIM ULANG LINK
                   SizedBox(
                     height: 54,
                     child: ElevatedButton(
-                      onPressed: () {
-                        setState(() {
-                          _isSuccess = false;
-                        });
-                      },
+                      onPressed: _isLoading
+                          ? null
+                          : _requestResetLink,
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.primary,
                         foregroundColor: Colors.white,
@@ -223,18 +316,28 @@ class _ForgotPasswordScreenState
                           borderRadius: BorderRadius.circular(16),
                         ),
                       ),
-                      child: const Text(
-                        'Kirim Ulang Link',
-                        style: TextStyle(
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
+                      child: _isLoading
+                          ? const SizedBox(
+                              width: 21,
+                              height: 21,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: Colors.white,
+                              ),
+                            )
+                          : const Text(
+                              'Kirim Ulang Link',
+                              style: TextStyle(
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
                     ),
                   ),
                 ],
 
                 const SizedBox(height: 25),
 
+                // KEMBALI KE LOGIN
                 TextButton(
                   onPressed: () => Navigator.pop(context),
                   child: const Text(

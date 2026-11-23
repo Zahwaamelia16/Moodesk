@@ -6,7 +6,6 @@ import '../core/moodesk_controller.dart';
 import '../widgets/moodesk_widgets.dart';
 import '../services/auth_service.dart';
 import 'check_in_screen.dart';
-import '../services/token_storage_service.dart';
 import 'forgot_password_screen.dart';
 
 // Ukuran tulisan mengikuti HomeScreen Moodesk
@@ -30,8 +29,7 @@ class LoginRegisterScreen extends StatefulWidget {
   final MoodeskController controller;
 
   @override
-  State<LoginRegisterScreen> createState() =>
-      _LoginRegisterScreenState();
+  State<LoginRegisterScreen> createState() => _LoginRegisterScreenState();
 }
 
 class _LoginRegisterScreenState extends State<LoginRegisterScreen>
@@ -78,11 +76,9 @@ class _LoginRegisterScreenState extends State<LoginRegisterScreen>
   void dispose() {
     _entryController.dispose();
     _floatController.dispose();
-
     _nameController.dispose();
     _emailController.dispose();
     _passwordController.dispose();
-
     super.dispose();
   }
 
@@ -138,17 +134,27 @@ class _LoginRegisterScreenState extends State<LoginRegisterScreen>
     return null;
   }
 
+  // Semua SnackBar pada halaman login/register menggunakan tulisan putih.
   void _showMessage(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
-        behavior: SnackBarBehavior.floating,
-        backgroundColor: AppColors.ink,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            message,
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 14,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+          behavior: SnackBarBehavior.floating,
+          backgroundColor: AppColors.ink,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
         ),
-      ),
-    );
+      );
   }
 
   // =========================
@@ -197,8 +203,8 @@ class _LoginRegisterScreenState extends State<LoginRegisterScreen>
     }
 
     if (!_isLogin) {
-      // Register berhasil, tetapi pengguna tetap diarahkan
-      // untuk masuk menggunakan akun yang baru dibuat.
+      // Register berhasil, pengguna diarahkan untuk masuk
+      // menggunakan akun yang baru dibuat.
       await AuthService.logout();
 
       if (!mounted) return;
@@ -214,14 +220,8 @@ class _LoginRegisterScreenState extends State<LoginRegisterScreen>
       return;
     }
 
+    // Tampilkan satu pesan saja agar tidak saling menimpa.
     _showMessage('Login berhasil. Selamat datang!');
-      final tokenExists = await TokenStorageService.hasToken();
-
-      _showMessage(
-        tokenExists
-            ? 'Login berhasil. Token tersimpan!'
-            : 'Login berhasil, tetapi token belum tersimpan.',
-      );
 
     // Memuat mode tampilan milik akun dari database setelah login.
     await ThemeController.instance.loadThemeMode();
@@ -237,7 +237,6 @@ class _LoginRegisterScreenState extends State<LoginRegisterScreen>
       ),
     );
   }
-
 
   // =========================
   // INPUT FIELD
@@ -397,9 +396,7 @@ class _LoginRegisterScreenState extends State<LoginRegisterScreen>
             style: TextStyle(
               fontSize: _MoodeskTypography.tab,
               fontWeight: FontWeight.w800,
-              color: selected
-                  ? AppColors.primary
-                  : AppColors.muted,
+              color: selected ? AppColors.primary : AppColors.muted,
             ),
             child: Text(title),
           ),
@@ -731,12 +728,10 @@ class _LoginRegisterScreenState extends State<LoginRegisterScreen>
       body: SafeArea(
         child: LayoutBuilder(
           builder: (context, constraints) {
-            // Header menyesuaikan tinggi layar.
             final headerHeight = (constraints.maxHeight * 0.40)
                 .clamp(230.0, 320.0)
                 .toDouble();
 
-            // Maskot menyesuaikan lebar dan tinggi layar.
             final mascotHeight = math.min<double>(
               constraints.maxWidth * 0.40,
               headerHeight * 0.48,
@@ -746,15 +741,11 @@ class _LoginRegisterScreenState extends State<LoginRegisterScreen>
                 .clamp(250.0, 340.0)
                 .toDouble();
 
-            // Posisi panel saat keyboard tertutup.
             final panelTop = headerHeight - 30;
 
-            // Batas tertinggi panel ketika keyboard muncul.
             final minPanelTop =
                 (headerHeight * 0.55).clamp(125.0, 175.0).toDouble();
 
-            // Panel naik mengikuti keyboard, tetapi tidak melewati
-            // batas minimum agar header dan maskot tetap terlihat.
             final keyboardPanelTop = (panelTop - keyboardInset * 0.35)
                 .clamp(minPanelTop, panelTop)
                 .toDouble();
@@ -762,10 +753,7 @@ class _LoginRegisterScreenState extends State<LoginRegisterScreen>
             return Stack(
               clipBehavior: Clip.hardEdge,
               children: [
-                // =========================
                 // HEADER BIRU
-                // =========================
-
                 Positioned(
                   top: 0,
                   left: 0,
@@ -774,11 +762,7 @@ class _LoginRegisterScreenState extends State<LoginRegisterScreen>
                   child: _AuthHeader(isLogin: _isLogin),
                 ),
 
-                // =========================
                 // MASKOT MOODESK
-                // POSISI TETAP SAAT KEYBOARD MUNCUL
-                // =========================
-
                 Positioned(
                   top: headerHeight - mascotHeight - 10,
                   left: 0,
@@ -798,12 +782,10 @@ class _LoginRegisterScreenState extends State<LoginRegisterScreen>
                           },
                         ),
                         builder: (context, child) {
-                          // Animasi masuk dari bawah.
                           final entry = Curves.easeOutCubic.transform(
                             _entryController.value,
                           );
 
-                          // Animasi floating dan sway.
                           final sway = math.sin(
                             _floatController.value * math.pi * 2,
                           );
@@ -830,11 +812,7 @@ class _LoginRegisterScreenState extends State<LoginRegisterScreen>
                   ),
                 ),
 
-                // =========================
                 // PANEL PUTIH
-                // BERGERAK NAIK SAAT KEYBOARD MUNCUL
-                // =========================
-
                 AnimatedPositioned(
                   duration: const Duration(milliseconds: 260),
                   curve: Curves.easeOutCubic,
@@ -1011,9 +989,7 @@ class _AuthHeader extends StatelessWidget {
                 ),
                 const SizedBox(height: 28),
                 Text(
-                  isLogin
-                      ? 'SELAMAT DATANG'
-                      : 'MULAI PERJALANANMU',
+                  isLogin ? 'SELAMAT DATANG' : 'MULAI PERJALANANMU',
                   style: const TextStyle(
                     color: Color(0xFFDCE7FF),
                     fontSize: _MoodeskTypography.caption,
@@ -1023,9 +999,7 @@ class _AuthHeader extends StatelessWidget {
                 ),
                 const SizedBox(height: 11),
                 Text(
-                  isLogin
-                      ? 'Halo, kembali lagi!'
-                      : 'Buat akunmu!',
+                  isLogin ? 'Halo, kembali lagi!' : 'Buat akunmu!',
                   style: const TextStyle(
                     color: Colors.white,
                     fontSize: _MoodeskTypography.pageTitle,
