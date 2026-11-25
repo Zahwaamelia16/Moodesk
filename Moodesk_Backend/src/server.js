@@ -15,6 +15,7 @@ const checkInRoutes = require('./routes/checkInRoutes');
 const settingsRoutes = require('./routes/settingsRoutes');
 const deviceRoutes = require('./routes/deviceRoutes');
 const notificationRoutes = require('./routes/notificationRoutes');
+const priorityRoutes = require('./routes/priorityRoutes');
 
 const {
   startReminderScheduler,
@@ -30,6 +31,7 @@ app.use('/api/check-ins', checkInRoutes);
 app.use('/api/settings', settingsRoutes);
 app.use('/api/devices', deviceRoutes);
 app.use('/api/notifications', notificationRoutes);
+app.use('/api/priorities', priorityRoutes);
 
 
 // Halaman penghubung reset password

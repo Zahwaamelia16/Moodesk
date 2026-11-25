@@ -32,6 +32,7 @@ class _MainShellState extends State<MainShell> {
     widget.controller.loadTasks();
     widget.controller.loadProfile();
     widget.controller.loadLatestCheckIn();
+    widget.controller.loadPriorities();
   }
 
   void _openCheckIn() {

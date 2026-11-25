@@ -9,6 +9,7 @@ import '../services/task_service.dart';
 import '../services/auth_service.dart';
 import '../services/check_in_service.dart';
 import '../services/settings_service.dart';
+import '../services/priority_service.dart';
 
 class MoodeskController extends ChangeNotifier {
   final List<Task> _tasks = [];
@@ -23,6 +24,13 @@ class MoodeskController extends ChangeNotifier {
   bool _isLoadingTasks = false;
 
   String? _taskError;
+
+  // PRIORITY DATA
+  bool _isLoadingPriorities = false;
+
+  String? _priorityError;
+
+  Map<String, dynamic>? _priorityData;
 
   // =========================================
   // REMINDER SETTINGS
@@ -54,6 +62,12 @@ class MoodeskController extends ChangeNotifier {
   bool get isLoadingTasks => _isLoadingTasks;
 
   String? get taskError => _taskError;
+
+  bool get isLoadingPriorities => _isLoadingPriorities;
+
+  String? get priorityError => _priorityError;
+
+  Map<String, dynamic>? get priorityData => _priorityData;
 
   int get completedCount =>
       _tasks.where((task) => task.isDone).length;
@@ -93,6 +107,38 @@ class MoodeskController extends ChangeNotifier {
       notifyListeners();
     }
   }
+
+
+
+  // =========================================
+  //// LOAD PRIORITIES
+  ///// =========================================
+  Future<void> loadPriorities() async {
+  if (_isLoadingPriorities) return;
+
+  _isLoadingPriorities = true;
+  _priorityError = null;
+  notifyListeners();
+
+  try {
+    final result = await PriorityService.getPriorities();
+
+    if (result['success'] == true && result['data'] is Map) {
+      _priorityData = Map<String, dynamic>.from(
+        result['data'] as Map,
+      );
+    } else {
+      _priorityError = result['message']?.toString() ??
+          'Gagal mengambil rekomendasi prioritas.';
+    }
+  } catch (error) {
+    _priorityError = error.toString();
+    debugPrint('Gagal mengambil prioritas: $error');
+  } finally {
+    _isLoadingPriorities = false;
+    notifyListeners();
+  }
+}
 
   // =========================================
   // LOAD PROFILE
