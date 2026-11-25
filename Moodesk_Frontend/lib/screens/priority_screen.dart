@@ -14,54 +14,108 @@ class PriorityScreen extends StatelessWidget {
     return AnimatedBuilder(
       animation: controller,
       builder: (context, _) {
+        final priorityData = controller.priorityData;
+        final rawCategories = priorityData?['categories'];
+        final hasApiCategories = rawCategories is Map;
+
+        // Data lokal digunakan sebagai fallback jika API belum tersedia.
         final openTasks =
             controller.tasks.where((task) => !task.isDone).toList();
 
-        final groups = <PriorityCategory, List<Task>>{
+        final localGroups = <PriorityCategory, List<Task>>{
           for (final category in PriorityCategory.values)
             category: openTasks
                 .where((task) => task.priorityCategory == category)
                 .toList(),
         };
+
+        // Menggunakan kategori dari Backend jika tersedia.
+        final groups =
+            hasApiCategories ? _groupsFromApi(rawCategories) : localGroups;
+
+        // Metadata tambahan dari Backend untuk setiap tugas.
+        final taskMetadata = _metadataFromApi(rawCategories);
+
+        final rawSummary = priorityData?['summary'];
+        final summary =
+            rawSummary is Map ? rawSummary : const <String, dynamic>{};
+
+        final totalTasks = _readCount(
+          summary['total_tasks'],
+          openTasks.length,
+        );
+
+        final overdueTasks = _readCount(
+          summary['overdue'],
+          openTasks.where((task) => task.isOverdue).length,
+        );
+
+        final urgentTasks = _readCount(
+          summary['urgent'],
+          openTasks.where((task) => task.isUrgent).length,
+        );
+
+        final rawRecommendation = priorityData?['recommendation'];
+        final recommendation = rawRecommendation is Map
+            ? rawRecommendation
+            : const <String, dynamic>{};
+
+        final recommendedTask = recommendation['task'] is Map
+            ? recommendation['task'] as Map
+            : null;
+
+        final recommendationMessage = recommendation['message']?.toString();
+
+        final rawCheckIn = priorityData?['checkIn'];
+        final checkIn = rawCheckIn is Map ? rawCheckIn : null;
+
+        final hasApiData = hasApiCategories;
+        final isInitialLoading = controller.isLoadingPriorities && !hasApiData;
+
         final isDark = MoodeskThemeColors.isDark(context);
-        final textColor = isDark
-          ? MoodeskThemeColors.text(context)
-          : AppColors.ink;
-        final mutedColor = isDark
-          ? MoodeskThemeColors.muted(context)
-          : AppColors.muted;
+
+        final textColor =
+            isDark ? MoodeskThemeColors.text(context) : AppColors.ink;
+
+        final mutedColor =
+            isDark ? MoodeskThemeColors.muted(context) : AppColors.muted;
+
         final surfaceColor = MoodeskThemeColors.surface(context);
 
         return SafeArea(
           child: ListView(
             padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
             children: [
+              // =========================================
               // PAGE HEADING
+              // =========================================
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     'Prioritas',
-                    style: Theme.of(context)
-                        .textTheme
-                        .headlineSmall
-                        ?.copyWith(fontSize: 27),
+                    style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                          fontSize: 27,
+                          fontWeight: FontWeight.w900,
+                        ),
                   ),
                   const SizedBox(height: 5),
-                  const Text(
+                  Text(
                     'Mana yang perlu kamu kerjakan lebih dulu?',
                     style: TextStyle(
                       fontSize: 13,
-                      color: AppColors.muted,
+                      color: mutedColor,
                       height: 1.35,
                     ),
                   ),
                 ],
               ),
 
-              const SizedBox(height: 15),
+              const SizedBox(height: 16),
 
+              // =========================================
               // INFORMATION CARD
+              // =========================================
               SoftCard(
                 padding: const EdgeInsets.all(13),
                 color: isDark ? surfaceColor : AppColors.blueSoft,
@@ -77,11 +131,12 @@ class PriorityScreen extends StatelessWidget {
                     Expanded(
                       child: Text(
                         'Tugas dikelompokkan berdasarkan kepentingan '
-                        'dan kedekatan deadline.',
+                        'dan kedekatan deadline. Rekomendasi juga '
+                        'mempertimbangkan kondisi mood dan energi kamu.',
                         style: TextStyle(
                           fontSize: 12,
                           color: textColor,
-                          height: 1.4,
+                          height: 1.45,
                         ),
                       ),
                     ),
@@ -89,9 +144,186 @@ class PriorityScreen extends StatelessWidget {
                 ),
               ),
 
-              const SizedBox(height: 18),
+              // =========================================
+              // LOADING STATE
+              // =========================================
+              if (isInitialLoading) ...[
+                const SizedBox(height: 14),
+                SoftCard(
+                  padding: const EdgeInsets.all(16),
+                  color: surfaceColor,
+                  child: const Row(
+                    children: [
+                      SizedBox(
+                        width: 19,
+                        height: 19,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                        ),
+                      ),
+                      SizedBox(width: 12),
+                      Expanded(
+                        child: Text(
+                          'Sedang menyiapkan rekomendasi prioritas...',
+                          style: TextStyle(fontSize: 12),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
 
+              // =========================================
+              // ERROR STATE
+              // =========================================
+              if (controller.priorityError != null) ...[
+                const SizedBox(height: 12),
+                SoftCard(
+                  padding: const EdgeInsets.all(13),
+                  color: isDark ? surfaceColor : AppColors.redSoft,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Icon(
+                            Icons.warning_amber_rounded,
+                            color: AppColors.red,
+                            size: 20,
+                          ),
+                          const SizedBox(width: 9),
+                          Expanded(
+                            child: Text(
+                              hasApiData
+                                  ? 'Pembaruan rekomendasi belum berhasil. '
+                                      'Data terakhir tetap ditampilkan.'
+                                  : 'Rekomendasi belum berhasil dimuat. '
+                                      'Untuk sementara, tugas ditampilkan '
+                                      'menggunakan pengelompokan lokal.',
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: textColor,
+                                height: 1.4,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: TextButton.icon(
+                          onPressed: () {
+                            controller.loadPriorities();
+                          },
+                          icon: const Icon(Icons.refresh_rounded),
+                          label: const Text('Coba lagi'),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+
+              const SizedBox(height: 19),
+
+              // =========================================
+              // TASK SUMMARY
+              // =========================================
+              Text(
+                'Ringkasan tugas',
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w900,
+                  color: textColor,
+                ),
+              ),
+
+              const SizedBox(height: 10),
+
+              Row(
+                children: [
+                  Expanded(
+                    child: _PrioritySummaryTile(
+                      label: 'Belum selesai',
+                      value: totalTasks,
+                      icon: Icons.assignment_outlined,
+                      color: AppColors.primary,
+                      background: isDark ? surfaceColor : AppColors.blueSoft,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: _PrioritySummaryTile(
+                      label: 'Terlambat',
+                      value: overdueTasks,
+                      icon: Icons.warning_amber_rounded,
+                      color: AppColors.red,
+                      background: isDark ? surfaceColor : AppColors.redSoft,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: _PrioritySummaryTile(
+                      label: 'Mendesak',
+                      value: urgentTasks,
+                      icon: Icons.schedule_rounded,
+                      color: AppColors.purple,
+                      background: isDark ? surfaceColor : AppColors.purpleSoft,
+                    ),
+                  ),
+                ],
+              ),
+
+              const SizedBox(height: 21),
+
+              // =========================================
+              // PERSONAL RECOMMENDATION
+              // =========================================
+              _PersonalRecommendationCard(
+                message: recommendationMessage ??
+                    'Lakukan check-in dan tambahkan tugas '
+                        'agar Moodesk dapat memberikan rekomendasi '
+                        'yang lebih personal.',
+                recommendedTask: recommendedTask?['title']?.toString(),
+                mood: checkIn?['mood']?.toString(),
+                energy: checkIn?['energy_level']?.toString(),
+                energyMatch: recommendedTask?['energy_match'],
+                isDark: isDark,
+                textColor: textColor,
+                mutedColor: mutedColor,
+              ),
+
+              const SizedBox(height: 22),
+
+              // =========================================
+              // PRIORITY MATRIX TITLE
+              // =========================================
+              Text(
+                'Matriks prioritas',
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w900,
+                  color: textColor,
+                ),
+              ),
+
+              const SizedBox(height: 5),
+
+              Text(
+                'Pilih salah satu kategori untuk melihat daftar tugas.',
+                style: TextStyle(
+                  fontSize: 12,
+                  color: mutedColor,
+                ),
+              ),
+
+              const SizedBox(height: 16),
+
+              // =========================================
               // HORIZONTAL AXIS LABELS
+              // =========================================
               const Row(
                 children: [
                   Expanded(
@@ -125,7 +357,9 @@ class PriorityScreen extends StatelessWidget {
 
               const SizedBox(height: 8),
 
+              // =========================================
               // PRIORITY MATRIX
+              // =========================================
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -157,6 +391,7 @@ class PriorityScreen extends StatelessWidget {
                                   context,
                                   PriorityCategory.doFirst,
                                   groups[PriorityCategory.doFirst] ?? [],
+                                  taskMetadata,
                                 ),
                               ),
                             ),
@@ -169,6 +404,7 @@ class PriorityScreen extends StatelessWidget {
                                   context,
                                   PriorityCategory.schedule,
                                   groups[PriorityCategory.schedule] ?? [],
+                                  taskMetadata,
                                 ),
                               ),
                             ),
@@ -189,6 +425,7 @@ class PriorityScreen extends StatelessWidget {
                                   context,
                                   PriorityCategory.limit,
                                   groups[PriorityCategory.limit] ?? [],
+                                  taskMetadata,
                                 ),
                               ),
                             ),
@@ -201,6 +438,7 @@ class PriorityScreen extends StatelessWidget {
                                   context,
                                   PriorityCategory.reduce,
                                   groups[PriorityCategory.reduce] ?? [],
+                                  taskMetadata,
                                 ),
                               ),
                             ),
@@ -227,9 +465,11 @@ class PriorityScreen extends StatelessWidget {
                 ),
               ),
 
-              const SizedBox(height: 18),
+              const SizedBox(height: 20),
 
+              // =========================================
               // TIPS CARD
+              // =========================================
               SoftCard(
                 color: isDark ? surfaceColor : const Color(0xFFFAFBFF),
                 padding: const EdgeInsets.all(14),
@@ -239,7 +479,7 @@ class PriorityScreen extends StatelessWidget {
                     const Icon(
                       Icons.lightbulb_outline_rounded,
                       color: AppColors.primary,
-                      size: 19,
+                      size: 20,
                     ),
                     const SizedBox(width: 9),
                     Expanded(
@@ -254,15 +494,16 @@ class PriorityScreen extends StatelessWidget {
                               color: textColor,
                             ),
                           ),
-                          const SizedBox(height: 4),
+                          const SizedBox(height: 5),
                           Text(
-                            'Fokus pada Do First, lalu jadwalkan tugas '
-                            'penting berikutnya. Tugas yang kurang penting '
-                            'bisa dibatasi atau ditinjau kembali.',
+                            'Fokus pada Do First, lalu jadwalkan '
+                            'tugas penting berikutnya. Sesuaikan '
+                            'pilihan tugas dengan energi dan '
+                            'kondisi kamu saat ini.',
                             style: TextStyle(
                               fontSize: 12,
                               color: mutedColor,
-                              height: 1.45,
+                              height: 1.5,
                             ),
                           ),
                         ],
@@ -272,16 +513,17 @@ class PriorityScreen extends StatelessWidget {
                 ),
               ),
 
-              const SizedBox(height: 9),
+              const SizedBox(height: 10),
 
-              // DEMO NOTE
-              const Center(
+              // INFORMATION FOOTER
+              Center(
                 child: Text(
-                  'Aturan demo: deadline ≤ 3 hari dianggap mendesak.',
+                  'Tugas mendesak memiliki deadline 72 jam '
+                  'atau kurang.',
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 10,
-                    color: AppColors.muted,
+                    color: mutedColor,
                   ),
                 ),
               ),
@@ -294,6 +536,280 @@ class PriorityScreen extends StatelessWidget {
 }
 
 // ======================================================
+// PRIORITY SUMMARY TILE
+// ======================================================
+
+class _PrioritySummaryTile extends StatelessWidget {
+  const _PrioritySummaryTile({
+    required this.label,
+    required this.value,
+    required this.icon,
+    required this.color,
+    required this.background,
+  });
+
+  final String label;
+  final int value;
+  final IconData icon;
+  final Color color;
+  final Color background;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: 9,
+        vertical: 12,
+      ),
+      decoration: BoxDecoration(
+        color: background,
+        borderRadius: BorderRadius.circular(15),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, color: color, size: 19),
+          const SizedBox(height: 9),
+          Text(
+            '$value',
+            style: TextStyle(
+              color: color,
+              fontSize: 23,
+              fontWeight: FontWeight.w900,
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            label,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              color: MoodeskThemeColors.muted(context),
+              fontSize: 10,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ======================================================
+// PERSONAL RECOMMENDATION CARD
+// ======================================================
+
+class _PersonalRecommendationCard extends StatelessWidget {
+  const _PersonalRecommendationCard({
+    required this.message,
+    required this.recommendedTask,
+    required this.mood,
+    required this.energy,
+    required this.energyMatch,
+    required this.isDark,
+    required this.textColor,
+    required this.mutedColor,
+  });
+
+  final String message;
+  final String? recommendedTask;
+  final String? mood;
+  final String? energy;
+  final dynamic energyMatch;
+  final bool isDark;
+  final Color textColor;
+  final Color mutedColor;
+
+  @override
+  Widget build(BuildContext context) {
+    final background =
+        isDark ? MoodeskThemeColors.surface(context) : const Color(0xFFF1EEFF);
+
+    const accent = AppColors.purple;
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(15),
+      decoration: BoxDecoration(
+        color: background,
+        borderRadius: BorderRadius.circular(18),
+        border: isDark
+            ? Border.all(
+                color: accent.withValues(alpha: 0.4),
+              )
+            : null,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 36,
+                height: 36,
+                decoration: BoxDecoration(
+                  color: accent.withValues(alpha: 0.13),
+                  borderRadius: BorderRadius.circular(11),
+                ),
+                child: const Icon(
+                  Icons.auto_awesome_rounded,
+                  color: AppColors.purple,
+                  size: 20,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  'Rekomendasi untuk kamu',
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w900,
+                    color: textColor,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Text(
+            message,
+            style: TextStyle(
+              fontSize: 12,
+              color: textColor,
+              height: 1.55,
+            ),
+          ),
+          if (mood != null || energy != null) ...[
+            const SizedBox(height: 12),
+            Wrap(
+              spacing: 7,
+              runSpacing: 7,
+              children: [
+                if (mood != null)
+                  _RecommendationPill(
+                    icon: Icons.mood_rounded,
+                    label: 'Mood: $mood',
+                  ),
+                if (energy != null)
+                  _RecommendationPill(
+                    icon: Icons.bolt_rounded,
+                    label: 'Energi: $energy',
+                  ),
+              ],
+            ),
+          ],
+          if (recommendedTask != null && recommendedTask!.isNotEmpty) ...[
+            const SizedBox(height: 13),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(11),
+              decoration: BoxDecoration(
+                color: isDark
+                    ? Theme.of(context).scaffoldBackgroundColor
+                    : Colors.white.withValues(alpha: 0.75),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Mulai dari tugas',
+                    style: TextStyle(
+                      color: mutedColor,
+                      fontSize: 10,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    recommendedTask!,
+                    style: TextStyle(
+                      color: textColor,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
+                  if (energyMatch is bool) ...[
+                    const SizedBox(height: 7),
+                    Row(
+                      children: [
+                        Icon(
+                          energyMatch
+                              ? Icons.check_circle_outline_rounded
+                              : Icons.info_outline_rounded,
+                          size: 14,
+                          color: energyMatch ? Colors.green : Colors.orange,
+                        ),
+                        const SizedBox(width: 5),
+                        Expanded(
+                          child: Text(
+                            energyMatch
+                                ? 'Kebutuhan energi tugas sesuai dengan kondisi kamu.'
+                                : 'Tugas ini membutuhkan energi lebih tinggi dari kondisi kamu.',
+                            style: TextStyle(
+                              color: mutedColor,
+                              fontSize: 10,
+                              height: 1.35,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _RecommendationPill extends StatelessWidget {
+  const _RecommendationPill({
+    required this.icon,
+    required this.label,
+  });
+
+  final IconData icon;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: 9,
+        vertical: 6,
+      ),
+      decoration: BoxDecoration(
+        color: AppColors.purple.withValues(alpha: 0.10),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            icon,
+            size: 13,
+            color: AppColors.purple,
+          ),
+          const SizedBox(width: 5),
+          Text(
+            label,
+            style: const TextStyle(
+              fontSize: 10,
+              color: AppColors.purple,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ======================================================
 // SHOW PRIORITY DETAIL BOTTOM SHEET
 // ======================================================
 
@@ -301,6 +817,7 @@ void _showPriorityDetails(
   BuildContext context,
   PriorityCategory category,
   List<Task> tasks,
+  Map<String, Map<String, dynamic>> taskMetadata,
 ) {
   showModalBottomSheet<void>(
     context: context,
@@ -313,6 +830,7 @@ void _showPriorityDetails(
         child: _PriorityDetailSheet(
           category: category,
           tasks: tasks,
+          taskMetadata: taskMetadata,
         ),
       );
     },
@@ -322,7 +840,6 @@ void _showPriorityDetails(
 // ======================================================
 // PRIORITY QUADRANT
 // ======================================================
-
 
 class _PriorityQuadrant extends StatelessWidget {
   const _PriorityQuadrant({
@@ -344,9 +861,8 @@ class _PriorityQuadrant extends StatelessWidget {
     final icon = _priorityIcon(category);
     final description = _priorityDescription(category);
 
-    final cardBackground = isDark
-        ? MoodeskThemeColors.surface(context)
-        : background;
+    final cardBackground =
+        isDark ? MoodeskThemeColors.surface(context) : background;
 
     final previewBackground = isDark
         ? Theme.of(context).scaffoldBackgroundColor
@@ -356,13 +872,10 @@ class _PriorityQuadrant extends StatelessWidget {
         ? Theme.of(context).scaffoldBackgroundColor
         : Colors.white.withValues(alpha: 0.8);
 
-    final textColor = isDark
-        ? MoodeskThemeColors.text(context)
-        : AppColors.ink;
+    final textColor = isDark ? MoodeskThemeColors.text(context) : AppColors.ink;
 
-    final mutedColor = isDark
-        ? MoodeskThemeColors.muted(context)
-        : AppColors.muted;
+    final mutedColor =
+        isDark ? MoodeskThemeColors.muted(context) : AppColors.muted;
 
     return Material(
       color: cardBackground,
@@ -413,7 +926,6 @@ class _PriorityQuadrant extends StatelessWidget {
 
                 const SizedBox(height: 9),
 
-                // QUADRANT TITLE
                 Text(
                   priorityLabel(category),
                   style: TextStyle(
@@ -425,7 +937,6 @@ class _PriorityQuadrant extends StatelessWidget {
 
                 const SizedBox(height: 3),
 
-                // QUADRANT DESCRIPTION
                 Text(
                   description,
                   style: TextStyle(
@@ -437,7 +948,6 @@ class _PriorityQuadrant extends StatelessWidget {
 
                 const SizedBox(height: 9),
 
-                // TASK PREVIEW
                 if (tasks.isEmpty)
                   Text(
                     'Belum ada tugas',
@@ -449,29 +959,28 @@ class _PriorityQuadrant extends StatelessWidget {
                   )
                 else
                   ...tasks.take(2).map(
-                    (task) => Container(
-                      width: double.infinity,
-                      margin: const EdgeInsets.only(bottom: 6),
-                      padding: const EdgeInsets.all(8),
-                      decoration: BoxDecoration(
-                        color: previewBackground,
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: Text(
-                        task.title,
-                        maxLines: 3,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: textColor,
-                          fontWeight: FontWeight.w700,
-                          height: 1.3,
+                        (task) => Container(
+                          width: double.infinity,
+                          margin: const EdgeInsets.only(bottom: 6),
+                          padding: const EdgeInsets.all(8),
+                          decoration: BoxDecoration(
+                            color: previewBackground,
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Text(
+                            task.title,
+                            maxLines: 3,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: textColor,
+                              fontWeight: FontWeight.w700,
+                              height: 1.3,
+                            ),
+                          ),
                         ),
                       ),
-                    ),
-                  ),
 
-                // REMAINING TASK COUNT
                 if (tasks.length > 2)
                   Text(
                     '+ ${tasks.length - 2} tugas lainnya',
@@ -490,20 +999,20 @@ class _PriorityQuadrant extends StatelessWidget {
   }
 }
 
-
 // ======================================================
 // PRIORITY DETAIL BOTTOM SHEET
 // ======================================================
-
 
 class _PriorityDetailSheet extends StatelessWidget {
   const _PriorityDetailSheet({
     required this.category,
     required this.tasks,
+    required this.taskMetadata,
   });
 
   final PriorityCategory category;
   final List<Task> tasks;
+  final Map<String, Map<String, dynamic>> taskMetadata;
 
   @override
   Widget build(BuildContext context) {
@@ -511,23 +1020,18 @@ class _PriorityDetailSheet extends StatelessWidget {
 
     final color = priorityColor(category);
 
-    final background = isDark
-        ? color.withValues(alpha: 0.15)
-        : priorityBackground(category);
+    final background =
+        isDark ? color.withValues(alpha: 0.15) : priorityBackground(category);
 
-    final textColor = isDark
-        ? MoodeskThemeColors.text(context)
-        : AppColors.ink;
+    final textColor = isDark ? MoodeskThemeColors.text(context) : AppColors.ink;
 
-    final mutedColor = isDark
-        ? MoodeskThemeColors.muted(context)
-        : AppColors.muted;
+    final mutedColor =
+        isDark ? MoodeskThemeColors.muted(context) : AppColors.muted;
 
     final borderColor = MoodeskThemeColors.border(context);
 
-    final sheetBackground = isDark
-        ? Theme.of(context).scaffoldBackgroundColor
-        : Colors.white;
+    final sheetBackground =
+        isDark ? Theme.of(context).scaffoldBackgroundColor : Colors.white;
 
     return Container(
       decoration: BoxDecoration(
@@ -544,9 +1048,7 @@ class _PriorityDetailSheet extends StatelessWidget {
             width: 42,
             height: 5,
             decoration: BoxDecoration(
-              color: isDark
-                  ? const Color(0xFF475569)
-                  : const Color(0xFFD9DEE8),
+              color: isDark ? const Color(0xFF475569) : const Color(0xFFD9DEE8),
               borderRadius: BorderRadius.circular(20),
             ),
           ),
@@ -696,19 +1198,20 @@ class _PriorityDetailSheet extends StatelessWidget {
           // ALL TASKS OR EMPTY STATE
           Expanded(
             child: tasks.isEmpty
-                ? _PriorityEmptyState(
-                    category: category,
-                  )
+                ? _PriorityEmptyState(category: category)
                 : ListView.separated(
                     padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
                     itemCount: tasks.length,
                     separatorBuilder: (context, index) =>
                         const SizedBox(height: 10),
                     itemBuilder: (context, index) {
+                      final task = tasks[index];
+
                       return _PriorityTaskCard(
-                        task: tasks[index],
+                        task: task,
                         color: color,
                         background: background,
+                        metadata: taskMetadata[task.id],
                       );
                     },
                   ),
@@ -719,48 +1222,45 @@ class _PriorityDetailSheet extends StatelessWidget {
   }
 }
 
-
 // ======================================================
 // PRIORITY TASK CARD INSIDE BOTTOM SHEET
 // ======================================================
-
 
 class _PriorityTaskCard extends StatelessWidget {
   const _PriorityTaskCard({
     required this.task,
     required this.color,
     required this.background,
+    this.metadata,
   });
 
   final Task task;
   final Color color;
   final Color background;
+  final Map<String, dynamic>? metadata;
 
   @override
   Widget build(BuildContext context) {
     final isDark = MoodeskThemeColors.isDark(context);
 
-    final textColor = isDark
-        ? MoodeskThemeColors.text(context)
-        : AppColors.ink;
+    final textColor = isDark ? MoodeskThemeColors.text(context) : AppColors.ink;
 
-    final mutedColor = isDark
-        ? MoodeskThemeColors.muted(context)
-        : AppColors.muted;
+    final mutedColor =
+        isDark ? MoodeskThemeColors.muted(context) : AppColors.muted;
 
-    final deadlineColor = task.isOverdue
-        ? AppColors.red
-        : AppColors.primary;
+    final deadlineColor = task.isOverdue ? AppColors.red : AppColors.primary;
 
     final deadlineBackground = isDark
         ? deadlineColor.withValues(alpha: 0.15)
-        : (task.isOverdue
-            ? AppColors.redSoft
-            : AppColors.blueSoft);
+        : (task.isOverdue ? AppColors.redSoft : AppColors.blueSoft);
 
     final complexityBackground = isDark
         ? AppColors.purple.withValues(alpha: 0.15)
         : AppColors.purpleSoft;
+
+    final energyMatch = metadata?['energy_match'];
+
+    final recommendationReason = metadata?['recommendation_reason']?.toString();
 
     return Container(
       width: double.infinity,
@@ -811,14 +1311,16 @@ class _PriorityTaskCard extends StatelessWidget {
 
           const SizedBox(height: 11),
 
-          // DEADLINE AND COMPLEXITY
+          // DEADLINE, COMPLEXITY, AND ENERGY
           Wrap(
             spacing: 7,
             runSpacing: 7,
             children: [
               _PriorityInfoChip(
                 icon: Icons.calendar_today_rounded,
-                label: 'Deadline ${deadlineLabel(task.deadline)}',
+                label: task.isOverdue
+                    ? 'Terlambat'
+                    : 'Deadline ${deadlineLabel(task.deadline)}',
                 color: deadlineColor,
                 background: deadlineBackground,
               ),
@@ -828,14 +1330,67 @@ class _PriorityTaskCard extends StatelessWidget {
                 color: AppColors.purple,
                 background: complexityBackground,
               ),
+              _PriorityInfoChip(
+                icon: Icons.bolt_rounded,
+                label: 'Energi ${task.energyNeeded}',
+                color: Colors.orange.shade800,
+                background: Colors.orange.withValues(alpha: 0.10),
+              ),
             ],
           ),
+
+          if (energyMatch is bool) ...[
+            const SizedBox(height: 11),
+            Row(
+              children: [
+                Icon(
+                  energyMatch
+                      ? Icons.check_circle_outline_rounded
+                      : Icons.info_outline_rounded,
+                  size: 15,
+                  color: energyMatch ? Colors.green : Colors.orange,
+                ),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    energyMatch
+                        ? 'Energi sesuai dengan kondisi kamu.'
+                        : 'Tugas membutuhkan energi lebih tinggi.',
+                    style: TextStyle(
+                      fontSize: 11,
+                      color: mutedColor,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
+
+          if (recommendationReason != null &&
+              recommendationReason.isNotEmpty) ...[
+            const SizedBox(height: 11),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: background.withValues(alpha: 0.75),
+                borderRadius: BorderRadius.circular(11),
+              ),
+              child: Text(
+                recommendationReason,
+                style: TextStyle(
+                  fontSize: 11,
+                  color: textColor,
+                  height: 1.4,
+                ),
+              ),
+            ),
+          ],
         ],
       ),
     );
   }
 }
-
 
 // ======================================================
 // SMALL INFORMATION CHIP
@@ -903,13 +1458,10 @@ class _PriorityEmptyState extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = MoodeskThemeColors.isDark(context);
 
-    final textColor = isDark
-        ? MoodeskThemeColors.text(context)
-        : AppColors.ink;
+    final textColor = isDark ? MoodeskThemeColors.text(context) : AppColors.ink;
 
-    final mutedColor = isDark
-        ? MoodeskThemeColors.muted(context)
-        : AppColors.muted;
+    final mutedColor =
+        isDark ? MoodeskThemeColors.muted(context) : AppColors.muted;
 
     return Center(
       child: Padding(
@@ -952,6 +1504,92 @@ class _PriorityEmptyState extends StatelessWidget {
 
 // ======================================================
 // PRIORITY HELPER FUNCTIONS
+// ======================================================
+
+Map<PriorityCategory, List<Task>> _groupsFromApi(
+  dynamic rawCategories,
+) {
+  if (rawCategories is! Map) {
+    return {
+      for (final category in PriorityCategory.values) category: <Task>[],
+    };
+  }
+
+  return {
+    PriorityCategory.doFirst: _priorityTasksFromApi(rawCategories['doFirst']),
+    PriorityCategory.schedule: _priorityTasksFromApi(rawCategories['schedule']),
+    PriorityCategory.limit: _priorityTasksFromApi(rawCategories['limit']),
+    PriorityCategory.reduce: _priorityTasksFromApi(rawCategories['reduce']),
+  };
+}
+
+List<Task> _priorityTasksFromApi(dynamic rawTasks) {
+  if (rawTasks is! List) return [];
+
+  final tasks = <Task>[];
+
+  for (final raw in rawTasks) {
+    if (raw is! Map) continue;
+
+    final item = Map<String, dynamic>.from(raw);
+
+    final deadline = DateTime.tryParse(
+      item['deadline']?.toString() ?? '',
+    );
+
+    // Deadline wajib tersedia untuk menentukan urgensi tugas.
+    if (deadline == null) continue;
+
+    tasks.add(
+      Task(
+        id: item['task_id']?.toString() ?? '',
+        title: item['title']?.toString() ?? '',
+        subject: item['subject']?.toString() ?? '',
+        description: item['description']?.toString() ?? '',
+        deadline: deadline.toLocal(),
+        isImportant: item['is_important'] == true,
+        complexity: item['complexity']?.toString() ?? 'Sedang',
+        energyNeeded: item['energy_needed']?.toString() ?? 'Sedang',
+        isDone: item['status'] == 'Selesai',
+      ),
+    );
+  }
+
+  return tasks;
+}
+
+Map<String, Map<String, dynamic>> _metadataFromApi(
+  dynamic rawCategories,
+) {
+  final metadata = <String, Map<String, dynamic>>{};
+
+  if (rawCategories is! Map) return metadata;
+
+  for (final categoryTasks in rawCategories.values) {
+    if (categoryTasks is! List) continue;
+
+    for (final raw in categoryTasks) {
+      if (raw is! Map) continue;
+
+      final item = Map<String, dynamic>.from(raw);
+      final taskId = item['task_id']?.toString();
+
+      if (taskId == null || taskId.isEmpty) continue;
+
+      metadata[taskId] = item;
+    }
+  }
+
+  return metadata;
+}
+
+int _readCount(dynamic value, int fallback) {
+  if (value is num) return value.toInt();
+  return fallback;
+}
+
+// ======================================================
+// PRIORITY CATEGORY HELPERS
 // ======================================================
 
 IconData _priorityIcon(PriorityCategory category) {

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../core/moodesk_controller.dart';
 import '../models/task.dart';
+import '../services/task_service.dart';
 import '../widgets/moodesk_widgets.dart';
 
 class TaskFormScreen extends StatefulWidget {
@@ -31,6 +32,7 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
   late String _energyNeeded;
 
   bool get _isEditing => widget.task != null;
+  bool _isSaving = false;
 
   @override
   void initState() {
@@ -160,32 +162,93 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
   // SAVE TASK
   // =========================
 
-  void _save() {
-    if (!_formKey.currentState!.validate()) return;
+  Future<void> _save() async {
+    if (_isSaving || !_formKey.currentState!.validate()) {
+      return;
+    }
+
+    setState(() {
+      _isSaving = true;
+    });
 
     final oldTask = widget.task;
 
-    final task = Task(
-      id: oldTask?.id ?? DateTime.now().microsecondsSinceEpoch.toString(),
-      title: _titleController.text.trim(),
-      subject: _subjectController.text.trim().isEmpty
-          ? 'Umum'
-          : _subjectController.text.trim(),
-      description: _descriptionController.text.trim(),
-      deadline: _deadline,
-      isImportant: _isImportant,
-      complexity: _complexity,
-      energyNeeded: _energyNeeded,
-      isDone: oldTask?.isDone ?? false,
-    );
+    final subject = _subjectController.text.trim().isEmpty
+        ? 'Umum'
+        : _subjectController.text.trim();
 
-    if (_isEditing) {
-      widget.controller.updateTask(task);
-    } else {
-      widget.controller.addTask(task);
+    try {
+      // Jika sedang edit, kirim PUT ke Backend.
+      // Jika tambah tugas, kirim POST ke Backend.
+      final result = _isEditing
+          ? await TaskService.updateTask(
+              id: oldTask!.id,
+              title: _titleController.text.trim(),
+              subject: subject,
+              description: _descriptionController.text.trim(),
+              deadline: _deadline,
+              isImportant: _isImportant,
+              complexity: _complexity,
+              energyNeeded: _energyNeeded,
+            )
+          : await TaskService.createTask(
+              title: _titleController.text.trim(),
+              subject: subject,
+              description: _descriptionController.text.trim(),
+              deadline: _deadline,
+              isImportant: _isImportant,
+              complexity: _complexity,
+              energyNeeded: _energyNeeded,
+            );
+
+      if (!mounted) return;
+
+      // Periksa hasil dari Backend.
+      if (result['success'] != true || result['data'] is! Task) {
+        setState(() {
+          _isSaving = false;
+        });
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              result['message']?.toString() ?? 'Gagal menyimpan tugas.',
+            ),
+          ),
+        );
+
+        return;
+      }
+
+      final savedTask = result['data'] as Task;
+
+      // Perbarui data lokal setelah Backend berhasil.
+      if (_isEditing) {
+        widget.controller.updateTask(savedTask);
+      } else {
+        widget.controller.addTask(savedTask);
+      }
+
+      // Perbarui rekomendasi Prioritas dari Backend.
+      await widget.controller.loadPriorities();
+
+      if (!mounted) return;
+
+      // Tutup form setelah penyimpanan berhasil.
+      Navigator.of(context).pop();
+    } catch (error) {
+      if (!mounted) return;
+
+      setState(() {
+        _isSaving = false;
+      });
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Terjadi kesalahan: $error'),
+        ),
+      );
     }
-
-    Navigator.of(context).pop();
   }
 
   // =========================
@@ -238,7 +301,7 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    _FieldLabel('Nama tugas *'),
+                    const _FieldLabel('Nama tugas *'),
                     TextFormField(
                       controller: _titleController,
                       textCapitalization: TextCapitalization.sentences,
@@ -260,7 +323,7 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
                       },
                     ),
                     const SizedBox(height: 17),
-                    _FieldLabel('Mata kuliah / kategori'),
+                    const _FieldLabel('Mata kuliah / kategori'),
                     TextFormField(
                       controller: _subjectController,
                       textCapitalization: TextCapitalization.words,
@@ -276,7 +339,7 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
                       ),
                     ),
                     const SizedBox(height: 17),
-                    _FieldLabel('Deskripsi (opsional)'),
+                    const _FieldLabel('Deskripsi (opsional)'),
                     TextFormField(
                       controller: _descriptionController,
                       maxLines: 3,
@@ -308,7 +371,7 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    _FieldLabel('Deadline *'),
+                    const _FieldLabel('Deadline *'),
 
                     InkWell(
                       onTap: _selectDeadline,
@@ -362,7 +425,7 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
-                              _FieldLabel('Kompleksitas'),
+                              const _FieldLabel('Kompleksitas'),
                               DropdownButtonFormField<String>(
                                 value: _complexity,
                                 isExpanded: true,
@@ -396,7 +459,7 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
-                              _FieldLabel('Energi dibutuhkan'),
+                              const _FieldLabel('Energi dibutuhkan'),
                               DropdownButtonFormField<String>(
                                 value: _energyNeeded,
                                 isExpanded: true,
@@ -453,8 +516,12 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
               // =========================
 
               PrimaryButton(
-                label: _isEditing ? 'Simpan Perubahan' : 'Simpan Tugas',
-                icon: Icons.check_rounded,
+                label: _isSaving
+                    ? 'Menyimpan...'
+                    : (_isEditing ? 'Simpan Perubahan' : 'Simpan Tugas'),
+                icon: _isSaving
+                    ? Icons.hourglass_top_rounded
+                    : Icons.check_rounded,
                 onPressed: _save,
               ),
             ],
