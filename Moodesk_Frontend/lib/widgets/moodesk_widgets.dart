@@ -164,7 +164,9 @@ class SoftCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: color ?? MoodeskThemeColors.surface(context),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: MoodeskThemeColors.border(context).withOpacity(0.8)),
+        border: Border.all(
+          color: MoodeskThemeColors.border(context).withValues(alpha: 0.8),
+        ),
       ),
       child: child,
     );
@@ -310,6 +312,7 @@ Color priorityBackground(PriorityCategory category) {
 }
 
 
+
 class TaskListTile extends StatelessWidget {
   const TaskListTile({
     super.key,
@@ -335,162 +338,172 @@ class TaskListTile extends StatelessWidget {
 
     return Container(
       margin: EdgeInsets.only(bottom: compact ? 8 : 10),
-      child: Material(
-        color: Colors.transparent,
-        borderRadius: BorderRadius.circular(17),
-        child: InkWell(
-          onTap: onTap,
+      child: AnimatedOpacity(
+        opacity: task.isDone ? 0.58 : 1.0,
+        duration: const Duration(milliseconds: 250),
+        child: Material(
+          color: Colors.transparent,
           borderRadius: BorderRadius.circular(17),
-          child: Container(
-            padding: EdgeInsets.all(compact ? 12 : 14),
-            decoration: BoxDecoration(
-              color: colors.surface,
-              borderRadius: BorderRadius.circular(17),
-              border: Border.all(
-                color: MoodeskThemeColors.border(context),
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(17),
+            child: Container(
+              padding: EdgeInsets.all(compact ? 12 : 14),
+              decoration: BoxDecoration(
+                color: colors.surface,
+                borderRadius: BorderRadius.circular(17),
+                border: Border.all(
+                  color: MoodeskThemeColors.border(context),
+                ),
               ),
-            ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                GestureDetector(
-                  onTap: onToggle,
-                  child: Container(
-                    width: 22,
-                    height: 22,
-                    decoration: BoxDecoration(
-                      color: task.isDone
-                          ? AppColors.green
-                          : colors.surface,
-                      border: Border.all(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // CHECKBOX STATUS TUGAS
+                  IconButton(
+                    onPressed: onToggle,
+                    padding: EdgeInsets.zero,
+                    constraints: const BoxConstraints(
+                      minWidth: 44,
+                      minHeight: 44,
+                    ),
+                    visualDensity: VisualDensity.compact,
+                    tooltip: task.isDone
+                        ? 'Tandai belum selesai'
+                        : 'Tandai selesai',
+                    icon: Container(
+                      width: 23,
+                      height: 23,
+                      decoration: BoxDecoration(
                         color: task.isDone
                             ? AppColors.green
-                            : (isDark
-                                ? const Color(0xFF64748B)
-                                : const Color(0xFFD5DCEB)),
-                        width: 1.5,
-                      ),
-                      borderRadius: BorderRadius.circular(7),
-                    ),
-                    child: task.isDone
-                        ? const Icon(
-                            Icons.check_rounded,
-                            color: Colors.white,
-                            size: 16,
-                          )
-                        : null,
-                  ),
-                ),
-
-                const SizedBox(width: 11),
-
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        task.title,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w800,
+                            : colors.surface,
+                        border: Border.all(
                           color: task.isDone
-                              ? colors.onSurfaceVariant
-                              : colors.onSurface,
-                          decoration: task.isDone
-                              ? TextDecoration.lineThrough
-                              : null,
+                              ? AppColors.green
+                              : (isDark
+                                  ? const Color(0xFF64748B)
+                                  : const Color(0xFFD5DCEB)),
+                          width: 1.5,
                         ),
+                        borderRadius: BorderRadius.circular(7),
                       ),
-
-                      const SizedBox(height: 4),
-
-                      Text(
-                        task.subject,
-                        style: TextStyle(
-                          fontSize: 11,
-                          color: colors.onSurfaceVariant,
-                        ),
-                      ),
-
-                      const SizedBox(height: 9),
-
-                      Wrap(
-                        spacing: 6,
-                        runSpacing: 6,
-                        children: [
-                          InfoPill(
-                            label:
-                                'Deadline ${deadlineLabel(task.deadline)}',
-                            color: Colors.white,
-                            background: task.isOverdue
-                                ? AppColors.red
-                                : AppColors.primary,
-                            icon: Icons.calendar_today_rounded,
-                          ),
-
-                          InfoPill(
-                            label: 'Kompleksitas ${task.complexity}',
-                            color: Colors.white,
-                            background: AppColors.purple,
-                            icon: Icons.layers_rounded,
-                          ),
-
-                          InfoPill(
-                            label: task.complexity,
-                            color: AppColors.green,
-                            background: AppColors.greenSoft,
-                          ),
-
-                          InfoPill(
-                            label: priorityLabel(task.priorityCategory),
-                            color: priorityColor(task.priorityCategory),
-                            background:
-                                priorityBackground(task.priorityCategory),
-                          ),
-
-                          if (task.isDone)
-                            const InfoPill(
-                              label: 'Selesai',
-                              color: AppColors.green,
-                              background: AppColors.greenSoft,
+                      child: task.isDone
+                          ? const Icon(
+                              Icons.check_rounded,
+                              color: Colors.white,
+                              size: 16,
                             )
-                          else
-                            const InfoPill(
-                              label: 'Belum selesai',
-                              color: AppColors.primary,
-                              background: AppColors.blueSoft,
-                            ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-
-                if (!compact)
-                  PopupMenuButton<String>(
-                    padding: EdgeInsets.zero,
-                    icon: Icon(
-                      Icons.more_horiz_rounded,
-                      color: colors.onSurfaceVariant,
+                          : null,
                     ),
-                    onSelected: (value) {
-                      if (value == 'edit') onEdit();
-                      if (value == 'delete') onDelete();
-                    },
-                    itemBuilder: (context) => const [
-                      PopupMenuItem(
-                        value: 'edit',
-                        child: Text('Ubah tugas'),
-                      ),
-                      PopupMenuItem(
-                        value: 'delete',
-                        child: Text('Hapus tugas'),
-                      ),
-                    ],
                   ),
-              ],
+
+                  const SizedBox(width: 11),
+
+                  // DETAIL TUGAS
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          task.title,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w800,
+                            color: task.isDone
+                                ? colors.onSurfaceVariant
+                                : colors.onSurface,
+                            decoration: task.isDone
+                                ? TextDecoration.lineThrough
+                                : null,
+                          ),
+                        ),
+
+                        const SizedBox(height: 4),
+
+                        Text(
+                          task.subject,
+                          style: TextStyle(
+                            fontSize: 11,
+                            color: colors.onSurfaceVariant,
+                          ),
+                        ),
+
+                        const SizedBox(height: 9),
+
+                        Wrap(
+                          spacing: 6,
+                          runSpacing: 6,
+                          children: [
+                            InfoPill(
+                              label:
+                                  'Deadline ${deadlineLabel(task.deadline)}',
+                              color: Colors.white,
+                              background: task.isOverdue
+                                  ? AppColors.red
+                                  : AppColors.primary,
+                              icon: Icons.calendar_today_rounded,
+                            ),
+
+                            InfoPill(
+                              label: 'Kompleksitas ${task.complexity}',
+                              color: Colors.white,
+                              background: AppColors.purple,
+                              icon: Icons.layers_rounded,
+                            ),
+
+                            InfoPill(
+                              label: priorityLabel(task.priorityCategory),
+                              color: priorityColor(task.priorityCategory),
+                              background:
+                                  priorityBackground(task.priorityCategory),
+                            ),
+
+                            if (task.isDone)
+                              const InfoPill(
+                                label: 'Selesai',
+                                color: AppColors.green,
+                                background: AppColors.greenSoft,
+                              )
+                            else
+                              const InfoPill(
+                                label: 'Belum selesai',
+                                color: AppColors.primary,
+                                background: AppColors.blueSoft,
+                              ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  // MENU EDIT DAN HAPUS
+                  if (!compact)
+                    PopupMenuButton<String>(
+                      padding: EdgeInsets.zero,
+                      icon: Icon(
+                        Icons.more_horiz_rounded,
+                        color: colors.onSurfaceVariant,
+                      ),
+                      onSelected: (value) {
+                        if (value == 'edit') onEdit();
+                        if (value == 'delete') onDelete();
+                      },
+                      itemBuilder: (context) => const [
+                        PopupMenuItem(
+                          value: 'edit',
+                          child: Text('Ubah tugas'),
+                        ),
+                        PopupMenuItem(
+                          value: 'delete',
+                          child: Text('Hapus tugas'),
+                        ),
+                      ],
+                    ),
+                ],
+              ),
             ),
           ),
         ),

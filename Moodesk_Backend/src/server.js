@@ -4,7 +4,15 @@ const cors = require('cors');
 const path = require('path');
 
 require('dotenv').config();
-require('./config/firebase');
+
+// Firebase dapat dinonaktifkan sementara untuk pengujian lokal
+const firebaseEnabled = process.env.ENABLE_FIREBASE !== 'false';
+
+if (firebaseEnabled) {
+  require('./config/firebase');
+} else {
+  console.log('Firebase dinonaktifkan untuk pengujian lokal.');
+}
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -129,5 +137,9 @@ app.get('/api/health/db', async (req, res) => {
 app.listen(PORT, () => {
   console.log(`Moodesk Backend berjalan di http://localhost:${PORT}`);
 
-  startReminderScheduler();
+  if (firebaseEnabled) {
+    startReminderScheduler();
+  } else {
+    console.log('Reminder scheduler dinonaktifkan sementara.');
+  }
 });

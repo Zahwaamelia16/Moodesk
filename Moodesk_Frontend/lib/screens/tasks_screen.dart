@@ -56,6 +56,7 @@ class _TasksScreenState extends State<TasksScreen> {
 
   // =========================================
   // DELETE TASK
+  // Menghapus tugas melalui backend
   // =========================================
 
   Future<void> _confirmDelete(Task task) async {
@@ -108,9 +109,24 @@ class _TasksScreenState extends State<TasksScreen> {
       ),
     );
 
-    if (confirmed == true) {
-      widget.controller.deleteTask(task.id);
-    }
+    if (!mounted || confirmed != true) return;
+
+    // Kirim permintaan penghapusan ke backend.
+    final result = await widget.controller.deleteTask(task.id);
+
+    if (!mounted) return;
+
+    // Tampilkan hasil penghapusan.
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          result['success'] == true
+              ? 'Tugas berhasil dihapus.'
+              : result['message']?.toString() ??
+                  'Gagal menghapus tugas.',
+        ),
+      ),
+    );
   }
 
   // =========================================
@@ -155,21 +171,22 @@ class _TasksScreenState extends State<TasksScreen> {
     return AnimatedBuilder(
       animation: widget.controller,
       builder: (context, _) {
-      final theme = Theme.of(context);
-      final colors = theme.colorScheme;
-      final isDark = theme.brightness == Brightness.dark;
+        final theme = Theme.of(context);
+        final colors = theme.colorScheme;
+        final isDark = theme.brightness == Brightness.dark;
 
-      final searchFillColor =
-          isDark ? colors.surfaceContainerHighest : Colors.white;
-      final searchTextColor =
-          isDark ? colors.onSurface : AppColors.ink;
-      final searchHintColor =
-          isDark ? colors.onSurfaceVariant : AppColors.muted;
-      final searchBorderColor =
-          isDark ? colors.outlineVariant : AppColors.border;
-            final visibleTasks = _filteredTasks(
-            widget.controller.tasks,
-  );
+        final searchFillColor =
+            isDark ? colors.surfaceContainerHighest : Colors.white;
+        final searchTextColor =
+            isDark ? colors.onSurface : AppColors.ink;
+        final searchHintColor =
+            isDark ? colors.onSurfaceVariant : AppColors.muted;
+        final searchBorderColor =
+            isDark ? colors.outlineVariant : AppColors.border;
+
+        final visibleTasks = _filteredTasks(
+          widget.controller.tasks,
+        );
 
         return SafeArea(
           child: ListView(
@@ -186,64 +203,64 @@ class _TasksScreenState extends State<TasksScreen> {
               const SizedBox(height: 23),
 
               TextField(
-              controller: _searchController,
-              onChanged: (value) {
-                setState(() {
-                  _keyword = value.trim().toLowerCase();
-                });
-              },
-              textInputAction: TextInputAction.search,
-              cursorColor: colors.primary,
-              style: TextStyle(
-                color: searchTextColor,
-                fontSize: 12,
-              ),
-              decoration: InputDecoration(
-                hintText: 'Cari nama atau mata kuliah...',
-                hintStyle: TextStyle(
-                  color: searchHintColor,
+                controller: _searchController,
+                onChanged: (value) {
+                  setState(() {
+                    _keyword = value.trim().toLowerCase();
+                  });
+                },
+                textInputAction: TextInputAction.search,
+                cursorColor: colors.primary,
+                style: TextStyle(
+                  color: searchTextColor,
                   fontSize: 12,
                 ),
-                prefixIcon: Icon(
-                  Icons.search_rounded,
-                  color: colors.primary,
-                  size: 21,
-                ),
-                suffixIcon: _keyword.isNotEmpty
-                    ? IconButton(
-                        onPressed: _clearSearch,
-                        icon: Icon(
-                          Icons.close_rounded,
-                          color: searchHintColor,
-                          size: 19,
-                        ),
-                      )
-                    : null,
-                filled: true,
-                fillColor: searchFillColor,
-                contentPadding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 15,
-                ),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(16),
-                  borderSide: BorderSide.none,
-                ),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(16),
-                  borderSide: BorderSide(
-                    color: searchBorderColor,
+                decoration: InputDecoration(
+                  hintText: 'Cari nama atau mata kuliah...',
+                  hintStyle: TextStyle(
+                    color: searchHintColor,
+                    fontSize: 12,
                   ),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(16),
-                  borderSide: BorderSide(
+                  prefixIcon: Icon(
+                    Icons.search_rounded,
                     color: colors.primary,
-                    width: 1.3,
+                    size: 21,
+                  ),
+                  suffixIcon: _keyword.isNotEmpty
+                      ? IconButton(
+                          onPressed: _clearSearch,
+                          icon: Icon(
+                            Icons.close_rounded,
+                            color: searchHintColor,
+                            size: 19,
+                          ),
+                        )
+                      : null,
+                  filled: true,
+                  fillColor: searchFillColor,
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 15,
+                  ),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(16),
+                    borderSide: BorderSide.none,
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(16),
+                    borderSide: BorderSide(
+                      color: searchBorderColor,
+                    ),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(16),
+                    borderSide: BorderSide(
+                      color: colors.primary,
+                      width: 1.3,
+                    ),
                   ),
                 ),
               ),
-            ),
 
               const SizedBox(height: 21),
 
@@ -348,26 +365,24 @@ class _TasksScreenState extends State<TasksScreen> {
                   ),
                 )
               else
-              ...visibleTasks.map(
-                (task) => TaskListTile(
-                  task: task,
-
-                  onTap: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) => TaskDetailScreen(
-                          controller: widget.controller,
-                          task: task,
+                ...visibleTasks.map(
+                  (task) => TaskListTile(
+                    task: task,
+                    onTap: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => TaskDetailScreen(
+                            controller: widget.controller,
+                            task: task,
+                          ),
                         ),
-                      ),
-                    );
-                  },
-
-                  onToggle: () => widget.controller.toggleTask(task.id),
-                  onEdit: () => _openForm(task),
-                  onDelete: () => _confirmDelete(task),
+                      );
+                    },
+                    onToggle: () => widget.controller.toggleTask(task.id),
+                    onEdit: () => _openForm(task),
+                    onDelete: () => _confirmDelete(task),
+                  ),
                 ),
-              ),
 
               const SizedBox(height: 15),
 

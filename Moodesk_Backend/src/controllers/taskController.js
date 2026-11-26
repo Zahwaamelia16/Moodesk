@@ -326,8 +326,18 @@ const deleteTask = async (req, res) => {
   }
 };
 
-// 6. Menandai tugas selesai
+// 6. Mengubah status tugas (selesai / belum selesai)
 const completeTask = async (req, res) => {
+  const targetStatus = req.body?.status ?? 'Selesai';
+
+  // Validasi status
+  if (!['Selesai', 'Belum Selesai'].includes(targetStatus)) {
+    return res.status(400).json({
+      success: false,
+      message: 'Status tugas tidak valid.',
+    });
+  }
+
   const client = await pool.connect();
 
   try {
@@ -350,41 +360,58 @@ const completeTask = async (req, res) => {
       });
     }
 
-    if (existingTask.rows[0].status === 'Selesai') {
+    // Jika status sudah sesuai, tidak perlu diperbarui
+    if (existingTask.rows[0].status === targetStatus) {
       await client.query('COMMIT');
 
       return res.status(200).json({
         success: true,
-        message: 'Tugas sudah berstatus selesai.',
+        message: 'Status tugas tidak berubah.',
         data: existingTask.rows[0],
       });
     }
 
+    // Perbarui status di database
+    const shouldComplete = targetStatus === 'Selesai';
+
     const result = await client.query(
       `UPDATE tasks
-       SET status = 'Selesai',
-           completed_at = NOW(),
-           updated_at = NOW()
-       WHERE task_id = $1 AND user_id = $2
-       RETURNING *`,
-      [req.params.id, req.user.userId]
+      SET status = $3,
+          completed_at = CASE
+            WHEN $4::boolean THEN NOW()
+            ELSE NULL
+          END,
+          updated_at = NOW()
+      WHERE task_id = $1 AND user_id = $2
+      RETURNING *`,
+      [
+        req.params.id,
+        req.user.userId,
+        targetStatus,
+        shouldComplete,
+      ]
     );
 
     const task = result.rows[0];
 
-    await client.query(
-      `INSERT INTO task_activities (
-        task_id, activity_type, description
-      )
-      VALUES ($1, $2, $3)`,
-      [task.task_id, 'Completed', 'Tugas ditandai selesai.']
-    );
+    // Catat aktivitas saat tugas diselesaikan
+    if (targetStatus === 'Selesai') {
+      await client.query(
+        `INSERT INTO task_activities (
+          task_id, activity_type, description
+        )
+        VALUES ($1, $2, $3)`,
+        [task.task_id, 'Completed', 'Tugas ditandai selesai.']
+      );
+    }
 
     await client.query('COMMIT');
 
     return res.status(200).json({
       success: true,
-      message: 'Tugas berhasil diselesaikan.',
+      message: targetStatus === 'Selesai'
+        ? 'Tugas berhasil diselesaikan.'
+        : 'Tugas dikembalikan ke status belum selesai.',
       data: task,
     });
   } catch (error) {
@@ -397,11 +424,11 @@ const completeTask = async (req, res) => {
       });
     }
 
-    console.error('Complete task error:', error);
+    console.error('Update task status error:', error);
 
     return res.status(500).json({
       success: false,
-      message: 'Gagal menyelesaikan tugas.',
+      message: 'Gagal mengubah status tugas.',
     });
   } finally {
     client.release();
