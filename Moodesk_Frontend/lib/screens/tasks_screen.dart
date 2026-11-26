@@ -385,18 +385,6 @@ class _TasksScreenState extends State<TasksScreen> {
                 ),
 
               const SizedBox(height: 15),
-
-              // FOOTNOTE
-              Center(
-                child: Text(
-                  'Data pada halaman ini masih berupa contoh (dummy).',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 10,
-                    color: AppColors.muted.withOpacity(0.9),
-                  ),
-                ),
-              ),
             ],
           ),
         );

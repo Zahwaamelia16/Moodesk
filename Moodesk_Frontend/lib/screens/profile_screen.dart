@@ -47,8 +47,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
       if (result['success'] != true) {
         setState(() {
-          _checkInError = result['message']?.toString() ??
-              'Gagal mengambil data check-in.';
+          _checkInError =
+              result['message']?.toString() ?? 'Gagal mengambil data check-in.';
           _isLoadingTodayCheckIn = false;
         });
         return;
@@ -250,48 +250,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  InputDecoration _inputDecoration(
-    BuildContext context, {
-    required String label,
-    required IconData icon,
-  }) {
-    return InputDecoration(
-      labelText: label,
-      prefixIcon: Icon(
-        icon,
-        size: 19,
-        color: MoodeskThemeColors.muted(context),
-      ),
-      filled: true,
-      fillColor: MoodeskThemeColors.isDark(context)
-          ? Theme.of(context).colorScheme.surface
-          : AppColors.background,
-      contentPadding: const EdgeInsets.symmetric(
-        horizontal: 14,
-        vertical: 15,
-      ),
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: BorderSide(
-          color: MoodeskThemeColors.border(context),
-        ),
-      ),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: BorderSide(
-          color: MoodeskThemeColors.border(context),
-        ),
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(
-          color: AppColors.primary,
-          width: 1.3,
-        ),
-      ),
-    );
-  }
-
   // =========================================
   // ABOUT MOODESK
   // =========================================
@@ -488,8 +446,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     children: [
                       _ReminderTile(
                         enabled: widget.controller.reminderEnabled,
-                        beforeMinutes:
-                            widget.controller.reminderBeforeMinutes,
+                        beforeMinutes: widget.controller.reminderBeforeMinutes,
                         onChanged: (value) async {
                           final result =
                               await widget.controller.updateReminderSettings(
@@ -894,67 +851,10 @@ class _EnergyLevelGraphic extends StatelessWidget {
                   borderRadius: BorderRadius.circular(4),
                 ),
               ),
-              if (index != heights.length - 1)
-                const SizedBox(width: 3),
+              if (index != heights.length - 1) const SizedBox(width: 3),
             ],
           ],
         ),
-      ),
-    );
-  }
-}
-
-// Ikon menu Mood & energi memakai ilustrasi mood dan batang energi biru.
-class _MoodEnergyMenuIcon extends StatelessWidget {
-  const _MoodEnergyMenuIcon();
-
-  @override
-  Widget build(BuildContext context) {
-    const heights = [7.0, 11.0, 15.0];
-
-    return Container(
-      width: 43,
-      height: 43,
-      decoration: BoxDecoration(
-        color: MoodeskThemeColors.softBlue(context),
-        borderRadius: BorderRadius.circular(14),
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Image.asset(
-            'assets/images/mood_neutral.png',
-            width: 23,
-            height: 23,
-            fit: BoxFit.contain,
-            errorBuilder: (context, error, stackTrace) {
-              return const Icon(
-                Icons.sentiment_neutral_rounded,
-                color: AppColors.primary,
-                size: 21,
-              );
-            },
-          ),
-          const SizedBox(width: 1),
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              for (var index = 0; index < heights.length; index++) ...[
-                Container(
-                  width: 3,
-                  height: heights[index],
-                  decoration: BoxDecoration(
-                    color: AppColors.primary,
-                    borderRadius: BorderRadius.circular(3),
-                  ),
-                ),
-                if (index != heights.length - 1)
-                  const SizedBox(width: 1.5),
-              ],
-            ],
-          ),
-        ],
       ),
     );
   }
@@ -989,8 +889,7 @@ class _ProfileIdentityCard extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
 
     final textScale = MediaQuery.textScalerOf(context).scale(1.0);
-    final extraHeight =
-        ((textScale - 1.0) * 80).clamp(0.0, 64.0).toDouble();
+    final extraHeight = ((textScale - 1.0) * 80).clamp(0.0, 64.0).toDouble();
     final cardHeight = 352.0 + extraHeight;
 
     return SizedBox(
@@ -1070,9 +969,7 @@ class _ProfileIdentityCard extends StatelessWidget {
             bottom: 0,
             child: Container(
               decoration: BoxDecoration(
-                color: isDark
-                    ? const Color(0xFF1F2937)
-                    : AppColors.background,
+                color: isDark ? const Color(0xFF1F2937) : AppColors.background,
                 borderRadius: const BorderRadius.vertical(
                   top: Radius.circular(34),
                 ),
@@ -1212,9 +1109,7 @@ class _ProfileAvatarState extends State<_ProfileAvatar> {
       '',
     );
 
-    final photoPath = avatarUrl.startsWith('/')
-        ? avatarUrl
-        : '/$avatarUrl';
+    final photoPath = avatarUrl.startsWith('/') ? avatarUrl : '/$avatarUrl';
 
     return '$serverUrl$photoPath';
   }
@@ -1384,12 +1279,10 @@ class _ProfileMenuTile extends StatelessWidget {
     required this.title,
     required this.subtitle,
     required this.onTap,
-    this.customLeading,
     this.isDanger = false,
   });
 
   final IconData icon;
-  final Widget? customLeading;
   final String title;
   final String subtitle;
   final VoidCallback onTap;
@@ -1416,20 +1309,19 @@ class _ProfileMenuTile extends StatelessWidget {
           ),
           child: Row(
             children: [
-              customLeading ??
-                  Container(
-                    width: 43,
-                    height: 43,
-                    decoration: BoxDecoration(
-                      color: iconBackground,
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                    child: Icon(
-                      icon,
-                      color: iconColor,
-                      size: 21,
-                    ),
-                  ),
+              Container(
+                width: 43,
+                height: 43,
+                decoration: BoxDecoration(
+                  color: iconBackground,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Icon(
+                  icon,
+                  color: iconColor,
+                  size: 21,
+                ),
+              ),
               const SizedBox(width: 13),
               Expanded(
                 child: Column(
@@ -1645,9 +1537,8 @@ class _ThemeModeTile extends StatelessWidget {
       selectedColor: AppColors.primary.withOpacity(0.13),
       backgroundColor: colors.surface,
       side: BorderSide(
-        color: selected
-            ? AppColors.primary
-            : MoodeskThemeColors.border(context),
+        color:
+            selected ? AppColors.primary : MoodeskThemeColors.border(context),
       ),
       labelStyle: TextStyle(
         fontSize: 10,

@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 import '../core/moodesk_controller.dart';
@@ -31,12 +30,14 @@ class HomeScreen extends StatelessWidget {
     super.key,
     required this.controller,
     required this.onOpenTasks,
+    required this.onOpenTaskDetail,
     required this.onOpenProgress,
     required this.onCheckIn,
   });
 
   final MoodeskController controller;
   final VoidCallback onOpenTasks;
+  final ValueChanged<Task> onOpenTaskDetail;
   final VoidCallback onOpenProgress;
   final VoidCallback onCheckIn;
 
@@ -55,18 +56,15 @@ class HomeScreen extends StatelessWidget {
           controller.checkIn,
         );
 
-        final upcoming = tasks
-            .where((task) => !task.isDone)
-            .toList()
+        final upcoming = tasks.where((task) => !task.isDone).toList()
           ..sort(
             (a, b) => a.deadline.compareTo(b.deadline),
           );
 
         final visibleUpcoming = upcoming.take(3).toList();
 
-        final completion = tasks.isEmpty
-            ? 0.0
-            : controller.completedCount / tasks.length;
+        final completion =
+            tasks.isEmpty ? 0.0 : controller.completedCount / tasks.length;
 
         return SafeArea(
           child: SingleChildScrollView(
@@ -132,45 +130,45 @@ class HomeScreen extends StatelessWidget {
 
                 const SizedBox(height: 14),
 
-              if (controller.isLoadingTasks)
-                const Center(
-                  child: Padding(
-                    padding: EdgeInsets.all(24),
-                    child: CircularProgressIndicator(),
-                  ),
-                )
-              else if (controller.taskError != null)
-                SoftCard(
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      children: [
-                        Text(
-                          controller.taskError!,
-                          textAlign: TextAlign.center,
-                        ),
-                        const SizedBox(height: 10),
-                        TextButton(
-                          onPressed: controller.loadTasks,
-                          child: const Text('Coba lagi'),
-                        ),
-                      ],
+                if (controller.isLoadingTasks)
+                  const Center(
+                    child: Padding(
+                      padding: EdgeInsets.all(24),
+                      child: CircularProgressIndicator(),
                     ),
+                  )
+                else if (controller.taskError != null)
+                  SoftCard(
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Column(
+                        children: [
+                          Text(
+                            controller.taskError!,
+                            textAlign: TextAlign.center,
+                          ),
+                          const SizedBox(height: 10),
+                          TextButton(
+                            onPressed: controller.loadTasks,
+                            child: const Text('Coba lagi'),
+                          ),
+                        ],
+                      ),
+                    ),
+                  )
+                else if (recommendation == null)
+                  const SoftCard(
+                    child: EmptyState(
+                      title: 'Semua tugas selesai!',
+                      description:
+                          'Keren! Kamu sudah menyelesaikan semua tugas. Tambahkan tugas baru untuk memulai lagi.',
+                      icon: Icons.celebration_rounded,
+                    ),
+                  )
+                else
+                  _RecommendationCard(
+                    recommendation: recommendation,
                   ),
-                )
-              else if (recommendation == null)
-                const SoftCard(
-                  child: EmptyState(
-                    title: 'Semua tugas selesai!',
-                    description:
-                        'Keren! Kamu sudah menyelesaikan semua tugas. Tambahkan tugas baru untuk memulai lagi.',
-                    icon: Icons.celebration_rounded,
-                  ),
-                )
-              else
-                _RecommendationCard(
-                  recommendation: recommendation,
-                ),
 
                 const SizedBox(height: 29),
 
@@ -184,18 +182,18 @@ class HomeScreen extends StatelessWidget {
 
                 const SizedBox(height: 14),
 
-              if (!controller.isLoadingTasks && controller.taskError == null)
-                _ProgressOverviewCard(
-                  completedCount: controller.completedCount,
-                  unfinishedCount: controller.unfinishedCount,
-                  overdueCount: controller.overdueCount,
-                  totalTasks: tasks.length,
-                  completion: completion,
-                )
-              else
-                const SizedBox(
-                  height: 20,
-                ),
+                if (!controller.isLoadingTasks && controller.taskError == null)
+                  _ProgressOverviewCard(
+                    completedCount: controller.completedCount,
+                    unfinishedCount: controller.unfinishedCount,
+                    overdueCount: controller.overdueCount,
+                    totalTasks: tasks.length,
+                    completion: completion,
+                  )
+                else
+                  const SizedBox(
+                    height: 20,
+                  ),
 
                 const SizedBox(height: 13),
 
@@ -217,21 +215,21 @@ class HomeScreen extends StatelessWidget {
 
                 const SizedBox(height: 14),
 
-              if (controller.isLoadingTasks || controller.taskError != null)
-                const SizedBox(
-                  height: 20,
-                )
-              else if (visibleUpcoming.isEmpty)
-                const SoftCard(
-                  child: EmptyState(
-                    title: 'Belum ada tugas',
-                    description:
-                        'Tambahkan tugas baru agar kamu bisa mengatur prioritas harian.',
-                    icon: Icons.event_available_rounded,
-                  ),
-                )
-              else
-                Container(
+                if (controller.isLoadingTasks || controller.taskError != null)
+                  const SizedBox(
+                    height: 20,
+                  )
+                else if (visibleUpcoming.isEmpty)
+                  const SoftCard(
+                    child: EmptyState(
+                      title: 'Belum ada tugas',
+                      description:
+                          'Tambahkan tugas baru agar kamu bisa mengatur prioritas harian.',
+                      icon: Icons.event_available_rounded,
+                    ),
+                  )
+                else
+                  Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 14,
                       vertical: 4,
@@ -239,7 +237,8 @@ class HomeScreen extends StatelessWidget {
                     decoration: BoxDecoration(
                       color: MoodeskThemeColors.surface(context),
                       borderRadius: BorderRadius.circular(21),
-                      border: Border.all(color: MoodeskThemeColors.border(context)),
+                      border:
+                          Border.all(color: MoodeskThemeColors.border(context)),
                     ),
                     child: Column(
                       children: [
@@ -248,9 +247,10 @@ class HomeScreen extends StatelessWidget {
                             index++)
                           _UpcomingTaskRow(
                             task: visibleUpcoming[index],
-                            isLast: index ==
-                                visibleUpcoming.length - 1,
-                            onTap: onOpenTasks,
+                            isLast: index == visibleUpcoming.length - 1,
+                            onTap: () => onOpenTaskDetail(
+                              visibleUpcoming[index],
+                            ),
                           ),
                       ],
                     ),
@@ -298,9 +298,7 @@ class _HomeBrandHeader extends StatelessWidget {
     return Row(
       children: [
         const MoodeskMark(size: 43),
-
         const SizedBox(width: 5),
-
         Text(
           'Moodesk',
           style: TextStyle(
@@ -310,9 +308,7 @@ class _HomeBrandHeader extends StatelessWidget {
             letterSpacing: -0.5,
           ),
         ),
-
         const Spacer(),
-
         Container(
           padding: const EdgeInsets.symmetric(
             horizontal: 11,
@@ -350,8 +346,18 @@ class _HomeBrandHeader extends StatelessWidget {
     final now = DateTime.now();
 
     const months = [
-      'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun',
-      'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des',
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'Mei',
+      'Jun',
+      'Jul',
+      'Agu',
+      'Sep',
+      'Okt',
+      'Nov',
+      'Des',
     ];
 
     return '${now.day} ${months[now.month - 1]}';
@@ -393,7 +399,6 @@ class _HomeSectionHeading extends StatelessWidget {
                   letterSpacing: -0.35,
                 ),
               ),
-
               if (subtitle != null) ...[
                 const SizedBox(height: 4),
                 Text(
@@ -408,7 +413,6 @@ class _HomeSectionHeading extends StatelessWidget {
             ],
           ),
         ),
-
         if (actionLabel != null)
           TextButton(
             onPressed: onAction,
@@ -527,9 +531,7 @@ class _CheckInSummary extends StatelessWidget {
                   ),
                 ],
               ),
-
               const SizedBox(height: 17),
-
               Row(
                 children: [
                   Container(
@@ -558,9 +560,7 @@ class _CheckInSummary extends StatelessWidget {
                             size: 39,
                           ),
                   ),
-
                   const SizedBox(width: 14),
-
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -588,7 +588,6 @@ class _CheckInSummary extends StatelessWidget {
                       ],
                     ),
                   ),
-
                   const Icon(
                     Icons.chevron_right_rounded,
                     color: Colors.white,
@@ -596,17 +595,13 @@ class _CheckInSummary extends StatelessWidget {
                   ),
                 ],
               ),
-
               const SizedBox(height: 13),
-
               Container(
                 width: double.infinity,
                 height: 1,
                 color: Colors.white.withOpacity(0.18),
               ),
-
               const SizedBox(height: 11),
-
               Row(
                 children: [
                   const SizedBox(width: 6),
@@ -650,9 +645,8 @@ class _RecommendationCard extends StatelessWidget {
     final mutedColor = MoodeskThemeColors.muted(context);
     final surfaceColor = MoodeskThemeColors.surface(context);
 
-    final categoryColor = task.isOverdue
-        ? AppColors.red
-        : priorityColor(task.priorityCategory);
+    final categoryColor =
+        task.isOverdue ? AppColors.red : priorityColor(task.priorityCategory);
 
     final categoryBackground = task.isOverdue
         ? AppColors.redSoft
@@ -675,61 +669,60 @@ class _RecommendationCard extends StatelessWidget {
           ),
         ],
       ),
-      child: 
-      Column(
+      child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-        // CARD HEADER
-        Row(
-          children: [
-            Expanded(
-              child: Row(
-                children: [
-                  Flexible(
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 11,
-                        vertical: 8,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppColors.primary,
-                        borderRadius: BorderRadius.circular(30),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(
-                            Icons.search_rounded,
-                            color: Colors.white,
-                            size: 17,
-                          ),
-                          const SizedBox(width: 6),
-                          const Text(
-                            'PILIHAN UNTUKMU',
-                            style: TextStyle(
+          // CARD HEADER
+          Row(
+            children: [
+              Expanded(
+                child: Row(
+                  children: [
+                    Flexible(
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 11,
+                          vertical: 8,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppColors.primary,
+                          borderRadius: BorderRadius.circular(30),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(
+                              Icons.search_rounded,
                               color: Colors.white,
-                              fontSize: 10,
-                              fontWeight: FontWeight.w800,
-                              letterSpacing: 0.5,
+                              size: 17,
                             ),
-                          ),
-                        ],
+                            const SizedBox(width: 6),
+                            const Text(
+                              'PILIHAN UNTUKMU',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 10,
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: 0.5,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-            const SizedBox(width: 8),
-            InfoPill(
-              label: task.isOverdue
-                  ? 'Terlewat'
-                  : priorityLabel(task.priorityCategory),
-              color: categoryColor,
-              background: categoryBackground,
-            ),
-          ],
-        ),
+              const SizedBox(width: 8),
+              InfoPill(
+                label: task.isOverdue
+                    ? 'Terlewat'
+                    : priorityLabel(task.priorityCategory),
+                color: categoryColor,
+                background: categoryBackground,
+              ),
+            ],
+          ),
           const SizedBox(height: 19),
 
           // TASK TITLE
@@ -795,9 +788,7 @@ class _RecommendationCard extends StatelessWidget {
                   color: AppColors.primary,
                   size: 20,
                 ),
-
                 const SizedBox(width: 9),
-
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -810,9 +801,7 @@ class _RecommendationCard extends StatelessWidget {
                           fontWeight: FontWeight.w800,
                         ),
                       ),
-
                       const SizedBox(height: 5),
-
                       Text(
                         recommendation.tip,
                         style: TextStyle(
@@ -838,12 +827,9 @@ class _RecommendationCard extends StatelessWidget {
               InfoPill(
                 label: 'Deadline ${deadlineLabel(task.deadline)}',
                 color: Colors.white,
-                background: task.isOverdue
-                    ? AppColors.red
-                    : AppColors.primary,
+                background: task.isOverdue ? AppColors.red : AppColors.primary,
                 icon: Icons.calendar_today_rounded,
               ),
-
               InfoPill(
                 label: 'Kompleksitas ${task.complexity}',
                 color: Colors.white,
@@ -914,9 +900,7 @@ class _ProgressOverviewCard extends StatelessWidget {
                 color: Colors.white,
                 size: 34,
               ),
-
               const SizedBox(width: 12),
-
               const Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -940,7 +924,6 @@ class _ProgressOverviewCard extends StatelessWidget {
                   ],
                 ),
               ),
-
               Container(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 12,
@@ -1001,13 +984,11 @@ class _ProgressOverviewCard extends StatelessWidget {
                   color: Colors.white,
                 ),
               ),
-
               Container(
                 width: 1,
                 height: 35,
                 color: Colors.white.withOpacity(0.24),
               ),
-
               Expanded(
                 child: _ProgressStat(
                   label: 'Tersisa',
@@ -1015,13 +996,11 @@ class _ProgressOverviewCard extends StatelessWidget {
                   color: Colors.white,
                 ),
               ),
-
               Container(
                 width: 1,
                 height: 35,
                 color: Colors.white.withOpacity(0.24),
               ),
-
               Expanded(
                 child: _ProgressStat(
                   label: 'Terlewat',
@@ -1070,9 +1049,7 @@ class _ProgressStat extends StatelessWidget {
             fontWeight: FontWeight.w800,
           ),
         ),
-
         const SizedBox(height: 3),
-
         Text(
           label,
           style: const TextStyle(
@@ -1139,9 +1116,7 @@ class _HomePrimaryButton extends StatelessWidget {
                     fontWeight: FontWeight.w700,
                   ),
                 ),
-
                 const SizedBox(width: 10),
-
                 Icon(
                   icon,
                   size: 19,
@@ -1178,17 +1153,11 @@ class _UpcomingTaskRow extends StatelessWidget {
     final mutedColor = MoodeskThemeColors.muted(context);
     final isDark = MoodeskThemeColors.isDark(context);
 
-    final taskColor = isOverdue
-        ? AppColors.red
-        : AppColors.primary;
+    final taskColor = isOverdue ? AppColors.red : AppColors.primary;
 
     final taskBackground = isDark
-    ? (isOverdue
-        ? const Color(0xFF4A2C35)
-        : const Color(0xFF263A5B))
-    : (isOverdue
-        ? AppColors.redSoft
-        : AppColors.blueSoft);
+        ? (isOverdue ? const Color(0xFF4A2C35) : const Color(0xFF263A5B))
+        : (isOverdue ? AppColors.redSoft : AppColors.blueSoft);
 
     return Material(
       color: Colors.transparent,
@@ -1243,9 +1212,7 @@ class _UpcomingTaskRow extends StatelessWidget {
                         fontWeight: FontWeight.w700,
                       ),
                     ),
-
                     const SizedBox(height: 4),
-
                     Text(
                       task.subject,
                       maxLines: 1,
@@ -1273,9 +1240,7 @@ class _UpcomingTaskRow extends StatelessWidget {
                       fontWeight: FontWeight.w800,
                     ),
                   ),
-
                   const SizedBox(height: 4),
-
                   Text(
                     isOverdue ? 'Terlewat' : 'Deadline',
                     style: TextStyle(
