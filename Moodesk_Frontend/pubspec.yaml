@@ -25,6 +25,8 @@ dependencies:
 
   # Deep link untuk reset password
   app_links: ^6.4.1
+  file_picker: ^8.0.7
+  open_filex: ^5.0.0
 
 dev_dependencies:
   flutter_test:

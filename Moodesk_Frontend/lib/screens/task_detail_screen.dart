@@ -1,4 +1,10 @@
 
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:file_picker/file_picker.dart';
+import 'package:open_filex/open_filex.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:flutter/material.dart';
 
 import '../core/moodesk_controller.dart';
@@ -21,6 +27,21 @@ class TaskDetailScreen extends StatefulWidget {
 }
 
 class _TaskDetailScreenState extends State<TaskDetailScreen> {
+  final Set<String> _busyAttachmentIds = {};
+  late Future<Map<String, dynamic>> _attachmentsFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadAttachments();
+  }
+
+  void _loadAttachments() {
+    _attachmentsFuture = widget.controller.getTaskAttachments(
+      taskId: widget.task.id,
+    );
+  }
+
   // Mengambil data terbaru berdasarkan ID tugas.
   Task? _getCurrentTask() {
     for (final task in widget.controller.tasks) {
@@ -102,10 +123,159 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
 
     if (!mounted || confirmed != true) return;
 
-    widget.controller.deleteTask(task.id);
+    // Kirim permintaan penghapusan ke backend.
+    final result = await widget.controller.deleteTask(task.id);
 
     if (!mounted) return;
+
+    // Jika gagal, pertahankan halaman detail dan tampilkan pesan.
+    if (result['success'] != true) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            result['message'] ?? 'Gagal menghapus tugas.',
+          ),
+        ),
+      );
+
+      return;
+    }
+
+    // Kembali ke halaman sebelumnya setelah berhasil dihapus.
     Navigator.of(context).pop();
+  }
+
+  // =========================================
+  // GET ATTACHMENT FILE BYTES
+  // =========================================
+
+  Future<Uint8List> _fetchAttachmentBytes(
+    Map<String, dynamic> attachment,
+  ) async {
+    final result = await widget.controller.downloadTaskAttachment(
+      taskId: widget.task.id,
+      attachmentId: attachment['attachment_id'].toString(),
+    );
+
+    if (result['success'] != true) {
+      throw Exception(
+        result['message'] ?? 'Gagal mengambil file lampiran.',
+      );
+    }
+
+    final data = result['data'];
+
+    if (data is Uint8List) {
+      return data;
+    }
+
+    if (data is List<int>) {
+      return Uint8List.fromList(data);
+    }
+
+    throw Exception('Data file tidak valid.');
+  }
+
+  // =========================================
+  // OPEN ATTACHMENT
+  // =========================================
+
+  Future<void> _openAttachment(
+    Map<String, dynamic> attachment,
+  ) async {
+    final attachmentId =
+        attachment['attachment_id'].toString();
+
+    if (_busyAttachmentIds.contains(attachmentId)) return;
+
+    setState(() {
+      _busyAttachmentIds.add(attachmentId);
+    });
+
+    try {
+      final bytes = await _fetchAttachmentBytes(attachment);
+
+      final fileName = attachment['file_name'].toString();
+      final extension = fileName.split('.').last.toLowerCase();
+
+      final directory = await getTemporaryDirectory();
+
+      final filePath =
+          '${directory.path}/moodesk_$attachmentId.$extension';
+
+      final localFile = File(filePath);
+
+      await localFile.writeAsBytes(bytes, flush: true);
+
+      await OpenFilex.open(localFile.path);
+    } catch (error) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Gagal membuka lampiran: $error'),
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() {
+          _busyAttachmentIds.remove(attachmentId);
+        });
+      }
+    }
+  }
+
+  // =========================================
+  // DOWNLOAD ATTACHMENT
+  // =========================================
+
+  Future<void> _downloadAttachment(
+    Map<String, dynamic> attachment,
+  ) async {
+    final attachmentId =
+        attachment['attachment_id'].toString();
+
+    if (_busyAttachmentIds.contains(attachmentId)) return;
+
+    setState(() {
+      _busyAttachmentIds.add(attachmentId);
+    });
+
+    try {
+      final bytes = await _fetchAttachmentBytes(attachment);
+
+      final fileName = attachment['file_name'].toString();
+
+      final savedPath = await FilePicker.platform.saveFile(
+        dialogTitle: 'Simpan Lampiran',
+        fileName: fileName,
+        bytes: bytes,
+      );
+
+      if (!mounted) return;
+
+      if (savedPath != null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Lampiran berhasil disimpan.'),
+          ),
+        );
+      }
+    } catch (error) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Gagal mengunduh lampiran: $error'),
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() {
+          _busyAttachmentIds.remove(attachmentId);
+        });
+      }
+    }
   }
 
   // =========================================
@@ -191,6 +361,44 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
       case PriorityCategory.reduce:
         return 'Tugas ini tidak terlalu penting dan tidak mendesak. '
             'Kerjakan ketika tugas utama sudah selesai.';
+    }
+  }
+
+  String _formatAttachmentSize(dynamic value) {
+    final bytes = int.tryParse(value.toString()) ?? 0;
+
+    if (bytes < 1024) {
+      return '$bytes B';
+    }
+
+    if (bytes < 1024 * 1024) {
+      return '${(bytes / 1024).toStringAsFixed(1)} KB';
+    }
+
+    return '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';
+  }
+
+  // =========================================
+  // TOGGLE TASK AND RETURN TO TASK LIST
+  // =========================================
+
+  Future<void> _toggleTaskAndReturn(Task task) async {
+    final result = await widget.controller.toggleTask(task.id);
+
+    if (!mounted) return;
+
+    if (result['success'] == true) {
+      if (!task.isDone) {
+        Navigator.of(context).pop(true);
+      }
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            result['message'] ?? 'Gagal mengubah status tugas.',
+          ),
+        ),
+      );
     }
   }
 
@@ -572,6 +780,221 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
                   ),
                 ),
 
+                // =================================
+                // TASK ATTACHMENTS
+                // =================================
+
+                const SizedBox(height: 22),
+
+                const _DetailSectionHeading(
+                  title: 'Lampiran Hasil Tugas',
+                ),
+
+                const SizedBox(height: 11),
+
+                FutureBuilder<Map<String, dynamic>>(
+                  future: _attachmentsFuture,
+                  builder: (context, snapshot) {
+                    if (snapshot.connectionState == ConnectionState.waiting) {
+                      return _DetailCard(
+                        padding: const EdgeInsets.all(20),
+                        child: const Center(
+                          child: CircularProgressIndicator(
+                            color: AppColors.primary,
+                          ),
+                        ),
+                      );
+                    }
+
+                    if (!snapshot.hasData ||
+                        snapshot.data!['success'] != true) {
+                      return _DetailCard(
+                        padding: const EdgeInsets.all(16),
+                        child: Column(
+                          children: [
+                            const Icon(
+                              Icons.error_outline_rounded,
+                              color: AppColors.red,
+                              size: 28,
+                            ),
+                            const SizedBox(height: 8),
+                            Text(
+                              snapshot.data?['message'] ??
+                                  'Gagal mengambil daftar lampiran.',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: mutedColor,
+                              ),
+                            ),
+                            TextButton.icon(
+                              onPressed: () {
+                                setState(_loadAttachments);
+                              },
+                              icon: const Icon(Icons.refresh_rounded),
+                              label: const Text('Coba Lagi'),
+                            ),
+                          ],
+                        ),
+                      );
+                    }
+
+                    final rawData = snapshot.data!['data'];
+                    final attachments = rawData is List ? rawData : [];
+
+                    if (attachments.isEmpty) {
+                      return _DetailCard(
+                        padding: const EdgeInsets.all(18),
+                        child: Column(
+                          children: [
+                            Icon(
+                              Icons.attach_file_rounded,
+                              color: mutedColor,
+                              size: 28,
+                            ),
+                            const SizedBox(height: 8),
+                            Text(
+                              'Belum ada lampiran untuk tugas ini.',
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: mutedColor,
+                              ),
+                            ),
+                          ],
+                        ),
+                      );
+                    }
+
+                    return _DetailCard(
+                      padding: const EdgeInsets.all(14),
+                      child: Column(
+                        children: [
+                          for (int i = 0; i < attachments.length; i++)
+                            Builder(
+                              builder: (context) {
+                                final file = Map<String, dynamic>.from(
+                                  attachments[i] as Map,
+                                );
+
+                                final fileName =
+                                    file['file_name']?.toString() ?? 'Lampiran';
+
+                                final extension = fileName
+                                    .split('.')
+                                    .last
+                                    .toLowerCase();
+
+                                final isPdf = extension == 'pdf';
+
+                                return Column(
+                                  children: [
+                                    Row(
+                                      children: [
+                                        Container(
+                                          width: 43,
+                                          height: 43,
+                                          decoration: BoxDecoration(
+                                            color: isPdf
+                                                ? AppColors.redSoft
+                                                : AppColors.blueSoft,
+                                            borderRadius: BorderRadius.circular(12),
+                                          ),
+                                          child: Icon(
+                                            isPdf
+                                                ? Icons.picture_as_pdf_rounded
+                                                : Icons.image_rounded,
+                                            color: isPdf
+                                                ? AppColors.red
+                                                : AppColors.primary,
+                                            size: 23,
+                                          ),
+                                        ),
+                                        const SizedBox(width: 12),
+                                        Expanded(
+                                          child: Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: [
+                                              Text(
+                                                fileName,
+                                                maxLines: 2,
+                                                overflow: TextOverflow.ellipsis,
+                                                style: TextStyle(
+                                                  fontSize: 12,
+                                                  fontWeight: FontWeight.w700,
+                                                  color: textColor,
+                                                ),
+                                              ),
+                                              const SizedBox(height: 4),
+                                              Text(
+                                                '${extension.toUpperCase()} • '
+                                                '${_formatAttachmentSize(file['file_size'])}',
+                                                style: TextStyle(
+                                                  fontSize: 10,
+                                                  color: mutedColor,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                        Wrap(
+                                          spacing: 0,
+                                          children: [
+                                            IconButton(
+                                              tooltip: 'Buka lampiran',
+                                              visualDensity: VisualDensity.compact,
+                                              constraints: const BoxConstraints(
+                                                minWidth: 36,
+                                                minHeight: 36,
+                                              ),
+                                              onPressed: _busyAttachmentIds.contains(
+                                                file['attachment_id'].toString(),
+                                              )
+                                                  ? null
+                                                  : () => _openAttachment(file),
+                                              icon: const Icon(
+                                                Icons.open_in_new_rounded,
+                                                size: 19,
+                                                color: AppColors.primary,
+                                              ),
+                                            ),
+                                            IconButton(
+                                              tooltip: 'Download lampiran',
+                                              visualDensity: VisualDensity.compact,
+                                              constraints: const BoxConstraints(
+                                                minWidth: 36,
+                                                minHeight: 36,
+                                              ),
+                                              onPressed: _busyAttachmentIds.contains(
+                                                file['attachment_id'].toString(),
+                                              )
+                                                  ? null
+                                                  : () => _downloadAttachment(file),
+                                              icon: const Icon(
+                                                Icons.download_rounded,
+                                                size: 20,
+                                                color: AppColors.green,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ],
+                                    ),
+                                    if (i < attachments.length - 1)
+                                      Divider(
+                                        height: 20,
+                                        color: borderColor,
+                                      ),
+                                  ],
+                                );
+                              },
+                            ),
+                        ],
+                      ),
+                    );
+                  },
+                ),
+
                 const SizedBox(height: 25),
 
                 // =================================
@@ -585,9 +1008,7 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
                   icon: task.isDone
                       ? Icons.refresh_rounded
                       : Icons.check_circle_outline_rounded,
-                  onPressed: () {
-                    widget.controller.toggleTask(task.id);
-                  },
+                  onPressed: () => _toggleTaskAndReturn(task),
                 ),
 
                 const SizedBox(height: 11),

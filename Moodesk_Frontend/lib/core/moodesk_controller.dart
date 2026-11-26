@@ -2,6 +2,7 @@
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
+import 'package:file_picker/file_picker.dart';
 
 import '../models/check_in.dart';
 import '../models/task.dart';
@@ -79,6 +80,25 @@ class MoodeskController extends ChangeNotifier {
       _tasks.where((task) => task.isOverdue).length;
 
   // =========================================
+  // SORT TASKS BY DEADLINE
+  // Tugas belum selesai di atas.
+  // Tugas selesai di bawah.
+  // Deadline terdekat berada paling atas.
+  // =========================================
+
+  void _sortTasksByDeadline() {
+    _tasks.sort((a, b) {
+      // Kelompokkan tugas belum selesai di atas.
+      if (a.isDone != b.isDone) {
+        return a.isDone ? 1 : -1;
+      }
+
+      // Urutkan berdasarkan deadline terdekat.
+      return a.deadline.compareTo(b.deadline);
+    });
+  }
+
+  // =========================================
   // LOAD TASKS
   // =========================================
 
@@ -96,6 +116,8 @@ class MoodeskController extends ChangeNotifier {
         _tasks
           ..clear()
           ..addAll(result['data'] as List<Task>);
+
+        _sortTasksByDeadline();
       } else {
         _taskError = result['message']?.toString();
       }
@@ -139,6 +161,96 @@ class MoodeskController extends ChangeNotifier {
     notifyListeners();
   }
 }
+
+  // =========================================
+  // CREATE TASK
+  // =========================================
+
+  Future<Map<String, dynamic>> createTask({
+    required String title,
+    required String subject,
+    required String description,
+    required DateTime deadline,
+    required bool isImportant,
+    required String complexity,
+    required String energyNeeded,
+  }) async {
+    final result = await TaskService.createTask(
+      title: title,
+      subject: subject,
+      description: description,
+      deadline: deadline,
+      isImportant: isImportant,
+      complexity: complexity,
+      energyNeeded: energyNeeded,
+    );
+
+    if (result['success'] == true) {
+      final task = result['data'] as Task;
+
+      _tasks.add(task);
+      _sortTasksByDeadline();
+
+      _taskError = null;
+      notifyListeners();
+    }
+
+    return result;
+  }
+
+  // =========================================
+  // UPLOAD TASK ATTACHMENTS
+  // =========================================
+
+  Future<Map<String, dynamic>> uploadTaskAttachments({
+    required String taskId,
+    required List<PlatformFile> files,
+  }) {
+    return TaskService.uploadAttachments(
+      taskId: taskId,
+      files: files,
+    );
+  }
+
+  // =========================================
+  // GET TASK ATTACHMENTS
+  // =========================================
+
+  Future<Map<String, dynamic>> getTaskAttachments({
+    required String taskId,
+  }) {
+    return TaskService.getAttachments(
+      taskId: taskId,
+    );
+  }
+
+  // =========================================
+  // DOWNLOAD TASK ATTACHMENT
+  // =========================================
+
+  Future<Map<String, dynamic>> downloadTaskAttachment({
+    required String taskId,
+    required String attachmentId,
+  }) {
+    return TaskService.downloadAttachment(
+      taskId: taskId,
+      attachmentId: attachmentId,
+    );
+  }
+
+  // =========================================
+  // DELETE TASK ATTACHMENT
+  // =========================================
+
+  Future<Map<String, dynamic>> deleteTaskAttachment({
+    required String taskId,
+    required String attachmentId,
+  }) {
+    return TaskService.deleteAttachment(
+      taskId: taskId,
+      attachmentId: attachmentId,
+    );
+  }
 
   // =========================================
   // LOAD PROFILE
@@ -366,38 +478,125 @@ class MoodeskController extends ChangeNotifier {
   // =========================================
 
   void addTask(Task task) {
-    _tasks.insert(0, task);
+    _tasks.add(task);
+    _sortTasksByDeadline();
     notifyListeners();
   }
 
-  void updateTask(Task updatedTask) {
-    final index = _tasks.indexWhere(
-      (task) => task.id == updatedTask.id,
+  // =========================================
+  // UPDATE TASK
+  // Memperbarui data tugas melalui backend
+  // =========================================
+
+  Future<Map<String, dynamic>> updateTask(Task updatedTask) async {
+    final result = await TaskService.updateTask(
+      taskId: updatedTask.id,
+      title: updatedTask.title,
+      subject: updatedTask.subject,
+      description: updatedTask.description,
+      deadline: updatedTask.deadline,
+      isImportant: updatedTask.isImportant,
+      complexity: updatedTask.complexity,
+      energyNeeded: updatedTask.energyNeeded,
     );
 
-    if (index == -1) return;
+    if (result['success'] == true) {
+      final savedTask = result['data'] is Task
+          ? result['data'] as Task
+          : updatedTask;
 
-    _tasks[index] = updatedTask;
+      final index = _tasks.indexWhere(
+        (task) => task.id == updatedTask.id,
+      );
+
+      if (index != -1) {
+        _tasks[index] = savedTask;
+      } else {
+        _tasks.add(savedTask);
+      }
+
+      _sortTasksByDeadline();
+      _taskError = null;
+    } else {
+      _taskError =
+          result['message'] ?? 'Gagal memperbarui tugas.';
+    }
+
     notifyListeners();
+
+    return result;
   }
 
-  void toggleTask(String id) {
+  // =========================================
+  // TOGGLE TASK STATUS
+  // Mengubah status tugas melalui backend
+  // =========================================
+
+  Future<Map<String, dynamic>> toggleTask(String id) async {
     final index = _tasks.indexWhere(
       (task) => task.id == id,
     );
 
-    if (index == -1) return;
+    if (index == -1) {
+      return {
+        'success': false,
+        'message': 'Tugas tidak ditemukan.',
+      };
+    }
 
-    _tasks[index] = _tasks[index].copyWith(
-      isDone: !_tasks[index].isDone,
+    final currentTask = _tasks[index];
+    final newStatus = !currentTask.isDone;
+
+    // Simpan perubahan status ke backend terlebih dahulu.
+    final result = await TaskService.updateTaskStatus(
+      taskId: id,
+      isDone: newStatus,
     );
 
-    notifyListeners();
+    if (result['success'] == true) {
+      final updatedTask = currentTask.copyWith(
+        isDone: newStatus,
+      );
+
+      _tasks[index] = updatedTask;
+
+      // Urutkan ulang setelah status berubah.
+      _sortTasksByDeadline();
+
+      _taskError = null;
+      notifyListeners();
+    } else {
+      _taskError =
+          result['message'] ?? 'Gagal mengubah status tugas.';
+      notifyListeners();
+    }
+
+    return result;
   }
 
-  void deleteTask(String id) {
-    _tasks.removeWhere((task) => task.id == id);
+  // =========================================
+  // DELETE TASK
+  // Menghapus tugas dari backend dan database
+  // =========================================
+
+  Future<Map<String, dynamic>> deleteTask(String id) async {
+    final result = await TaskService.deleteTask(
+      taskId: id,
+    );
+
+    if (result['success'] == true) {
+      _tasks.removeWhere((task) => task.id == id);
+
+      _sortTasksByDeadline();
+      _taskError = null;
+    } else {
+      _taskError =
+          result['message'] ?? 'Gagal menghapus tugas.';
+    }
+
     notifyListeners();
+
+    return result;
   }
 
   // =========================================
