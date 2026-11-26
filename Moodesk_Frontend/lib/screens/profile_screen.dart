@@ -1,3 +1,4 @@
+
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -158,12 +159,32 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
               ),
               const SizedBox(height: 20),
+
+              // NAMA LENGKAP
               TextFormField(
                 initialValue: editedName,
                 textCapitalization: TextCapitalization.words,
-                decoration: const InputDecoration(
-                  labelText: 'Nama lengkap',
-                  prefixIcon: Icon(Icons.person_outline_rounded),
+                decoration: InputDecoration(
+                  label: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 11,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColors.blueSoft,
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: const Text(
+                      'Nama lengkap',
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.primary,
+                      ),
+                    ),
+                  ),
+                  floatingLabelBehavior: FloatingLabelBehavior.always,
+                  prefixIcon: const Icon(Icons.person_outline_rounded),
                 ),
                 onChanged: (value) {
                   editedName = value;
@@ -175,13 +196,34 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   return null;
                 },
               ),
+
               const SizedBox(height: 14),
+
+              // EMAIL KAMPUS
               TextFormField(
                 initialValue: editedEmail,
                 keyboardType: TextInputType.emailAddress,
-                decoration: const InputDecoration(
-                  labelText: 'Email kampus',
-                  prefixIcon: Icon(Icons.email_outlined),
+                decoration: InputDecoration(
+                  label: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 11,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColors.blueSoft,
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: const Text(
+                      'Email kampus',
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.primary,
+                      ),
+                    ),
+                  ),
+                  floatingLabelBehavior: FloatingLabelBehavior.always,
+                  prefixIcon: const Icon(Icons.email_outlined),
                 ),
                 onChanged: (value) {
                   editedEmail = value;
@@ -255,23 +297,112 @@ class _ProfileScreenState extends State<ProfileScreen> {
   // =========================================
 
   void _showAbout() {
-    showAboutDialog(
+    showDialog<void>(
       context: context,
-      applicationName: 'Moodesk',
-      applicationVersion: '1.0.0',
-      applicationIcon: const MoodeskMark(size: 42),
-      children: const [
-        Text(
-          'Moodesk membantu mahasiswa mengelola tugas dan '
-          'menentukan prioritas dengan mempertimbangkan energi, '
-          'mood, kompleksitas tugas, serta deadline.',
-        ),
-        SizedBox(height: 10),
-        Text(
-          'Moodesk merupakan aplikasi produktivitas mahasiswa '
-          'dengan sistem pengelolaan tugas dan check-in mood harian.',
-        ),
-      ],
+      builder: (dialogContext) {
+        final colors = Theme.of(dialogContext).colorScheme;
+
+        return Dialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(28),
+          ),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 420),
+            child: Padding(
+              // Jarak atas dan bawah dialog sama.
+              padding: const EdgeInsets.fromLTRB(24, 25, 24, 25),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      const MoodeskMark(size: 48),
+                      const SizedBox(width: 14),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Moodesk',
+                            style: TextStyle(
+                              fontSize: 25,
+                              fontWeight: FontWeight.w900,
+                              color: colors.onSurface,
+                            ),
+                          ),
+                          const SizedBox(height: 3),
+                          Text(
+                            '1.0.0',
+                            style: TextStyle(
+                              fontSize: 13,
+                              color: colors.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+
+                  const SizedBox(height: 25),
+
+                  // DESKRIPSI PERTAMA
+                  Text(
+                    'Moodesk membantu mahasiswa mengelola tugas dan '
+                    'menentukan prioritas dengan mempertimbangkan energi, '
+                    'mood, kompleksitas tugas, serta deadline.',
+                    textAlign: TextAlign.left,
+                    style: TextStyle(
+                      fontSize: 14,
+                      height: 1.55,
+                      color: colors.onSurface,
+                    ),
+                  ),
+
+                  const SizedBox(height: 17),
+
+                  // DESKRIPSI KEDUA
+                  Text(
+                    'Moodesk merupakan aplikasi produktivitas mahasiswa '
+                    'dengan sistem pengelolaan tugas dan check-in mood harian.',
+                    textAlign: TextAlign.left,
+                    style: TextStyle(
+                      fontSize: 14,
+                      height: 1.55,
+                      color: colors.onSurface,
+                    ),
+                  ),
+
+                  // Jarak atas tombol 25 px.
+                  const SizedBox(height: 25),
+
+                  // TOMBOL LISENSI DAN TUTUP
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      TextButton(
+                        onPressed: () {
+                          showLicensePage(
+                            context: dialogContext,
+                            applicationName: 'Moodesk',
+                            applicationVersion: '1.0.0',
+                            applicationIcon: const MoodeskMark(size: 42),
+                          );
+                        },
+                        child: const Text('View licenses'),
+                      ),
+                      const SizedBox(width: 8),
+                      TextButton(
+                        onPressed: () => Navigator.pop(dialogContext),
+                        child: const Text('Close'),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 
@@ -1166,27 +1297,19 @@ class _ProfileAvatarState extends State<_ProfileAvatar> {
   }
 
   Widget _defaultAvatar() {
-    return Container(
-      decoration: const BoxDecoration(
-        shape: BoxShape.circle,
-        gradient: LinearGradient(
-          colors: [
-            AppColors.primary,
-            AppColors.purple,
-          ],
-        ),
-      ),
-      alignment: Alignment.center,
-      child: Text(
-        widget.initials,
-        style: const TextStyle(
-          fontSize: 30,
-          fontWeight: FontWeight.w800,
-          color: Colors.white,
-        ),
-      ),
-    );
-  }
+  return Container(
+    decoration: const BoxDecoration(
+      shape: BoxShape.circle,
+      color: Color(0xFFF0F2F7),
+    ),
+    alignment: Alignment.center,
+    child: const Icon(
+      Icons.person_rounded,
+      size: 65,
+      color: AppColors.primary,
+    ),
+  );
+}
 
   @override
   Widget build(BuildContext context) {
@@ -1194,34 +1317,26 @@ class _ProfileAvatarState extends State<_ProfileAvatar> {
 
     Widget avatar;
 
-    if (_selectedPhoto != null) {
-      avatar = Image.file(
-        _selectedPhoto!,
-        fit: BoxFit.cover,
-        width: double.infinity,
-        height: double.infinity,
-      );
-    } else if (avatarUrl != null && avatarUrl.isNotEmpty) {
-      avatar = Image.network(
-        _getImageUrl(avatarUrl),
-        fit: BoxFit.cover,
-        width: double.infinity,
-        height: double.infinity,
-        errorBuilder: (context, error, stackTrace) {
-          return _defaultAvatar();
-        },
-      );
-    } else {
-      avatar = Image.asset(
-        'assets/images/profile_user.jpeg',
-        fit: BoxFit.cover,
-        width: double.infinity,
-        height: double.infinity,
-        errorBuilder: (context, error, stackTrace) {
-          return _defaultAvatar();
-        },
-      );
-    }
+  if (_selectedPhoto != null) {
+  avatar = Image.file(
+    _selectedPhoto!,
+    fit: BoxFit.cover,
+    width: double.infinity,
+    height: double.infinity,
+  );
+} else if (avatarUrl != null && avatarUrl.isNotEmpty) {
+  avatar = Image.network(
+    _getImageUrl(avatarUrl),
+    fit: BoxFit.cover,
+    width: double.infinity,
+    height: double.infinity,
+    errorBuilder: (context, error, stackTrace) {
+      return _defaultAvatar();
+    },
+  );
+} else {
+  avatar = _defaultAvatar();
+}
 
     return Stack(
       fit: StackFit.expand,

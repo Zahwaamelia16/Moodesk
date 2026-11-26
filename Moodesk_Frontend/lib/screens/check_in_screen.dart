@@ -133,12 +133,17 @@ class _CheckInScreenState extends State<CheckInScreen> {
       return;
     }
 
-    // Tetap memperbarui controller lokal agar rekomendasi
-    // dan tampilan aplikasi yang sudah ada tetap berjalan.
-    widget.controller.saveCheckIn(
-      mood: _selectedMood!,
-      energy: _selectedEnergy!,
-    );
+    // Perbarui data check-in lokal.
+widget.controller.saveCheckIn(
+  mood: mood,
+  energy: _selectedEnergy!,
+);
+
+// Ambil kembali check-in terbaru dari backend.
+await widget.controller.loadLatestCheckIn();
+
+// Perbarui rekomendasi prioritas dari backend.
+await widget.controller.loadPriorities();
 
     ScaffoldMessenger.of(context).showSnackBar(
   SnackBar(

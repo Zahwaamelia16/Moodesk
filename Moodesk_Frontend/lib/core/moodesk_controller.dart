@@ -28,10 +28,11 @@ class MoodeskController extends ChangeNotifier {
 
   // PRIORITY DATA
   bool _isLoadingPriorities = false;
-
   String? _priorityError;
-
   Map<String, dynamic>? _priorityData;
+
+  // Mencegah respons prioritas lama menimpa respons terbaru.
+  int _priorityRequestId = 0;
 
   // =========================================
   // REMINDER SETTINGS
@@ -77,23 +78,18 @@ class MoodeskController extends ChangeNotifier {
       _tasks.where((task) => !task.isDone).length;
 
   int get overdueCount =>
-      _tasks.where((task) => task.isOverdue).length;
+      _tasks.where((task) => task.isOverdue && !task.isDone).length;
 
   // =========================================
   // SORT TASKS BY DEADLINE
-  // Tugas belum selesai di atas.
-  // Tugas selesai di bawah.
-  // Deadline terdekat berada paling atas.
   // =========================================
 
   void _sortTasksByDeadline() {
     _tasks.sort((a, b) {
-      // Kelompokkan tugas belum selesai di atas.
       if (a.isDone != b.isDone) {
         return a.isDone ? 1 : -1;
       }
 
-      // Urutkan berdasarkan deadline terdekat.
       return a.deadline.compareTo(b.deadline);
     });
   }
@@ -118,6 +114,7 @@ class MoodeskController extends ChangeNotifier {
           ..addAll(result['data'] as List<Task>);
 
         _sortTasksByDeadline();
+        _taskError = null;
       } else {
         _taskError = result['message']?.toString();
       }
@@ -130,37 +127,45 @@ class MoodeskController extends ChangeNotifier {
     }
   }
 
-
-
   // =========================================
-  //// LOAD PRIORITIES
-  ///// =========================================
+  // LOAD PRIORITIES
+  // =========================================
+
   Future<void> loadPriorities() async {
-  if (_isLoadingPriorities) return;
+    final requestId = ++_priorityRequestId;
 
-  _isLoadingPriorities = true;
-  _priorityError = null;
-  notifyListeners();
-
-  try {
-    final result = await PriorityService.getPriorities();
-
-    if (result['success'] == true && result['data'] is Map) {
-      _priorityData = Map<String, dynamic>.from(
-        result['data'] as Map,
-      );
-    } else {
-      _priorityError = result['message']?.toString() ??
-          'Gagal mengambil rekomendasi prioritas.';
-    }
-  } catch (error) {
-    _priorityError = error.toString();
-    debugPrint('Gagal mengambil prioritas: $error');
-  } finally {
-    _isLoadingPriorities = false;
+    _isLoadingPriorities = true;
+    _priorityError = null;
     notifyListeners();
+
+    try {
+      final result = await PriorityService.getPriorities();
+
+      // Abaikan respons lama jika ada permintaan terbaru.
+      if (requestId != _priorityRequestId) return;
+
+      if (result['success'] == true && result['data'] is Map) {
+        _priorityData = Map<String, dynamic>.from(
+          result['data'] as Map,
+        );
+
+        _priorityError = null;
+      } else {
+        _priorityError = result['message']?.toString() ??
+            'Gagal mengambil rekomendasi prioritas.';
+      }
+    } catch (error) {
+      if (requestId == _priorityRequestId) {
+        _priorityError = 'Tidak dapat mengambil rekomendasi prioritas.';
+        debugPrint('Gagal mengambil prioritas: $error');
+      }
+    } finally {
+      if (requestId == _priorityRequestId) {
+        _isLoadingPriorities = false;
+        notifyListeners();
+      }
+    }
   }
-}
 
   // =========================================
   // CREATE TASK
@@ -193,6 +198,9 @@ class MoodeskController extends ChangeNotifier {
 
       _taskError = null;
       notifyListeners();
+
+      // Perbarui rekomendasi setelah tugas berhasil dibuat.
+      await loadPriorities();
     }
 
     return result;
@@ -303,8 +311,7 @@ class MoodeskController extends ChangeNotifier {
           _fullName = user['full_name']?.toString();
           _email = user['email']?.toString();
 
-          // Pertahankan foto lama jika tidak
-          // ada avatar_url pada respons.
+          // Pertahankan foto lama jika respons tidak menyertakannya.
           if (user.containsKey('avatar_url')) {
             _avatarUrl = user['avatar_url']?.toString();
           }
@@ -438,16 +445,22 @@ class MoodeskController extends ChangeNotifier {
     try {
       final result = await CheckInService.getLatestCheckIn();
 
-      if (result['success'] == true && result['data'] != null) {
+      if (result['success'] == true) {
         final data = result['data'];
 
-        _checkIn = CheckIn(
-          mood: data['mood'],
-          energy: data['energy_level'],
-          createdAt: DateTime.parse(
-            data['checkin_at'],
-          ).toLocal(),
-        );
+        if (data is Map) {
+          final createdAt = DateTime.tryParse(
+            data['checkin_at']?.toString() ?? '',
+          );
+
+          if (createdAt != null) {
+            _checkIn = CheckIn(
+              mood: data['mood']?.toString() ?? '',
+              energy: data['energy_level']?.toString() ?? '',
+              createdAt: createdAt.toLocal(),
+            );
+          }
+        }
 
         notifyListeners();
       }
@@ -458,6 +471,7 @@ class MoodeskController extends ChangeNotifier {
 
   // =========================================
   // SAVE CHECK-IN
+  // Memperbarui data lokal setelah backend berhasil.
   // =========================================
 
   void saveCheckIn({
@@ -485,7 +499,6 @@ class MoodeskController extends ChangeNotifier {
 
   // =========================================
   // UPDATE TASK
-  // Memperbarui data tugas melalui backend
   // =========================================
 
   Future<Map<String, dynamic>> updateTask(Task updatedTask) async {
@@ -517,19 +530,23 @@ class MoodeskController extends ChangeNotifier {
 
       _sortTasksByDeadline();
       _taskError = null;
+
+      notifyListeners();
+
+      // Sinkronkan rekomendasi setelah perubahan tugas.
+      await loadPriorities();
     } else {
       _taskError =
           result['message'] ?? 'Gagal memperbarui tugas.';
-    }
 
-    notifyListeners();
+      notifyListeners();
+    }
 
     return result;
   }
 
   // =========================================
   // TOGGLE TASK STATUS
-  // Mengubah status tugas melalui backend
   // =========================================
 
   Future<Map<String, dynamic>> toggleTask(String id) async {
@@ -560,14 +577,17 @@ class MoodeskController extends ChangeNotifier {
 
       _tasks[index] = updatedTask;
 
-      // Urutkan ulang setelah status berubah.
       _sortTasksByDeadline();
-
       _taskError = null;
+
       notifyListeners();
+
+      // Sinkronkan prioritas setelah status berubah.
+      await loadPriorities();
     } else {
       _taskError =
           result['message'] ?? 'Gagal mengubah status tugas.';
+
       notifyListeners();
     }
 
@@ -576,7 +596,6 @@ class MoodeskController extends ChangeNotifier {
 
   // =========================================
   // DELETE TASK
-  // Menghapus tugas dari backend dan database
   // =========================================
 
   Future<Map<String, dynamic>> deleteTask(String id) async {
@@ -589,12 +608,17 @@ class MoodeskController extends ChangeNotifier {
 
       _sortTasksByDeadline();
       _taskError = null;
+
+      notifyListeners();
+
+      // Sinkronkan prioritas setelah tugas dihapus.
+      await loadPriorities();
     } else {
       _taskError =
           result['message'] ?? 'Gagal menghapus tugas.';
-    }
 
-    notifyListeners();
+      notifyListeners();
+    }
 
     return result;
   }
@@ -604,13 +628,19 @@ class MoodeskController extends ChangeNotifier {
   // =========================================
 
   void clearSessionData() {
-    _tasks.clear();
+    // Batalkan respons prioritas yang masih berjalan.
+    _priorityRequestId++;
 
+    _tasks.clear();
     _checkIn = null;
 
     _fullName = null;
     _email = null;
     _avatarUrl = null;
+
+    _priorityData = null;
+    _priorityError = null;
+    _isLoadingPriorities = false;
 
     _reminderEnabled = true;
     _reminderBeforeMinutes = 15;
@@ -630,8 +660,10 @@ class MoodeskController extends ChangeNotifier {
   void resetDemoData() {
     _tasks.clear();
     _checkIn = null;
-    _taskError = null;
+    _priorityData = null;
+    _priorityError = null;
 
+    _sortTasksByDeadline();
     notifyListeners();
   }
 }

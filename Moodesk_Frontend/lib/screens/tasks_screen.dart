@@ -293,16 +293,22 @@ class _TasksScreenState extends State<TasksScreen> {
                         labelStyle: TextStyle(
                           color: selected
                               ? Colors.white
-                              : AppColors.muted,
+                              : isDark
+                                  ? colors.onSurfaceVariant
+                                  : AppColors.muted,
                           fontWeight: FontWeight.w700,
                           fontSize: 11,
                         ),
-                        backgroundColor: Colors.white,
+                        backgroundColor: isDark
+                            ? colors.surfaceContainerHighest
+                            : Colors.white,
                         selectedColor: AppColors.primary,
                         side: BorderSide(
                           color: selected
                               ? AppColors.primary
-                              : AppColors.border,
+                              : isDark
+                                  ? colors.outlineVariant
+                                  : AppColors.border,
                         ),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(30),
