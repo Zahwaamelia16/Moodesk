@@ -7,7 +7,7 @@ class LocalNotificationService {
 
   static Future<void> initialize() async {
     const AndroidInitializationSettings androidSettings =
-        AndroidInitializationSettings('@mipmap/ic_launcher');
+        AndroidInitializationSettings('ic_notification');
 
     const InitializationSettings settings = InitializationSettings(
       android: androidSettings,
@@ -32,7 +32,7 @@ class LocalNotificationService {
       channelDescription: 'Notifikasi pengingat dan aktivitas Moodesk',
       importance: Importance.max,
       priority: Priority.high,
-      icon: '@mipmap/ic_launcher',
+      icon: 'ic_notification',
     );
 
     const NotificationDetails details = NotificationDetails(

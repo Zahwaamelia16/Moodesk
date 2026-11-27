@@ -76,7 +76,16 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
       text: task?.description ?? '',
     );
 
-    _deadline = task?.deadline ?? DateTime.now().add(const Duration(days: 1));
+    final now = DateTime.now();
+
+    _deadline = task?.deadline ??
+        DateTime(
+          now.year,
+          now.month,
+          now.day + 1,
+          23,
+          59,
+        );
 
     _isImportant = task?.isImportant ?? true;
     _complexity = task?.complexity ?? 'Sedang';
@@ -548,44 +557,83 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
     );
   }
 
-  // =====================================
-  // DEADLINE
-  // =====================================
+// =====================================
+// DEADLINE
+// =====================================
 
-  Future<void> _selectDeadline() async {
-    final selected = await showDatePicker(
-      context: context,
-      initialDate: _deadline,
-      firstDate: DateTime.now().subtract(
-        const Duration(days: 365),
-      ),
-      lastDate: DateTime.now().add(
-        const Duration(days: 730),
-      ),
-      builder: (context, child) {
-        return Theme(
-          data: Theme.of(context).copyWith(
-            colorScheme: Theme.of(context).colorScheme.copyWith(
-                  primary: AppColors.primary,
-                ),
-          ),
-          child: child!,
-        );
-      },
-    );
+// Memilih tanggal deadline.
+Future<void> _selectDeadline() async {
+  final selected = await showDatePicker(
+    context: context,
+    initialDate: _deadline,
+    firstDate: DateTime.now().subtract(
+      const Duration(days: 365),
+    ),
+    lastDate: DateTime.now().add(
+      const Duration(days: 730),
+    ),
+    builder: (context, child) {
+      return Theme(
+        data: Theme.of(context).copyWith(
+          colorScheme: Theme.of(context).colorScheme.copyWith(
+                primary: AppColors.primary,
+              ),
+        ),
+        child: child!,
+      );
+    },
+  );
 
-    if (selected != null) {
-      setState(() {
-        _deadline = DateTime(
-          selected.year,
-          selected.month,
-          selected.day,
-          23,
-          59,
-        );
-      });
-    }
+  if (selected != null && mounted) {
+    setState(() {
+      _deadline = DateTime(
+        selected.year,
+        selected.month,
+        selected.day,
+        _deadline.hour,
+        _deadline.minute,
+      );
+    });
   }
+}
+
+// Memilih jam deadline.
+Future<void> _selectDeadlineTime() async {
+  final selected = await showTimePicker(
+    context: context,
+    initialTime: TimeOfDay.fromDateTime(_deadline),
+    builder: (context, child) {
+      return Theme(
+        data: Theme.of(context).copyWith(
+          colorScheme: Theme.of(context).colorScheme.copyWith(
+                primary: AppColors.primary,
+              ),
+        ),
+        child: child!,
+      );
+    },
+  );
+
+  if (selected != null && mounted) {
+    setState(() {
+      _deadline = DateTime(
+        _deadline.year,
+        _deadline.month,
+        _deadline.day,
+        selected.hour,
+        selected.minute,
+      );
+    });
+  }
+}
+
+// Format jam menjadi HH:mm.
+String _formatDeadlineTime(DateTime deadline) {
+  final hour = deadline.hour.toString().padLeft(2, '0');
+  final minute = deadline.minute.toString().padLeft(2, '0');
+
+  return '$hour:$minute';
+}
 
   // =====================================
   // SAVE TASK
@@ -900,50 +948,148 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+
                     _FieldLabel('Deadline *'),
 
-                    InkWell(
-                      onTap: _selectDeadline,
-                      borderRadius: BorderRadius.circular(14),
-                      child: Container(
-                        height: 56,
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 15,
-                        ),
-                        decoration: BoxDecoration(
-                          color: colors.surfaceContainerLow,
-                          borderRadius: BorderRadius.circular(14),
-                          border: Border.all(
-                            color: colors.outlineVariant,
-                          ),
-                        ),
-                        child: Row(
-                          children: [
-                            const Icon(
-                              Icons.calendar_month_rounded,
-                              color: AppColors.primary,
-                              size: 21,
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Text(
-                                formatShortDate(_deadline),
-                                style: TextStyle(
-                                  color: colors.onSurface,
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.w600,
+                    Row(
+                      children: [
+                        // PILIH TANGGAL
+                        Expanded(
+                          child: InkWell(
+                            onTap: _selectDeadline,
+                            borderRadius: BorderRadius.circular(14),
+                            child: Container(
+                              height: 62,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 11,
+                              ),
+                              decoration: BoxDecoration(
+                                color: colors.surfaceContainerLow,
+                                borderRadius: BorderRadius.circular(14),
+                                border: Border.all(
+                                  color: colors.outlineVariant,
                                 ),
                               ),
+                              child: Row(
+                                children: [
+                                  const Icon(
+                                    Icons.calendar_month_rounded,
+                                    color: AppColors.primary,
+                                    size: 21,
+                                  ),
+
+                                  const SizedBox(width: 8),
+
+                                  Expanded(
+                                    child: Column(
+                                      mainAxisAlignment: MainAxisAlignment.center,
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          'Tanggal',
+                                          style: TextStyle(
+                                            color: colors.onSurfaceVariant,
+                                            fontSize: 10,
+                                          ),
+                                        ),
+
+                                        const SizedBox(height: 3),
+
+                                        Text(
+                                          formatShortDate(_deadline),
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: TextStyle(
+                                            color: colors.onSurface,
+                                            fontSize: 12,
+                                            fontWeight: FontWeight.w700,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+
+                                  Icon(
+                                    Icons.keyboard_arrow_down_rounded,
+                                    color: colors.onSurfaceVariant,
+                                    size: 19,
+                                  ),
+                                ],
+                              ),
                             ),
-                            Icon(
-                              Icons.keyboard_arrow_down_rounded,
-                              color: colors.onSurfaceVariant,
-                            ),
-                          ],
+                          ),
                         ),
-                      ),
+
+                        const SizedBox(width: 10),
+
+                        // PILIH JAM
+                        Expanded(
+                          child: InkWell(
+                            onTap: _selectDeadlineTime,
+                            borderRadius: BorderRadius.circular(14),
+                            child: Container(
+                              height: 62,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 11,
+                              ),
+                              decoration: BoxDecoration(
+                                color: colors.surfaceContainerLow,
+                                borderRadius: BorderRadius.circular(14),
+                                border: Border.all(
+                                  color: colors.outlineVariant,
+                                ),
+                              ),
+                              child: Row(
+                                children: [
+                                  const Icon(
+                                    Icons.access_time_rounded,
+                                    color: AppColors.primary,
+                                    size: 21,
+                                  ),
+
+                                  const SizedBox(width: 8),
+
+                                  Expanded(
+                                    child: Column(
+                                      mainAxisAlignment: MainAxisAlignment.center,
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          'Jam deadline',
+                                          style: TextStyle(
+                                            color: colors.onSurfaceVariant,
+                                            fontSize: 10,
+                                          ),
+                                        ),
+
+                                        const SizedBox(height: 3),
+
+                                        Text(
+                                          _formatDeadlineTime(_deadline),
+                                          style: TextStyle(
+                                            color: colors.onSurface,
+                                            fontSize: 14,
+                                            fontWeight: FontWeight.w700,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+
+                                  Icon(
+                                    Icons.keyboard_arrow_down_rounded,
+                                    color: colors.onSurfaceVariant,
+                                    size: 19,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
 
+                    const SizedBox(height: 8),
                     const SizedBox(height: 18),
 
                     // KOMPLEKSITAS DAN ENERGI

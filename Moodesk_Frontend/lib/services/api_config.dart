@@ -1,3 +1,3 @@
 class ApiConfig {
-  static const String baseUrl = 'http://10.10.10.51:3000/api';
+  static const String baseUrl = 'http://192.168.0.109:3000/api';
 }
