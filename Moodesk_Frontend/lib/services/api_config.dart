@@ -1,3 +1,4 @@
 class ApiConfig {
-  static const String baseUrl = 'http://192.168.0.109:3000/api';
+  static const String baseUrl =
+      'https://chive-antiques-fax.ngrok-free.dev/api';
 }
