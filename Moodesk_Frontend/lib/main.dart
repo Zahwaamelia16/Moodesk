@@ -6,6 +6,7 @@ import 'app.dart';
 import 'core/moodesk_controller.dart';
 import 'services/firebase_messaging_service.dart';
 import 'services/local_notification_service.dart';
+import 'core/theme_controller.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -14,6 +15,9 @@ Future<void> main() async {
 
   await LocalNotificationService.initialize();
   await FirebaseMessagingService().initialize();
+
+  // Pulihkan tema terakhir sebelum aplikasi ditampilkan.
+  await ThemeController.instance.loadLocalThemeMode();
 
   runApp(MoodeskApp(controller: MoodeskController()));
 }

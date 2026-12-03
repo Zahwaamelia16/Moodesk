@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 
 import '../services/settings_service.dart';
+import '../services/theme_preference_service.dart';
 
 class ThemeController extends ChangeNotifier {
   ThemeController._();
@@ -36,9 +37,9 @@ class ThemeController extends ChangeNotifier {
   String get themeModeLabel {
     switch (_themeMode) {
       case ThemeMode.light:
-        return 'terang aktif';
+        return 'Mode terang aktif';
       case ThemeMode.dark:
-        return 'gelap aktif';
+        return 'Mode gelap aktif';
       case ThemeMode.system:
         return 'Mengikuti pengaturan perangkat';
     }
@@ -48,7 +49,26 @@ class ThemeController extends ChangeNotifier {
   bool get isLoading => _isLoading;
 
   // =========================================
-  // LOAD THEME FROM DATABASE
+  // LOAD THEME FROM LOCAL STORAGE
+  // =========================================
+
+  Future<void> loadLocalThemeMode() async {
+    try {
+      final savedMode =
+          await ThemePreferenceService.getThemeMode();
+
+      if (savedMode != null && savedMode.isNotEmpty) {
+        _themeMode = _parseThemeMode(savedMode);
+      }
+    } catch (error) {
+      debugPrint('Gagal mengambil tema lokal: $error');
+    }
+
+    notifyListeners();
+  }
+
+  // =========================================
+  // LOAD THEME FROM DATABASE AFTER LOGIN
   // =========================================
 
   Future<void> loadThemeMode() async {
@@ -63,10 +83,21 @@ class ThemeController extends ChangeNotifier {
       if (result['success'] == true) {
         final data = result['data'];
 
-        if (data is Map) {
+        if (data is Map && data['theme_mode'] != null) {
           _themeMode = _parseThemeMode(
-            data['theme_mode']?.toString(),
+            data['theme_mode'].toString(),
           );
+
+          // Sinkronkan tema akun ke penyimpanan lokal.
+          try {
+            await ThemePreferenceService.saveThemeMode(
+              themeModeToString(_themeMode),
+            );
+          } catch (storageError) {
+            debugPrint(
+              'Gagal menyimpan tema lokal: $storageError',
+            );
+          }
         }
       }
     } catch (error) {
@@ -78,7 +109,7 @@ class ThemeController extends ChangeNotifier {
   }
 
   // =========================================
-  // UPDATE THEME TO DATABASE
+  // UPDATE THEME TO DATABASE AND LOCAL STORAGE
   // =========================================
 
   Future<Map<String, dynamic>> setThemeMode(
@@ -103,9 +134,20 @@ class ThemeController extends ChangeNotifier {
           );
         }
 
+        // Simpan pilihan tema ke perangkat.
+        try {
+          await ThemePreferenceService.saveThemeMode(
+            themeModeToString(_themeMode),
+          );
+        } catch (storageError) {
+          debugPrint(
+            'Gagal menyimpan tema lokal: $storageError',
+          );
+        }
+
         notifyListeners();
       } else {
-        // Kembalikan tema jika penyimpanan gagal.
+        // Kembalikan tema jika penyimpanan database gagal.
         _themeMode = previousMode;
         notifyListeners();
       }
