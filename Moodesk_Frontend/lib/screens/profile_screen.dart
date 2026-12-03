@@ -623,7 +623,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       _ProfileMenuTile(
                         icon: Icons.info_outline_rounded,
                         title: 'Tentang Moodesk',
-                        subtitle: 'Versi 1.0.0 · Smart Task Planner',
+                        subtitle: 'Versi 1.0.0 | Smart Task Planner',
                         onTap: _showAbout,
                       ),
                     ],

@@ -106,6 +106,18 @@ class _MoodeskAppState extends State<MoodeskApp> {
               surface: Colors.white,
             ),
 
+            snackBarTheme: const SnackBarThemeData(
+              backgroundColor: AppColors.ink,
+              contentTextStyle: TextStyle(
+                color: Colors.white,
+                fontSize: 13,
+                fontWeight: FontWeight.w500,
+              ),
+              actionTextColor: Colors.white,
+              behavior: SnackBarBehavior.floating,
+              elevation: 6,
+            ),
+            
             appBarTheme: const AppBarTheme(
               backgroundColor: AppColors.background,
               foregroundColor: AppColors.ink,

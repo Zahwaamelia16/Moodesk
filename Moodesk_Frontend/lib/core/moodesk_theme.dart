@@ -20,6 +20,18 @@ class MoodeskTheme {
       surface: const Color(0xFF1F2937),
     ),
 
+    snackBarTheme: const SnackBarThemeData(
+      backgroundColor: Color(0xFF0F1729),
+      contentTextStyle: TextStyle(
+        color: Colors.white,
+        fontSize: 13,
+        fontWeight: FontWeight.w500,
+      ),
+      actionTextColor: Colors.white,
+      behavior: SnackBarBehavior.floating,
+      elevation: 6,
+    ),
+
     appBarTheme: const AppBarTheme(
       backgroundColor: Color(0xFF111827),
       foregroundColor: Color(0xFFF3F4F6),

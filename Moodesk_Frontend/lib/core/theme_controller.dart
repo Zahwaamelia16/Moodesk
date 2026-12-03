@@ -36,9 +36,9 @@ class ThemeController extends ChangeNotifier {
   String get themeModeLabel {
     switch (_themeMode) {
       case ThemeMode.light:
-        return 'Mode terang aktif';
+        return 'terang aktif';
       case ThemeMode.dark:
-        return 'Mode gelap aktif';
+        return 'gelap aktif';
       case ThemeMode.system:
         return 'Mengikuti pengaturan perangkat';
     }

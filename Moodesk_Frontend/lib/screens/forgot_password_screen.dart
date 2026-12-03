@@ -86,6 +86,11 @@ class _ForgotPasswordScreenState
         const SnackBar(
           content: Text(
             'Tidak dapat terhubung ke server. Periksa koneksi.',
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: 14,
+              fontWeight: FontWeight.w500,
+            ),
           ),
           behavior: SnackBarBehavior.floating,
           backgroundColor: AppColors.ink,
@@ -100,15 +105,47 @@ class _ForgotPasswordScreenState
 
   @override
   Widget build(BuildContext context) {
+  // DETEKSI TEMA
+  final isDark = Theme.of(context).brightness == Brightness.dark;
+
+  // WARNA BACKGROUND
+  final pageBackground = isDark
+      ? const Color(0xFF111827)
+      : AppColors.background;
+
+  // WARNA INPUT
+  final inputBackground = isDark
+      ? const Color(0xFF1F2937)
+      : Colors.white;
+
+  // WARNA TEKS UTAMA
+  final headingColor = isDark
+      ? const Color(0xFFF3F4F6)
+      : AppColors.ink;
+
+  // WARNA TEKS SEKUNDER
+  final secondaryTextColor = isDark
+      ? const Color(0xFF9CA3AF)
+      : AppColors.muted;
+
+  // WARNA BORDER
+  final fieldBorderColor = isDark
+      ? const Color(0xFF374151)
+      : AppColors.border;
+
+  // WARNA BACKGROUND ICON
+  final softSurfaceColor = isDark
+      ? const Color(0xFF302D4F)
+      : AppColors.purpleSoft;
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: pageBackground,
       appBar: AppBar(
-        backgroundColor: AppColors.background,
+        backgroundColor: pageBackground,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(
+          icon: Icon(
             Icons.arrow_back_rounded,
-            color: AppColors.ink,
+            color: headingColor,
           ),
           onPressed: () => Navigator.pop(context),
         ),
@@ -127,7 +164,7 @@ class _ForgotPasswordScreenState
                     width: 82,
                     height: 82,
                     decoration: BoxDecoration(
-                      color: AppColors.purpleSoft,
+                      color: softSurfaceColor,
                       borderRadius: BorderRadius.circular(25),
                     ),
                     child: Icon(
@@ -148,10 +185,10 @@ class _ForgotPasswordScreenState
                       ? 'Periksa Emailmu!'
                       : 'Lupa Kata Sandi?',
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 25,
                     fontWeight: FontWeight.w800,
-                    color: AppColors.ink,
+                    color: headingColor,
                   ),
                 ),
 
@@ -163,10 +200,10 @@ class _ForgotPasswordScreenState
                       ? 'Jika email terdaftar, link untuk mengatur ulang kata sandi akan dikirim. Periksa kotak masuk emailmu.'
                       : 'Jangan khawatir! Masukkan email yang terhubung dengan akun Moodesk untuk menerima link reset kata sandi.',
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 13,
                     height: 1.7,
-                    color: AppColors.muted,
+                    color: secondaryTextColor,
                   ),
                 ),
 
@@ -174,12 +211,12 @@ class _ForgotPasswordScreenState
 
                 if (!_isSuccess) ...[
                   // LABEL EMAIL
-                  const Text(
+                  Text(
                     'Email',
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w800,
-                      color: AppColors.ink,
+                      color: headingColor,
                     ),
                   ),
 
@@ -189,9 +226,8 @@ class _ForgotPasswordScreenState
                   TextFormField(
                     controller: _emailController,
 
-                    // Warna tulisan email yang diketik
-                    style: const TextStyle(
-                      color: AppColors.ink,
+                    style: TextStyle(
+                      color: headingColor,
                       fontSize: 14,
                     ),
 
@@ -203,19 +239,25 @@ class _ForgotPasswordScreenState
                     decoration: InputDecoration(
                       hintText: 'nama@email.com',
 
-                      // Warna tulisan petunjuk email
-                      hintStyle: const TextStyle(
-                        color: AppColors.muted,
+                      hintStyle: TextStyle(
+                        color: secondaryTextColor,
                         fontSize: 14,
                       ),
 
-                      prefixIcon: const Icon(
+                      prefixIcon: Icon(
                         Icons.mail_outline_rounded,
-                        color: AppColors.muted,
+                        color: secondaryTextColor,
                       ),
 
                       filled: true,
-                      fillColor: Colors.white,
+                      fillColor: inputBackground,
+
+                      errorStyle: TextStyle(
+                        color: isDark
+                            ? const Color(0xFFFF8A8A)
+                            : AppColors.red,
+                        fontSize: 12,
+                      ),
 
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(17),
@@ -223,8 +265,8 @@ class _ForgotPasswordScreenState
 
                       enabledBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(17),
-                        borderSide: const BorderSide(
-                          color: AppColors.border,
+                        borderSide: BorderSide(
+                          color: fieldBorderColor,
                         ),
                       ),
 
