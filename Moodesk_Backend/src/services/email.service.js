@@ -2,12 +2,23 @@
 const nodemailer = require('nodemailer');
 
 const transporter = nodemailer.createTransport({
-  service: 'gmail',
+  host: 'smtp.gmail.com',
+  port: 587,
+  secure: false,
   auth: {
     user: process.env.EMAIL_USER,
     pass: process.env.EMAIL_APP_PASSWORD,
   },
 });
+
+// Tes koneksi SMTP Gmail
+transporter.verify()
+  .then(() => {
+    console.log('Koneksi SMTP Gmail berhasil!');
+  })
+  .catch((error) => {
+    console.error('Koneksi SMTP Gmail gagal:', error);
+  });
 
 const sendResetPasswordEmail = async (email, resetLink) => {
   await transporter.sendMail({

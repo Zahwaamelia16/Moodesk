@@ -787,7 +787,7 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
                 const SizedBox(height: 22),
 
                 const _DetailSectionHeading(
-                  title: 'Lampiran Hasil Tugas',
+                  title: 'Lampiran Tugas',
                 ),
 
                 const SizedBox(height: 11),

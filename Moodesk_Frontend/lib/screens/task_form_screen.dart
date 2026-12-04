@@ -1179,7 +1179,7 @@ String _formatDeadlineTime(DateTime deadline) {
 
               _SectionCard(
                 icon: Icons.attach_file_rounded,
-                title: 'Lampiran Hasil Tugas',
+                title: 'Lampiran Tugas',
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
